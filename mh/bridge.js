@@ -10,7 +10,8 @@
   /* اللغة لو جاية في الرابط (?lang=ar أو en) تتثبت قبل ما الصفحة تقراها */
   try { var lg = new URLSearchParams(location.search).get("lang"); if (lg === "ar" || lg === "en") ls("wl", lg); } catch (e) {}
 
-  /* أمان: لو السيرفر الجديد مش شغال لأي سبب، الصفحة تتحول لوحدها للصفحة القديمة على Apps Script (فمفيش حاجة تقف) */
+  /* أمان: لو السيرفر الجديد مش متركّب (بيرد «not allowed»)، الصفحة تتحول للصفحة القديمة على Apps Script.
+     قطع النت لحظة مش بيحوّل خلاص (30-11-2026) */
   var FB = { "customer.html": "", "courier.html": "page=courier", "track.html": "page=track", "register.html": "page=register",
     "restaurant.html": "page=restaurant", "restaurant-register.html": "page=restaurant-register", "legal.html": "page=terms", "admin-panel.html": "page=admin", "ops.html": "page=live" };
   function fallback() {
@@ -44,16 +45,22 @@
     var tries = 0;/* ⚡ /SUPA */
     function go() {
       tries++;
-      fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: fn, args: args }), redirect: "follow", cache: "no-store" })
+      var ac = null, tm = null;
+      try { ac = new AbortController(); tm = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 30000); } catch (e) {}   // طلب معلّق أكتر من 30 ثانية يتلغي بدل ما الصفحة تقف
+      fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: fn, args: args }), redirect: "follow", cache: "no-store", signal: ac ? ac.signal : undefined })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (d && d.e === "not allowed") { fallback(); return; }   // السيرفر لسه من غير Api.gs
+          clearTimeout(tm);
+          if (d && d.e === "not allowed") { fallback(); return; }   // السيرفر لسه من غير Api.gs: ده بس اللي بيرجّع للصفحة القديمة
           if (d && d.e !== undefined) { if (bad) bad(new Error(d.e), uo); }
           else if (ok) ok(d ? d.r : null, uo);
         })
         .catch(function (err) {
-          if (tries < 2 && navigator.onLine !== false) { setTimeout(go, 700); return; }   // محاولة تانية لو النت قطع لحظة
-          if (navigator.onLine !== false) { fallback(); return; }   // السيرفر الجديد مش بيرد: نرجع للصفحة القديمة
+          clearTimeout(tm);
+          /* 30-11-2026: النت قطع لحظة أو التطبيق في الخلفية (الشاشة مقفولة / المندوب على الخرايط).
+             قبل كده كانت الصفحة بتتنقل للرابط القديم على جوجل، وده اللي كان بيهنّج المناديب ويقلب صفحة الإدارة.
+             دلوقتي: نحاول تاني بهدوء، ولو فشل نبلّغ الصفحة بس (التحديث الجاي بيجيب البيانات عادي). */
+          if (tries < 3 && !document.hidden && navigator.onLine !== false) { setTimeout(go, tries === 1 ? 1500 : 4000); return; }
           if (bad) bad(err, uo);
         });
     }
