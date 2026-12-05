@@ -65,6 +65,9 @@ button{font:inherit;cursor:pointer}
 .kpi.red b{color:var(--bad)}.kpi.green b{color:var(--ok)}
 .alert{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;margin-bottom:8px;background:#fdf1d8;border:1px solid #f0d890;color:#5c3a00}
 :where(html.dk) .alert{background:#2b1d10;border-color:#92400e;color:#fcd9a8}
+.pinbox{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:#dcfce7;border:1.5px solid #86efac;color:#14532d}:where(html.dk) .pinbox{background:#0f2a1a;border-color:#166534;color:#bbf7d0}
+.pinbox .r{display:flex;align-items:center;gap:10px;font-weight:800}.pinbox b{font-size:24px;letter-spacing:4px}.pinbox .btn{margin-inline-start:auto;width:auto;padding:5px 12px}
+.pinbox small{display:block;margin-top:4px;font-size:12px;opacity:.9}
 .alert.red{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}:where(html.dk) .alert.red{background:#2c1415;border-color:#991b1b;color:#fecaca}
 .alert .t{flex:1}.alert.good{background:#f0fdf4;border-color:#86efac;color:#14532d}:where(html.dk) .alert.good{background:#10241a;border-color:#166534;color:#bbf7d0}
 .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
@@ -502,6 +505,11 @@ function refreshModalBasics(){
   var md=$("md");md.textContent="";
   var x=el("button","btn sec x","✕");x.onclick=closeModal;md.appendChild(x);
   var h=el("h2",null,o.no+"  ");h.appendChild(pill(o));md.appendChild(h);
+  /* 🔐 كود التسليم للإدارة بس: لو العميل استلم ومش بيرد، الإدارة تدّيه للمندوب (05-12-2026) */
+  if(DET&&DET.pin&&o.status!=="تم التسليم"&&o.status!=="ملغي"){var pb=el("div","pinbox"),pr=el("div","r");
+    pr.appendChild(el("span",null,"🔐 كود التسليم"));pr.appendChild(el("b",null,DET.pin));
+    var cp=el("button","btn sec","نسخ");cp.type="button";cp.onclick=function(){var t=DET&&DET.pin||"";try{navigator.clipboard.writeText(t).then(function(){cp.textContent="✓ اتنسخ"},function(){cp.textContent=t})}catch(e){cp.textContent=t}};
+    pr.appendChild(cp);pb.appendChild(pr);pb.appendChild(el("small",null,"للإدارة بس. لو العميل استلم ومبيردش، ادّيه للمندوب علشان يسجّل التسليم."));md.appendChild(pb)}
   var late=lateInfo(o);if(late){var a=el("div","alert red");a.appendChild(el("div","t","⚠️ "+late));md.appendChild(a)}
   var X=MORE||{};
   function sec(t){var b=el("div","sec");b.appendChild(el("h3",null,t));md.appendChild(b);return b}
