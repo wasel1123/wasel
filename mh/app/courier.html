@@ -1085,7 +1085,8 @@ var RETRY=null;
 function logout(m){
   var wipe=!m||/غير صحيح|incorrect/i.test(String(m));
   clearTimeout(RETRY);
-  locStop(true);if(wipe)locSet(false);
+  /* موافقة مشاركة الموقع بتتمسح بس لو المندوب داس «خروج» بنفسه أو الرمز غلط، مش مع أي رد فاضي من السيرفر (05-12-2026) */
+  locStop(true);if(m===""||/غير صحيح|incorrect/i.test(String(m||"")))locSet(false);
   CODE="";LAST=null;SEEN=null;HIST=null;REP={};DONE={};ONLINE=true;clearInterval(timer);
   $("histbox").classList.add("hide");$("walbox").classList.add("hide");WAL=null;WALF=false;INB=[];SEENA=null;SEENC={};SEENC0=false;DW.open=false;$("fab").classList.add("hide");$("dim").classList.add("hide");$("dw").classList.remove("open");if(wipe){try{localStorage.removeItem("wc");localStorage.removeItem("wi")}catch(e){}wrapSet("")}else{RETRY=setTimeout(function(){var s="";try{s=localStorage.getItem("wc")||""}catch(e){}if(s&&!CODE)start(s)},8000)}
   $("app").classList.add("hide");$("out").classList.add("hide");$("snd").classList.add("hide");$("login").classList.remove("hide");
