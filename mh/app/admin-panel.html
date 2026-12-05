@@ -452,7 +452,7 @@ function vOv(p){
   c3.appendChild(bars);p.appendChild(c3)}
 function orderCard(o){
   var l=lateInfo(o),c=el("div","oc"+(l?" late":""));
-  var r1=el("div","r1");r1.appendChild(el("span",null,o.no.replace("orderWASEL-","#")+" · "+(o.pickupName||"-")));r1.appendChild(el("span","mu",dur(mins(o.t0))));c.appendChild(r1);
+  var r1=el("div","r1");r1.appendChild(el("span",null,shortNo(o)+" · "+(o.pickupName||"-")));r1.appendChild(el("span","mu",dur(mins(o.t0))));c.appendChild(r1);
   c.appendChild(el("div","r2",(o.courier?"🏍 "+o.courier+" · ":"")+(o.dest||"").replace(/https?:\/\/\S+/g,"").trim()));
   if(l)c.appendChild(el("div","bad",l));
   c.onclick=function(){openOrder(o.no)};return c}
@@ -479,7 +479,7 @@ function listOr(box){
   box.appendChild(el("div","mu",l.length+" طلب"));
   l.slice(0,OSHOW).forEach(function(o){
     var r=el("div","row");
-    var a=el("div","a");a.appendChild(el("b",null,o.no.replace("orderWASEL-","#")));a.appendChild(el("small",null,dtm(o.t0)));r.appendChild(a);
+    var a=el("div","a");a.appendChild(el("b",null,shortNo(o)));if(o.kid)a.appendChild(el("small",null,"🍱 من مكانين · "));a.appendChild(el("small",null,dtm(o.t0)));r.appendChild(a);if(o.of)r.style.paddingInlineStart="22px";
     var m=el("div","m");m.appendChild(el("b",null,(o.name||"-")+" · "+(o.pickupName||"-")));m.appendChild(el("div","mu",(o.dest||"").replace(/https?:\/\/\S+/g,"").trim()));r.appendChild(m);
     var c=el("div","c",o.courier||"—");r.appendChild(c);
     var e=el("div");e.appendChild(pill(o));if(isUnpaid(o)&&/لم يُستلم|لم يستلم/.test(o.proof))e.appendChild(el("div","bad","بدون مبلغ"));r.appendChild(e);
@@ -487,10 +487,12 @@ function listOr(box){
   if(l.length>OSHOW){var b=el("button","btn sec");b.style.marginTop="10px";b.textContent="عرض المزيد";b.onclick=function(){OSHOW+=60;listOr(box)};box.appendChild(b)}}
 
 /* --- تفاصيل الطلب --- */
+/* طلب من مكانين: المكان التاني بيتعرض برقم طلبه الأصلي (05-12-2026) */
+function shortNo(o){return "#"+String(o.of||o.no).replace(/^orderWASEL-/i,"")+(o.of?" · المكان التاني":"")}
 function findO(no){for(var i=0;i<D.orders.length;i++)if(D.orders[i].no===no)return D.orders[i];return null}
 var IMGC={},MORE=null,WA_CC="20";
 function openOrder(no){OPEN=no;DET=null;MORE=null;$("ov").classList.remove("hide");refreshModalBasics();
-  call("adminOrder",[CODE,no],function(r){if(OPEN===no&&r&&r.ok){DET=r;refreshModalBasics()}});
+  var oo=findO(no);call("adminOrder",[CODE,no,(oo&&oo.of)||""],function(r){if(OPEN===no&&r&&r.ok){DET=r;refreshModalBasics()}});
   call("adminOrderMore",[CODE,no],function(r){if(OPEN===no&&r&&r.ok){MORE=r;MODAL_KEY="";refreshModalBasics()}})}
 function closeModal(){OPEN=null;DET=null;$("ov").classList.add("hide");$("md").textContent=""}
 $("ov").onclick=function(e){if(e.target===$("ov"))closeModal()};
@@ -506,12 +508,12 @@ function refreshModalBasics(){
   if(sig===MODAL_KEY&&$("md").firstChild)return;MODAL_KEY=sig;
   var md=$("md");md.textContent="";
   var x=el("button","btn sec x","✕");x.onclick=closeModal;md.appendChild(x);
-  var h=el("h2",null,o.no+"  ");h.appendChild(pill(o));md.appendChild(h);
+  var h=el("h2",null,(o.of?shortNo(o):o.no)+"  ");h.appendChild(pill(o));md.appendChild(h);
   /* 🔐 كود التسليم للإدارة بس: لو العميل استلم ومش بيرد، الإدارة تدّيه للمندوب (05-12-2026) */
   if(DET&&DET.pin&&o.status!=="تم التسليم"&&o.status!=="ملغي"){var pb=el("div","pinbox"),pr=el("div","r");
     pr.appendChild(el("span",null,"🔐 كود التسليم"));pr.appendChild(el("b",null,DET.pin));
     var cp=el("button","btn sec","نسخ");cp.type="button";cp.onclick=function(){var t=DET&&DET.pin||"";try{navigator.clipboard.writeText(t).then(function(){cp.textContent="✓ اتنسخ"},function(){cp.textContent=t})}catch(e){cp.textContent=t}};
-    pr.appendChild(cp);pb.appendChild(pr);pb.appendChild(el("small",null,"للإدارة بس. لو العميل استلم ومبيردش، ادّيه للمندوب علشان يسجّل التسليم."));md.appendChild(pb)}
+    pr.appendChild(cp);pb.appendChild(pr);pb.appendChild(el("small",null,o.of?"نفس كود الطلب #"+o.of.replace(/^orderWASEL-/i,"")+". التسليم بيقفل المكانين مع بعض.":"للإدارة بس. لو العميل استلم ومبيردش، ادّيه للمندوب علشان يسجّل التسليم."));md.appendChild(pb)}
   var late=lateInfo(o);if(late){var a=el("div","alert red");a.appendChild(el("div","t","⚠️ "+late));md.appendChild(a)}
   var X=MORE||{};
   function sec(t){var b=el("div","sec");b.appendChild(el("h3",null,t));md.appendChild(b);return b}
