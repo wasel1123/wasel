@@ -926,7 +926,7 @@ function locBeat(){
 /* موقع طازج لحظة الضغط على «وصلت» (يُرسل مع الطلب نفسه فلا يعتمد على نبضة قديمة) */
 function freshFix(cb){
   if(!navigator.geolocation){cb(null);return}
-  if(LP&&Date.now()-LP.t<12000&&LP.ac<=30){cb(LP);return}   /* عندنا موقع حديث ودقيق: نستخدمه فورًا بدون انتظار */
+  if(LP&&Date.now()-LP.t<30000&&LP.ac<=30){cb(LP);return}   /* عندنا موقع حديث ودقيق: نستخدمه فورًا بدون انتظار */
   var fin=false,best=null,w=null,tmr=null;
   function end(){if(fin)return;fin=true;clearTimeout(tmr);try{if(w!==null)navigator.geolocation.clearWatch(w)}catch(e){}cb(best)}
   tmr=setTimeout(end,5000);
@@ -1051,7 +1051,9 @@ function act(fn,no,args,b,okcb){
     }else{$("msg").className="err";$("msg").textContent=tm(r&&r.msg)||t("noExec");b.disabled=false;b.textContent=lbl;LASTSIG=""}
     load(true)};
   var fail=function(){clearTimeout(slowT);busy=false;b.disabled=false;b.textContent=lbl;LASTSIG="";$("msg").className="err";$("msg").textContent=t("noExec2");load(true)};
-  var run=function(extra){var g=google.script.run.withSuccessHandler(done).withFailureHandler(fail);g[fn].apply(g,[CODE,no].concat(extra||[],args||[]))};
+  var run=function(extra){var g=google.script.run.withSuccessHandler(done).withFailureHandler(fail);g[fn].apply(g,[CODE,no].concat(extra||[],args||[]));
+    /* الخطوة الجاية تظهر فورًا من غير ما نستنى السيرفر، ولو السيرفر رفض بنرجّع الصورة الصحيحة ونعرض السبب (06-12-2026) */
+    try{var ns0=NEXTST[fn];if(ns0&&LAST&&LAST.mine){LAST.mine.forEach(function(x){if(x.no===no){x.stage=ns0;if(fn==="courierArrived")x.arrived=true}});LASTSIG="";render(LAST)}}catch(eO){}};
   if(GEOFN[fn]){freshFix(function(p){b.textContent=t("doing");run(p?[p.la,p.ln,Math.round(p.ac)]:[null,null,null])})}
   else run()}
 /* حفظ رمز الدخول كمان في غلاف GitHub (آيفون بيمسح تخزين الصفحة الداخلية)، والرمز ما يتمسحش غير بالخروج أو لو الرمز غلط */
@@ -1253,7 +1255,7 @@ function after(r){
   /* توجيه المندوب: نافذة عند كل طلب جديد يقبله (أو تسنده الإدارة له) + سطر ثابت فوق طلبه الحالي */
   var nowM={};(r.mine||[]).forEach(function(o){nowM[o.no]=1});
   if(GSEEN===null)GSEEN=nowM;else{var fresh=Object.keys(nowM).some(function(k){return !GSEEN[k]});Object.keys(nowM).forEach(function(k){GSEEN[k]=1});if(fresh)setTimeout(guide,600)}
-  if(hm){var gp=document.createElement("div");gp.className="gpin";gp.textContent=gt("pin");$("mine").insertBefore(gp,$("mine").firstChild)}
+  /* شريط «سلّمه كما تحب أن تستلم» اتشال من فوق الطلب عشان الزحمة، والإرشادات لسه بتظهر مرة للمندوب الجديد (06-12-2026) */
   if(r.locNeed&&!(r.available||[]).length){var a=$("avail"),btn=document.createElement("button");btn.id="mlocGo";btn.textContent=mt("locGo");btn.onclick=open;a.appendChild(btn)}
   labels()}
 /* لما يخرج: نرجّع الهيدر زي ما كان */
@@ -1496,6 +1498,13 @@ fi.onchange=function(){var o=typeof curOrder==="function"?curOrder():null;if(!o)
 .oc.wz>h2,.oc.wz>.row,.oc.wz>.ocr,.oc.wz>.ocp{display:none!important}
 .oc.wzv>*:not(.wzh):not(.wzk):not(.wzok):not(.wzback):not(span.tag):not(.tmr){display:none!important}
 </style>
+<style>
+/* ضغطة أسرع: من غير تأخير اللمس، والزرار بيبان إنه اتضغط فورًا (06-12-2026) */
+button,a,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(.93);transition:none}
+.wzmb{display:block;width:100%;margin-top:6px;background:none!important;border:0!important;box-shadow:none!important;color:var(--mu,#64748b)!important;font-weight:700;padding:8px}
+.wzf.hide{display:none!important}
+</style>
 <script>
 (function(){
 var _c=window.card;if(typeof _c!=="function")return;
@@ -1507,7 +1516,9 @@ function strip(s){return String(s||"").replace(/https?:\/\/\S+/g,"").replace(/\s
 function grab(s,re){var m=re.exec(String(s||""));return m?m[1]:""}
 /* ملاحظة العميل بس (من غير اسمه ولا اللينكات ولا البيانات اللي بتظهر في مكان تاني) */
 function cleanNotes(n){return String(n||"").split("|").map(function(x){return x.trim()}).filter(function(x){return x&&!/^الاسم:|^📷|^🎤|^🚪|^💵|^🎁|^💌|https?:\/\//.test(x)}).join(" · ")}
-var VW={},MED={};
+var VW={},MED={},MORE={};
+var MX={more:["⋯ خيارات ثانية","⋯ More options"],less:["إخفاء الخيارات ▴","Hide options ▴"]};
+function M2(k){return MX[k][LANG==="en"?1:0]}
 window.card=function(o,mine){var c=_c.apply(this,arguments);if(!mine)return c;try{wiz(c,o)}catch(e){}return c};
 function media(box,kind,label,o){
   var b=btn(label,"sec wzb",function(){
@@ -1534,7 +1545,8 @@ function wiz(c,o){
     if(x.tagName==="DIV"&&x.classList.contains("card")&&k!=="go"&&k!=="inv"){x.remove();return}
     if(x.classList.contains("rsx")&&(k==="cust"||k==="del")&&x.textContent.indexOf(t("kidTag"))<0&&x.textContent!==t("mainK")){x.remove();return}
     if(x.tagName==="DIV"&&!x.className&&x.firstChild&&x.firstChild.tagName==="BUTTON"&&/^✏️/.test(x.firstChild.textContent)){fix=x;return}
-    if(x.tagName==="BUTTON"&&(x.classList.contains("occh")||x.textContent===t("rpB"))){foot.appendChild(x);return}});
+    if(x.tagName==="BUTTON"&&x.classList.contains("occh")){x.remove();return}   /* المحادثة من البوب الجانبي 💬 بس (06-12-2026) */
+    if(x.tagName==="BUTTON"&&x.textContent===t("rpB")){foot.appendChild(x);return}});
   /* الراس: ‹ الخطوات › */
   var h=el("div","wzh"),r=el("div","wzr"),dt=el("div","wzd");
   keys.forEach(function(_,i){dt.appendChild(el("i",(i<n?"d":i===n?"n":"")+(i===v&&past?" v":"")))});
@@ -1553,8 +1565,11 @@ function wiz(c,o){
   c.insertBefore(h,first);c.insertBefore(box,first);
   if(past){c.insertBefore(el("div","wzok",L("done")),box.nextSibling);if(vk==="inv"&&fix)box.appendChild(fix);
     var bb=btn(L("back")+" ‹","wzback wzb",function(){delete VW[o.no];touch();LASTSIG="";try{render(LAST)}catch(e){}});c.appendChild(bb);return}
-  if(fix)c.appendChild(fix);
-  if(foot.children.length)c.appendChild(foot);
+  /* تعديل الفاتورة + بلّغ عن مشكلة: مستخبيين تحت «خيارات ثانية» عشان الكارت يفضل نضيف (06-12-2026) */
+  if(fix)foot.insertBefore(fix,foot.firstChild);
+  if(foot.children.length){var op=!!MORE[o.no];foot.classList.toggle("hide",!op);
+    var mb=btn(M2(op?"less":"more"),"wzmb",function(){MORE[o.no]=!MORE[o.no];foot.classList.toggle("hide",!MORE[o.no]);mb.textContent=M2(MORE[o.no]?"less":"more");touch()});
+    c.appendChild(mb);c.appendChild(foot)}
   [].slice.call(c.children).forEach(function(x){if(x.tagName==="DIV"&&x.classList.contains("hide")&&x.querySelector&&x.querySelector("select"))c.appendChild(x)})}
 })();
 </script>
