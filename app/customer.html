@@ -665,7 +665,9 @@ function feeUpd(){
       if(id!==FQ)return;
       if(r&&r.dlink&&$("dm").value!=="here"&&SHORTL.test($("dl").value.trim()))$("dl").value=r.dlink;
       if(!r||!r.ok||!r.active||r.needLoc){b.textContent=t("feeNeed");return}
-      b.textContent=t("feeLbl")+r.fee+t("feeCur")+(r.km>=0?t("feeKm")+r.km+(LANG==="en"?" km)":" كم)"):"")+(r.km<0?" — "+t("feeApprox"):"")
+      b.textContent=t("feeLbl")+r.fee+t("feeCur")+(r.km>=0?t("feeKm")+r.km+(LANG==="en"?" km)":" كم)"):"")+(r.km<0?" — "+t("feeApprox"):"");
+      /* عرض الويكند بسعر ثابت/أقصى: نوضّح السعر بعد الخصم */
+      var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" SAR":" ← مع عرض الويكند: "+wc+" ريال"
     }).withFailureHandler(function(){if(id===FQ)b.textContent=t("feeApprox")})
     .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link})},500)}
 $("dm").onchange=function(){locUi();feeUpd()};
@@ -673,6 +675,11 @@ $("dm").onchange=function(){locUi();feeUpd()};
 $("loc").onclick=function(){locate()};
 function showOffer(){
   var b=$("offer");
+  /* عرض الويكند (من تبويب «عروض الويكند»): بيظهر لوحده وقت العرض، وقبله بيوم إعلان «قريب» (06-12-2026) */
+  if(OFFER&&OFFER.wk){var w=OFFER.wk,en=LANG==="en";
+    b.textContent=w.soon?(en?"🌙 Weekend offer starts "+w.fromE+": "+w.e:"🌙 عرض الويكند يبدأ "+w.from+": "+w.a)
+      :(en?"🌙 Weekend offer: "+w.e+" · until "+w.untilE:"🌙 عرض الويكند: "+w.a+" · لين "+w.until);
+    b.classList.remove("hide");return}
   if(OFFER&&!OFFER.active&&OFFER.soon&&OFFER.soon.fee){var so=OFFER.soon;
     b.textContent=LANG==="en"?"🎉 Coming soon: from "+so.fromE+" to "+so.toE+" delivery fee only "+so.fee+" SAR (+ the price of your items)"
       :"🎉 قريبًا: من "+so.from+" إلى "+so.to+" رسوم التوصيل "+so.fee+" ريال بس (+ قيمة مشترياتك)";
@@ -881,6 +888,11 @@ function send(){
     $("go").disabled=false;
     if(r.ok){m.textContent=t("got")+(r.no?t("num")+r.no:"")+t("soon");
       var ln=document.createElement("small");ln.style.display="block";ln.textContent=r.free?t("loyFree"):t("loyNote");m.appendChild(ln);
+      /* عرض الويكند: الخصم اللي انطبق، أو «طلبك الجاي علينا» بعد أول طلب */
+      if(r.wk&&(r.wk.w>0||r.wk.next)){var wl=document.createElement("small"),en=LANG==="en";wl.style.cssText="display:block;margin-top:6px;color:#15803d;font-weight:700";
+        wl.textContent=r.wk.w>0?(en?"🌙 Weekend offer: "+r.wk.w+" SAR off delivery"+(r.wk.min>0?" (if your bill is "+r.wk.min+" SAR or more)":""):"🌙 عرض الويكند: خصم "+r.wk.w+" ريال على التوصيل"+(r.wk.min>0?" (لو فاتورتك "+r.wk.min+" ريال وفوق)":""))
+          :(en?"🎁 Your next order until "+r.wk.untilE+" has free delivery":"🎁 طلبك الجاي لين "+r.wk.until+" توصيله علينا");
+        m.appendChild(wl)}
       $("loyc").checked=false;LOYP="";setTimeout(loyGet,2500);
       jset("wp",{name:o.name,phone:o.phone,hood:o.hood,type:o.type});
       jset("wlo",{type:o.type,sel:selVal,pkn:pk,pkl:selVal=="x"?pl:"",hood:o.hood,items:o.items,dt:o.dtext,nt:o.notes});
@@ -1247,7 +1259,9 @@ function $o(i){return document.getElementById(i)}
 function en(){return document.documentElement.lang==="en"}
 var open=false;
 function list(){var L=[];try{var O=OFFER;if(O&&O.active&&O.fee)L.push(en()?["🛵","Delivery only "+O.fee+" SAR",O.until?"Until "+O.until:"Any order inside Unayzah"]:["🛵","التوصيل "+O.fee+" ريال بس",O.until?"إلى "+O.until+" · أي طلب داخل عنيزة":"أي طلب داخل عنيزة"]);
-  else if(O&&O.soon&&O.soon.fee){var so=O.soon;L.push(en()?["🛵","Coming soon: delivery only "+so.fee+" SAR","From "+so.fromE+" to "+so.toE]:["🛵","قريبًا: التوصيل "+so.fee+" ريال بس","من "+so.from+" إلى "+so.to])}}catch(e){}return L}
+  else if(O&&O.soon&&O.soon.fee){var so=O.soon;L.push(en()?["🛵","Coming soon: delivery only "+so.fee+" SAR","From "+so.fromE+" to "+so.toE]:["🛵","قريبًا: التوصيل "+so.fee+" ريال بس","من "+so.from+" إلى "+so.to])}
+  /* عرض الويكند (06-12-2026) */
+  if(O&&O.wk){var w=O.wk;L.unshift(en()?["🌙",w.e,w.soon?"Starts "+w.fromE+" until "+w.untilE:"Until "+w.untilE]:["🌙",w.a,w.soon?"يبدأ "+w.from+" لين "+w.until:"لين "+w.until])}}catch(e){}return L}
 function ui(){var L=list(),b=$o("ofbtn");if(!b)return;
   $o("oftx").textContent=en()?"🎁 Our offers":"🎁 عروضنا";
   b.classList.toggle("dim",!L.length);
@@ -2460,6 +2474,8 @@ body.wfocus header{padding-top:10px!important;padding-bottom:10px!important}
 body.wfocus #hfeat,body.wfocus #offer{display:none!important}
 /* الصفحة بقت بتختار نوع الطلب لوحدها، فـ«وضع الطلب» شغال من أول ثانية. العروض ترجع تظهر في الخطوة الأولى (القسم) */
 body.wfocus.wstep1 #hfeat:not(.hide){display:block!important}
+/* لافتة العرض (عرض الويكند / آخر الشهر) تظهر في الخطوة الأولى بس (06-12-2026) */
+body.wfocus.wstep1 #offer:not(.hide){display:block!important}
 </style>
 <script>
 (function(){
