@@ -956,7 +956,7 @@ function dtDraw(dt,r){
   (r.events||[]).forEach(function(e){var d=mEl("div","ev");d.appendChild(mEl("b","",e.t));d.appendChild(mEl("span","",e.x));dt.appendChild(d)});
   dt.appendChild(mEl("h4","",t("detChat")));
   if(!r.chat||!r.chat.length)dt.appendChild(mEl("p","mu",t("detNoChat")));
-  (r.chat||[]).forEach(function(m){var d=mEl("div","cm "+(m.w==="c"?"c":"d"));d.appendChild(mEl("small","",(m.w==="c"?t("detMe"):t("detCr"))+" · "+m.t));d.appendChild(mEl("span","",m.x));dt.appendChild(d)});
+  (r.chat||[]).forEach(function(m){var d=mEl("div","cm "+(m.w==="c"?"c":"d"));d.appendChild(mEl("small","",(m.w==="c"?t("detMe"):m.w==="a"?(LANG==="en"?"Wasel":"واصل"):t("detCr"))+" · "+m.t));d.appendChild(mEl("span","",m.x));dt.appendChild(d)});
   dt.appendChild(mEl("p","mnote",t("detShot")))}
 function hRender(){
   var b=$("hbox");b.textContent="";
