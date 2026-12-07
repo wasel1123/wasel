@@ -154,6 +154,8 @@ a{color:var(--br);font-weight:700}.hide{display:none!important}#msg{position:fix
 .chatL{max-height:230px;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:8px;background:var(--bg);margin-top:8px}
 .chatL .b{display:block;width:fit-content;max-width:82%;padding:6px 10px;border-radius:12px;margin:4px 0;word-wrap:break-word;background:var(--ln);color:var(--tx)}
 .chatL .b.me{background:var(--br);color:#fff;margin-inline-start:auto}.chatL .b small{display:block;opacity:.7;font-size:11px}
+.chatL .b small.who{display:flex;align-items:center;gap:4px;opacity:.9;font-weight:700;margin-bottom:2px}.chatL .b small.who svg{width:16px;height:16px;flex:none}
+.chatL .b.adm{background:#FAEEDA;color:#633806;border:1px solid #EF9F27;margin-inline:auto}
 :where(html.dk) .chatL .b.me{color:#06201d}
 .qr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.qr button{width:auto;margin:0;padding:6px 10px;font-size:13px;background:var(--ln);color:var(--tx);font-weight:600}
 .chatR{display:flex;gap:8px;margin-top:6px}.chatR input{flex:1}.chatR button{width:auto;margin:0;padding:0 18px}
@@ -583,11 +585,18 @@ function rateCard(o){
 function qtext(x){return /^@q[1-6]$/.test(x)?t(x.slice(1)):x}
 var FT=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false});
 function ft(ms){return ms?FT.format(new Date(ms)):""}
+/* اسم صاحب الرسالة فوقها، والإدارة بلوجو واصل */
+var WLG='<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="50" fill="#fff"/><path fill="#0e4f4c" transform="translate(0 -6)" d="M13.26,54 L42.97,158 L85.58,158 L100,131.44 L114.42,158 L157.03,158 L186.74,54 L155.54,54 L133.66,130.57 L100,68.56 L66.34,130.57 L44.46,54 Z"/></svg>';
+function whoEl(m,me){var en=LANG==="en",s=document.createElement("small");s.className="who";
+  if(m.w===me)s.textContent=en?"You":"أنت";
+  else if(m.w==="a"){s.innerHTML=WLG;s.appendChild(document.createTextNode(en?"Wasel":"واصل"))}
+  else s.textContent=m.w==="d"?(en?"Courier":"المندوب"):(en?"Customer":"العميل");
+  return s}
 function fillList(box,list,me){
   box.textContent="";
   if(!list||!list.length)box.appendChild(el("div","sub",t("noMsg")));
   (list||[]).forEach(function(m){
-    var b=el("div","b "+(m.w===me?"me":""));var s=el("span");put(s,qtext(m.x));b.appendChild(s);b.appendChild(el("small",null,typeof m.t==="number"?ft(m.t):m.t));box.appendChild(b)});
+    var b=el("div","b "+(m.w===me?"me":m.w==="a"?"adm":""));b.appendChild(whoEl(m,me));var s=el("span");put(s,qtext(m.x));b.appendChild(s);b.appendChild(el("small",null,typeof m.t==="number"?ft(m.t):m.t));box.appendChild(b)});
   var n=String((list||[]).length);if(box.getAttribute("data-n")!==n){box.setAttribute("data-n",n);box.scrollTop=box.scrollHeight}}
 /* ===== اللوحة الجانبية: الإدارة + العميل ===== */
 var INB=[],SEENA=null,SEENC={},SEENC0=false,DW={open:false,tab:"a",no:""};
