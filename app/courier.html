@@ -474,6 +474,7 @@ function navUrl(txt,fb){
   var q=String(fb||txt||"").replace(/\s+/g," ").trim();
   return q?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+" عنيزة"):""}
 function t(k){var d=T[k];return d?d[LANG==="en"?1:0]:k}
+T.duesCash=["🛑 الطلبات الكاش موقوفة: عليك %o ريال مطلوب تسليمها (الحد %l). الطلبات المدفوعة مقدمًا تجيك عادي، وإذا سلّمت المبلغ للإدارة ترجع لك كل الطلبات.","🛑 Cash orders paused: you have %o SAR to hand over (limit %l). Prepaid orders still come to you. Hand the cash to admin and all orders reopen."];
 function tm(m){
   if(LANG!=="en"||!m)return m;
   if(M[m])return M[m];
@@ -899,7 +900,7 @@ function showWal(w){
       am.appendChild(el("div",null,(e.amt>0?"+":"\u2212")+Math.abs(e.amt)+t("sar")))}
     r.appendChild(l);r.appendChild(am);b.appendChild(r)})}
 function duesUi(d){var b=$("duesBar");if(!d||!(d.blocked||d.warn)){b.className="hide";b.textContent="";return}
-  b.className=d.blocked?"blk":"wrn";b.textContent=t(d.blocked?"duesBlk":"duesWrn").replace("%o",d.owe).replace("%l",d.limit)}
+  b.className=d.blocked?"blk":"wrn";b.textContent=t(d.blocked?(d.cashOnly?"duesCash":"duesBlk"):"duesWrn").replace("%o",d.owe).replace("%l",d.limit)}
 /* ===== مشاركة موقع المندوب (ملف Loc.gs): بموافقته، طول ما هو متاح؛ لا يُحفظ له سجل ===== */
 var LW=null,LP=null,LSEND=0,LOK=0,LERR="",WL=null,LHB=null,LST=0;
 function locConsent(){try{return localStorage.getItem("wloc")==="1"}catch(e){return false}}
@@ -988,7 +989,7 @@ function render(r){
   if(r.available.length)a.appendChild(el("div","sub",t("rejInfo")+(r.rejLeft||0)));
   r.available.forEach(function(o){a.appendChild(card(o,false))});
   if(!r.mine.length)m.appendChild(el("div","muted",t("noMine")));
-  if(!r.available.length)a.appendChild(el("div","muted",r.busy?t("busyMsg"):r.locNeed?t("locNeed"):(r.dues&&r.dues.blocked)?t("duesBlk").replace("%o",r.dues.owe).replace("%l",r.dues.limit):ONLINE?t("noAvail"):t("offBar")));
+  if(!r.available.length)a.appendChild(el("div","muted",r.busy?t("busyMsg"):r.locNeed?t("locNeed"):(r.dues&&r.dues.blocked)?t(r.dues.cashOnly?"duesCash":"duesBlk").replace("%o",r.dues.owe).replace("%l",r.dues.limit):ONLINE?t("noAvail"):t("offBar")));
   duesUi(r.dues);
   locSync();
   tickWait();$("fab").classList.toggle("hide",DW.open);drawUi();
