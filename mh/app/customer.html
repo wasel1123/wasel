@@ -2585,7 +2585,7 @@ function setSub(x){SUB=x;card.classList.toggle("v2cat",x==="cat");card.classList
   relabel();try{wzh.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}
 /* أنواع الطلب التانية (هدية/جماعي/مكانين) تحت الأقسام */
 var m=document.createElement("div");m.className="otmore";var nv=w1.querySelector(".wzn");w1.insertBefore(m,nv);
-function drawMore(){m.textContent="";var s=document.createElement("small");s.textContent=en()?"Other order types":"أنواع طلب ثانية";m.appendChild(s);
+function drawMore(){m.textContent="";var s=document.createElement("small");s.textContent=en()?"Other order types":"أنواع طلب تانية";m.appendChild(s);
   [["two",/مكانين|two/i,"➕ من مكانين","➕ Two places"],["gift",/هدية|gift/i,"🎁 هدية","🎁 Gift"],["group",/جماعي|group/i,"👥 طلب جماعي","👥 Group order"]].forEach(function(x){
     var b=document.createElement("button");b.type="button";b.textContent=x[en()?3:2];
     b.onclick=function(){var bs=document.querySelectorAll("#otype .oto");for(var i=0;i<bs.length;i++){if(x[1].test(bs[i].textContent)){bs[i].click();return}}b.disabled=true};
@@ -2596,7 +2596,7 @@ w1.addEventListener("click",function(e){if(e.target.closest(".wtile"))setTimeout
 w1.addEventListener("click",function(e){var r=e.target.closest(".pkr[data-i]");if(!r)return;
   setTimeout(function(){var pk=document.getElementById("pk");card.classList.toggle("v2x",!!(pk&&pk.value==="x"));if(pk&&pk.value&&pk.value!=="x"){var nx=document.querySelector('#wz1 .wzn [data-k="nx"]');if(nx)nx.click()}},180)});
 /* عناوين الخطوات: 4 خطوات */
-var LB={1:["وش تبي نوصّل لك؟","What should we deliver?"],2:["اختر المكان","Choose the place"],3:["وش طلبك؟","What's your order?"],4:["بياناتك وموقعك","Your details & location"]},busy=false;
+var LB={1:["عاوز نوصّلك إيه؟","What should we deliver?"],2:["اختار المكان","Choose the place"],3:["طلبك إيه؟","What's your order?"],4:["بياناتك وموقعك","Your details & location"]},busy=false;
 function step(){if(!w1.classList.contains("hide"))return SUB==="cat"?1:2;var w2=document.getElementById("wz2");if(w2&&!w2.classList.contains("hide"))return 3;return 4}
 function relabel(){if(busy)return;busy=true;try{var n=step(),b=wzh.querySelector(".wzt b"),s=wzh.querySelector(".wzt small"),bb=wzh.querySelector(".wzb");
   if(b&&b.textContent!==LB[n][en()?1:0])b.textContent=LB[n][en()?1:0];
