@@ -1058,6 +1058,8 @@ function act(fn,no,args,b,okcb){
       var ns=NEXTST[fn];
       if(ns&&LAST&&LAST.mine){var oo=null;LAST.mine.forEach(function(x){if(x.no===no)oo=x});
         if(oo){oo.stage=ns;if(fn==="courierArrived")oo.arrived=true;LASTSIG="";try{render(LAST)}catch(e){}}}
+      /* بعد رفع الفاتورة: ننقل لخطوة الاستلام فورًا، والمبلغ ⏳ لحد ما الرقم الجديد يوصل من السيرفر (13-12-2026) */
+      if(fn==="courierInvoice"&&LAST&&LAST.mine){LAST.mine.forEach(function(x){if(x.no===no){x.stage="invoiced";x.totWait=true}});LASTSIG="";try{render(LAST)}catch(e){}}
     }else{$("msg").className="err";$("msg").textContent=tm(r&&r.msg)||t("noExec");b.disabled=false;b.textContent=lbl;LASTSIG=""}
     load(true)};
   var fail=function(){clearTimeout(slowT);busy=false;b.disabled=false;b.textContent=lbl;LASTSIG="";$("msg").className="err";$("msg").textContent=t("noExec2");load(true)};
@@ -1568,7 +1570,7 @@ function wiz(c,o){
   var box=el("div","wzk");
   if(vk==="go"||vk==="inv"){if(vk==="go")box.appendChild(el("b",null,o.pickupName||strip(o.pickup)));if(rcpt)box.appendChild(rcpt);else if(!/^(📷|🎤)/.test(o.items))box.appendChild(el("div",null,strip(o.items)));
     if(hasV)media(box,"voice",L("voice"),o);if(hasP)media(box,"photo",L("photo"),o)}
-  else if(vk==="pick"||vk==="del"){box.appendChild(el("div",null,o.isCash?L("coll"):"💳"));box.appendChild(el("div","wzm",o.isCash?(o.total+t("sar")+" 💵"):L("prepaid")))}
+  else if(vk==="pick"||vk==="del"){box.appendChild(el("div",null,o.isCash?L("coll"):"💳"));box.appendChild(el("div","wzm",o.isCash?(o.totWait?"⏳":o.total+t("sar")+" 💵"):L("prepaid")))}
   else if(vk==="cust"){box.appendChild(el("b",null,strip(String(o.dest).split("🚪")[0])||"—"));var cn=cleanNotes(o.notes);if(cn)box.appendChild(el("div",null,L("notes")+": "+cn));
     box.appendChild(el("div",null,o.isCash?L("coll")+": "+o.total+t("sar")+" 💵":L("prepaid")));if(hasD)media(box,"door",L("door"),o)}
   var first=null;[].slice.call(c.children).some(function(x){if(x.tagName!=="SPAN"&&x.nodeType===1&&!x.classList.contains("rsx")&&!x.classList.contains("tmr")){first=x;return true}return false});
