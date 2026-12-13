@@ -1608,5 +1608,10 @@ function wiz(c,o){
   [].slice.call(c.children).forEach(function(x){if(x.tagName==="DIV"&&x.classList.contains("hide")&&x.querySelector&&x.querySelector("select"))c.appendChild(x)})}
 })();
 </script>
+<script>
+/* 👀 آخر ظهور (13-12-2026): طول ما الصفحة مفتوحة قدام المندوب بنبلّغ السيرفر كل دقيقة، حتى لو هو مش متاح */
+(function(){function seen(){try{if(CODE&&!document.hidden)google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).courierSeen(CODE)}catch(e){}}
+setTimeout(seen,8000);setInterval(seen,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)seen()})})();
+</script>
 
 </body></html>
