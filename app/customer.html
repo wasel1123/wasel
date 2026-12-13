@@ -2602,4 +2602,16 @@ self();drawMore();setSub("cat");try{window.scrollTo(0,0)}catch(e){}
 })();
 
 </script>
+<script>
+/* ===== 📊 عداد الزيارات (13-12-2026): أرقام بس للإدارة. رقم عشوائي للجهاز، من غير اسم ولا رقم ولا موقع ===== */
+(function(){
+var dev="";try{dev=localStorage.getItem("wvd")||"";if(!/^[a-z0-9]{12,24}$/.test(dev)){dev=(Math.random().toString(36).slice(2,12)+Date.now().toString(36)).replace(/[^a-z0-9]/g,"").slice(0,20);localStorage.setItem("wvd",dev)}}catch(e){return}
+var sent={};
+function hit(s){if(sent[s])return;sent[s]=1;try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).visitHit(dev,s)}catch(e){}}
+function shown(id){var e=document.getElementById(id);return !!(e&&!e.classList.contains("hide"))}
+setTimeout(function(){hit("open")},2000);
+var iv=setInterval(function(){if(shown("wz2"))hit("place");if(shown("wz3"))hit("items");if(sent.place&&sent.items)clearInterval(iv)},1500);
+var go=document.getElementById("go");if(go)go.addEventListener("click",function(){hit("last")},true);
+})();
+</script>
 </body></html>
