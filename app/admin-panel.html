@@ -1307,4 +1307,45 @@ window.vOv=function(p){_v.apply(this,arguments);
   var go=function(){if(d.open&&(!RS||Date.now()-RT>600000))load()};d.addEventListener("toggle",go);go()};
 })();
 </script>
+<script>
+/* ===== 📊 الزيارات في ☰ + 👀 آخر ظهور في كارت المندوب (13-12-2026) ===== */
+(function(){
+var VS=null,VSR="t",VST=0;
+function loadVs(){VST=Date.now();call("adminVisits",[CODE],function(r){VS=(r&&r.ok)?r:{err:(r&&r.msg)||"تعذر التحميل"};if(TAB==="vs")render()},function(){VS={err:"تعذر الاتصال"};if(TAB==="vs")render()})}
+function dayAdd(s,n){var d=new Date(s+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function rowOf(d){var r={open:0,place:0,items:0,last:0,order:(VS.ord&&VS.ord[d])||0};(VS.days||[]).forEach(function(x){if(x.d===d){r.open=x.open;r.place=x.place;r.items=x.items;r.last=x.last}});return r}
+function sumOf(days){var s={open:0,place:0,items:0,last:0,order:0};days.forEach(function(d){var r=rowOf(d);for(var k in s)s[k]+=r[k]});return s}
+function vVs(p){
+  var c=el("div","card");c.appendChild(el("h2",null,"📊 الزيارات"));
+  c.appendChild(chipsRow([["t","النهارده"],["y","امبارح"],["w","آخر 7 أيام"]],VSR,function(x){VSR=x;render()}));
+  if(!VS){c.appendChild(el("div","mu","⏳ بنحمّل الأرقام…"));p.appendChild(c);return}
+  if(VS.err){c.appendChild(el("div","mu","⚠️ "+VS.err));p.appendChild(c);return}
+  var t=VS.today,days=VSR==="t"?[t]:VSR==="y"?[dayAdd(t,-1)]:[0,1,2,3,4,5,6].map(function(i){return dayAdd(t,-i)});
+  var s=sumOf(days),top=Math.max(s.open,s.place,s.items,s.last,s.order,1);
+  var L=[["فتحوا التطبيق",s.open],["اختاروا مكان",s.place],["كتبوا الطلب",s.items],["داسوا «اطلب»",s.last],["طلبوا فعلًا ✅",s.order]];
+  var box=el("div");box.style.cssText="display:flex;flex-direction:column;gap:9px;margin-top:10px";
+  L.forEach(function(x,i){var w=el("div"),h=el("div");h.style.cssText="display:flex;justify-content:space-between;font-weight:700";h.appendChild(el("span",null,x[0]));h.appendChild(el("b",null,String(x[1])));w.appendChild(h);
+    var bg=el("div");bg.style.cssText="height:9px;border-radius:5px;background:var(--br2,rgba(14,79,76,.12));margin-top:4px;overflow:hidden";var f=el("div");f.style.cssText="height:9px;border-radius:5px;background:"+(i===4?"#0f6e56":"var(--br,#0e7c75)")+";width:"+Math.round(x[1]/top*100)+"%";bg.appendChild(f);w.appendChild(bg);box.appendChild(w)});
+  c.appendChild(box);
+  if(s.open>=3){var bi=-1,bd=0;for(var i=0;i<4;i++){var dr=L[i][1]-L[i+1][1];if(dr>bd){bd=dr;bi=i}}
+    if(bi>=0){var a=el("div","alert");a.style.marginTop="12px";a.appendChild(el("div","t","⚠️ أكتر مكان الناس بتقف فيه: بعد «"+L[bi][0]+"» ("+L[bi][1]+" ← "+L[bi+1][1]+")"));c.appendChild(a)}}
+  if(!s.open&&!s.order)c.appendChild(el("div","mu","لسه مفيش أرقام في الفترة دي."));
+  c.appendChild(el("div","mu","أرقام بس، من غير أسماء ولا أرقام موبايلات. الجهاز بيتحسب مرة واحدة في كل خطوة كل يوم. «طلبوا فعلًا» من شيت الطلبات. العداد شغال من 13-12-2026.")).style.marginTop="10px";
+  p.appendChild(c);
+  var c2=el("div","card");c2.appendChild(el("h2",null,"آخر 7 أيام"));var tb=el("table"),hr=el("tr");["التاريخ","فتحوا","اختاروا مكان","كتبوا الطلب","داسوا «اطلب»","طلبوا"].forEach(function(x){hr.appendChild(el("th",null,x))});tb.appendChild(hr);
+  [0,1,2,3,4,5,6].forEach(function(i){var d=dayAdd(t,-i),r=rowOf(d),tr=el("tr");[i===0?"النهارده":i===1?"امبارح":d.slice(5).split("-").reverse().join("/"),r.open,r.place,r.items,r.last,r.order].forEach(function(v){tr.appendChild(el("td",null,String(v)))});tb.appendChild(tr)});
+  c2.appendChild(tb);p.appendChild(c2)}
+/* الزرار في ☰ بعد «التحليل والأرباح» */
+var _tabs=window.tabs;window.tabs=function(){_tabs.apply(this,arguments);try{var n=$("tabs"),b=el("button",TAB==="vs"?"on":"","📊 الزيارات");b.onclick=function(){TAB="vs";if(!VS||Date.now()-VST>120000)loadVs();render()};
+  var ref=null;n.querySelectorAll("button").forEach(function(x){if(/التحليل والأرباح/.test(x.textContent))ref=x});if(ref&&ref.nextSibling)n.insertBefore(b,ref.nextSibling);else n.appendChild(b);
+  if(TAB==="vs"){var tb=$("tabsBtn");if(tb&&tb.firstChild&&tb.firstChild.nodeType===3)tb.firstChild.textContent="☰ 📊 الزيارات"}}catch(e){}};
+var _render=window.render;window.render=function(){if(TAB!=="vs")return _render.apply(this,arguments);
+  if(!D)return;tabs();var ae=document.activeElement;if(ae&&$("panel").contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
+  frClose();var p=$("panel");p.textContent="";vVs(p);if(OPEN)refreshModalBasics()};
+/* 👀 آخر ظهور تحت اسم كل مندوب */
+function ago(ms){if(!ms)return["مفيش لسه",""];var m=Math.floor((Date.now()-ms)/60000);if(m<3)return["فاتح دلوقتي 🟢","ok"];if(m<60)return["من "+m+" دقيقة",""];var h=Math.floor(m/60);if(h<24)return["من "+h+" ساعة",""];var d=Math.floor(h/24);return["من "+d+" يوم",d>=3?"bad":""]}
+var _vCo=window.vCo;window.vCo=function(p){_vCo.apply(this,arguments);try{p.querySelectorAll(".cc").forEach(function(cd){var h3=cd.querySelector("h3"),sp=h3&&h3.querySelector("span");if(!sp)return;
+  var pr=presOf(sp.textContent.replace(/^🏍\s*/,"").trim());if(!pr||!pr.active)return;var a=ago(pr.seen),d=el("div","mu");d.appendChild(document.createTextNode("👀 آخر ظهور: "));d.appendChild(el("b",a[1],a[0]));h3.parentNode.insertBefore(d,h3.nextSibling)})}catch(e){}};
+})();
+</script>
 </body></html>
