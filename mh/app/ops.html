@@ -117,6 +117,22 @@ body.tv{font-size:17px}body.tv .oc{font-size:15px}
 .oc .gok{color:#15803d;font-weight:700}.oc .gwarn{color:#b45309;font-weight:700}.oc a.mapl{font-weight:700;text-decoration:none}
 .mm .mtip{position:absolute;transform:translate(-50%,-100%);margin-top:-24px;background:#14211f;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .mm.anim .mk,.mm.anim img{transition:left var(--g,9s) linear,top var(--g,9s) linear}
+/* خريطة التتبع (18-12-2026): دبوس أزرق للاستلام، أحمر للتسليم، خطوط المشوار، اختيار طلب، وتكبير لملء الشاشة. بتتنشر على GitHub كـ ops.html */
+.mm svg.mln{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mm .mk.pin{pointer-events:auto;cursor:pointer;font-size:0;line-height:0;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.mm .mk.pin b{font-size:13px;line-height:1.2;font-weight:800;color:#fff;padding:3px 9px;border-radius:7px;margin-bottom:3px;white-space:nowrap;direction:rtl}
+.mm .mk.pin i{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;margin-bottom:6px}
+.mm .mk.pk b,.mm .mk.pk i{background:#1d4ed8}.mm .mk.ds b,.mm .mk.ds i{background:#dc2626}
+.mm .mk.dim{opacity:.22}.mm .mk.top{z-index:4}
+.mm .mk.car.lb::after{content:attr(data-n);position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:12px;line-height:1.2;font-weight:800;color:#14211f;background:#fff;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.mm .mch{position:absolute;left:8px;top:8px;right:56px;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;z-index:6;direction:rtl;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none;touch-action:pan-x}
+.mm .mch::-webkit-scrollbar{display:none}
+.mm .mch button{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 11px;font-size:13px;font-weight:700;background:#fff;color:#14211f;border:1.5px solid #bbb;border-radius:99px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mm .mch button.on{background:#14211f;color:#fff;border-color:#14211f}
+html body .mm.full,html body #amap.mm.full{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:0!important;border:0!important;z-index:9999!important;margin:0!important}
+.mm .mlg{position:absolute;right:56px;bottom:6px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;background:rgba(255,255,255,.92);color:#14211f;padding:3px 9px;border-radius:8px;direction:rtl;z-index:6;pointer-events:none}
+@media(max-width:600px){.mm .mlg{font-size:11px;gap:6px;padding:2px 6px;right:52px;left:4px;bottom:16px}.mm .mk.pin b{font-size:12px;padding:2px 6px}}
+.mm .mlg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px;vertical-align:-1px;background:var(--k)}
 .mm .mat{position:absolute;left:4px;bottom:2px;font-size:10px;background:rgba(255,255,255,.85);color:#333;padding:0 4px;border-radius:4px;direction:ltr}
 
 :root{color-scheme:light}html.dk{color-scheme:dark}
@@ -201,7 +217,7 @@ html.pk header button:not(.thm){color:#9d174d!important}
       <div class="kpis" id="kpi1"></div>
       <div class="board" id="board"></div>
       <div class="side"><div class="card"><div style="font-weight:700;margin-bottom:6px">المناديب</div><div class="crs" id="crs"></div></div></div>
-      <div class="side"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>🗺 مواقع المناديب</b><button id="mfit" class="btn sec" style="padding:4px 12px;font-size:13px">تمركز</button></div><div class="mm" id="amap" style="height:480px"></div><div class="note" id="mnote"></div></div></div>
+      <div class="side"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>🗺 خريطة التتبع</b><span style="display:flex;gap:6px"><button id="mfit" class="btn sec" style="padding:4px 12px;font-size:13px">تمركز</button><button id="mbig" class="btn sec" style="padding:4px 12px;font-size:13px">⛶ تكبير</button></span></div><div class="mm" id="amap" style="height:480px"></div><div class="note" id="mnote"></div></div></div>
       <div class="note" id="upd"></div>
     </section>
     <section id="v2" class="hide">
@@ -322,14 +338,26 @@ function carNode(col,h){
 function MiniMap(box){
   var z=14,c={la:30.9697,ln:31.1663},tiles={},carto=false,touched=false,marks=[],tipKey="",pinned=false,raf=0,wl=0;
   var tl=document.createElement("div"),ml=document.createElement("div"),zc=document.createElement("div"),at=document.createElement("div"),tp=document.createElement("div");
-  box.textContent="";box.appendChild(tl);box.appendChild(ml);box.appendChild(tp);
+  var lsv=document.createElementNS("http://www.w3.org/2000/svg","svg"),lines=[];lsv.setAttribute("class","mln");
+  box.textContent="";box.appendChild(tl);box.appendChild(lsv);box.appendChild(ml);box.appendChild(tp);
   tp.className="mtip";tp.style.display="none";
   zc.className="mz";at.className="mat";at.textContent="© Esri";
   function mkBtn(tx,lab,fn){var e=document.createElement("button");e.type="button";e.textContent=tx;e.setAttribute("aria-label",lab);e.onclick=fn;zc.appendChild(e)}
   mkBtn("+","zoom in",function(){zoomAt(1)});
   mkBtn("−","zoom out",function(){zoomAt(-1)});
   mkBtn("🎯","center",function(){box.classList.remove("anim");touched=false;fit();draw()});
-  mkBtn("⤢","expand",function(){box.classList.toggle("xl");draw()});
+  /* ملء الشاشة: عرض وطول. بنجرب ملء الشاشة الحقيقي (حتى لو الصفحة جوه لوحة الإدارة)، ولو المتصفح رفض بتملا الصفحة بس */
+  var fsApi=false;
+  function full(on){
+    if(box.classList.contains("full")===on)return;
+    box.classList.toggle("full",on);document.body.style.overflow=on?"hidden":"";box.classList.remove("anim");
+    try{if(on&&box.requestFullscreen){fsApi=true;box.requestFullscreen().catch(function(){fsApi=false})}
+        else if(!on&&document.fullscreenElement){document.exitFullscreen().catch(function(){})}}catch(e){fsApi=false}
+    setTimeout(function(){if(!touched)fit();draw()},60);if(!touched)fit();draw();if(box._onFull)box._onFull(on)}
+  this.full=function(on){full(on==null?!box.classList.contains("full"):!!on)};
+  mkBtn("⛶","full screen",function(){full(!box.classList.contains("full"))});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&box.classList.contains("full"))full(false)});
+  document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&fsApi&&box.classList.contains("full")){fsApi=false;full(false)}});
   box.appendChild(zc);box.appendChild(at);
   function X(lng,zz){return (lng+180)/360*Math.pow(2,zz)*256}
   function Y(lat,zz){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,zz)*256}
@@ -357,6 +385,11 @@ function MiniMap(box){
       t2.style.left=Math.round(t2._x*256*s-cx+W/2)+"px";t2.style.top=Math.round(t2._y*256*s-cy+H/2)+"px"}
     var tm=null;
     marks.forEach(function(m){var l=Math.round(X(m.ln,z)-cx+W/2),tt=Math.round(Y(m.la,z)-cy+H/2);m.node.style.left=l+"px";m.node.style.top=tt+"px";if(m.key&&m.key===tipKey)tm={l:l,t:tt,tip:m.tip}});
+    lsv.textContent="";lines.forEach(function(q){var p=document.createElementNS("http://www.w3.org/2000/svg","line");
+      p.setAttribute("x1",Math.round(X(q.a.ln,z)-cx+W/2));p.setAttribute("y1",Math.round(Y(q.a.la,z)-cy+H/2));
+      p.setAttribute("x2",Math.round(X(q.b.ln,z)-cx+W/2));p.setAttribute("y2",Math.round(Y(q.b.la,z)-cy+H/2));
+      p.setAttribute("stroke",q.col);p.setAttribute("stroke-width",q.dash?3:5);p.setAttribute("stroke-linecap","round");
+      if(q.dash)p.setAttribute("stroke-dasharray","9 8");p.setAttribute("opacity",q.dim?0.15:0.85);lsv.appendChild(p)});
     if(tm){tp.textContent=tm.tip;tp.style.left=tm.l+"px";tp.style.top=tm.t+"px";tp.style.display="block"}else tp.style.display="none"}
   function zoomAt(dz,px,py){
     box.classList.remove("anim");
@@ -366,9 +399,10 @@ function MiniMap(box){
     c={la:Math.max(-80,Math.min(80,LA(Y(lat,z2)-(py-H/2),z2))),ln:LN(X(lng,z2)-(px-W/2),z2)};
     z=z2;touched=true;draw()}
   function fit(){
-    if(!marks.length)return;
+    var fm=marks.filter(function(m){return !m.nofit});if(!fm.length)fm=marks;
+    if(!fm.length)return;
     var W=box.clientWidth||300,H=box.clientHeight||230,a=90,b=-90,l=180,r=-180;
-    marks.forEach(function(m){a=Math.min(a,m.la);b=Math.max(b,m.la);l=Math.min(l,m.ln);r=Math.max(r,m.ln)});
+    fm.forEach(function(m){a=Math.min(a,m.la);b=Math.max(b,m.la);l=Math.min(l,m.ln);r=Math.max(r,m.ln)});
     c={la:(a+b)/2,ln:(l+r)/2};
     var zz=17;while(zz>11&&(X(r,zz)-X(l,zz)>W-90||Y(a,zz)-Y(b,zz)>H-90))zz--;
     z=zz}
@@ -383,8 +417,9 @@ function MiniMap(box){
       var key=m.key||"",nd=m.node,ex=key?old[key]:null;
       if(ex){ex.textContent="";while(nd.firstChild)ex.appendChild(nd.firstChild);nd=ex;keepN[key]=1}
       nd.className="mk"+(m.center?" c":"")+(m.cls?" "+m.cls:"");
+      if(m.dn)nd.setAttribute("data-n",m.dn);else nd.removeAttribute("data-n");
       if(!nd.parentNode)ml.appendChild(nd);
-      nm.push({la:m.la,ln:m.ln,node:nd,key:key,tip:m.tip||""});
+      nm.push({la:m.la,ln:m.ln,node:nd,key:key,tip:m.tip||"",nofit:!!m.nofit});
       if(!ex&&key&&m.tip){
         nd.addEventListener("mouseenter",function(){if(!pinned)showTip(key,false)});
         nd.addEventListener("mouseleave",function(){if(!pinned&&tipKey===key)hideTip()});
@@ -395,11 +430,13 @@ function MiniMap(box){
     var z0=z;if(!touched)fit();if(z!==z0)box.classList.remove("anim");
     draw()};
   this.recenter=function(){box.classList.remove("anim");touched=false;fit();draw()};
+  /* خطوط المشوار: [{a:{la,ln},b:{la,ln},col,dash,dim}] تترسم مع الـset اللي بعدها */
+  this.lines=function(arr){lines=(arr||[]).filter(function(q){return q.a&&q.b&&isFinite(q.a.la)&&isFinite(q.b.la)})};
   this.draw=draw;
   var P={},drag=false,pinch=0;
   function two(){var k=Object.keys(P);return k.length>=2?[P[k[0]],P[k[1]]]:null}
   box.addEventListener("pointerdown",function(e){
-    if(e.target.closest&&e.target.closest("button"))return;
+    if(e.target.closest&&e.target.closest("button,.mch"))return;
     if(!(e.target.closest&&e.target.closest(".mk")))hideTip();
     P[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
     var q=two();if(q){pinch=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);drag=true}});
@@ -430,16 +467,45 @@ function drawMap(){
     var nd=carNode(old?"#9ca3af":c.busy?"#f59e0b":"#15803d",pv.h);
     var tip=c.name+(c.busy?" · في طلب":" · متاح")+(old?" · موقعه قديم":" · منذ "+c.loc.age+" ث");
     list.push({la:c.loc.la,ln:c.loc.ln,node:nd,center:true,cls:"car",key:"n:"+c.name,tip:tip});n++});
-  /* 🏪 المتاجر: مكان استلام كل طلب شغّال لحد ما المندوب يستلم */
-  var ns=0;(B.orders||[]).forEach(function(o){
-    if(!o.pk||o.st==="تم التسليم"||o.st==="ملغي"||["picked","ontheway","atdest"].indexOf(o.stage)>=0)return;
-    var id="#"+o.no.replace(/^orderWASEL-/i,""),t=o.place+" · "+id;
-    if(o.courier)t+=o.tArr?" · "+o.courier+" داس وصلت"+(o.pkm>=0?" (على بعد "+fmtM(o.pkm)+")":""):(o.pkm>=0?" · "+o.courier+" على بعد "+fmtM(o.pkm):" · "+o.courier);else t+=" · مستنيين مندوب";
-    list.push({la:o.pk.la,ln:o.pk.ln,node:el("span",null,"🏪"),cls:"st",key:"s:"+o.no,tip:t});ns++});
-  $("mnote").textContent=(ns?"🏪 "+ns+" متجر · ":"")+(n?n+" مندوب على الخريطة · السهم الأخضر متاح، البرتقالي في طلب، الرمادي موقعه قديم · مرّر الماوس أو المس السهم لترى الاسم":"لا توجد مواقع مناديب الآن. يظهر الموقع عندما يفتح المندوب صفحته ويوافق على المشاركة.");
-  if(!AM)AM=new MiniMap($("amap"));
+  /* 📍 لكل طلب شغّال: دبوس أزرق «استلام» لحد ما المندوب يستلم، ودبوس أحمر «تسليم» عند العميل، وخط من المندوب للمكان اللي رايحله */
+  var ns=0,nd2=0,lines=[],act=[],cmap={},busyOf={};
+  B.couriers.forEach(function(c){if(c.online&&c.loc)cmap[c.name]=c.loc});
+  (B.orders||[]).forEach(function(o){if(o.st!=="تم التسليم"&&o.st!=="ملغي"&&(o.pk||o.ds))act.push(o)});
+  if(MFOC&&!act.some(function(o){return o.no===MFOC}))MFOC="";
+  act.forEach(function(o){
+    var id="#"+o.no.replace(/^orderWASEL-/i,""),picked=["picked","ontheway","atdest"].indexOf(o.stage)>=0,off=!!(MFOC&&MFOC!==o.no),cl=o.courier?cmap[o.courier]:null;
+    if(o.courier&&!off)busyOf[o.courier]=1;
+    if(o.pk&&!picked){
+      var t=o.place+" · "+id;
+      if(o.courier)t+=o.tArr?" · "+o.courier+" داس وصلت"+(o.pkm>=0?" (على بعد "+fmtM(o.pkm)+")":""):(o.pkm>=0?" · "+o.courier+" على بعد "+fmtM(o.pkm):" · "+o.courier);else t+=" · مستنيين مندوب";
+      var p1=el("span");p1.appendChild(el("b",null,"استلام "+id));p1.appendChild(el("i"));
+      list.push({la:o.pk.la,ln:o.pk.ln,node:p1,cls:"pin pk"+(off?" dim":" top"),key:"s:"+o.no,tip:t,nofit:off});ns++}
+    if(o.ds){
+      var t2="تسليم "+id+" · مكان العميل"+(o.courier?" · "+o.courier+(o.dkm>=0?" على بعد "+o.dkm+" كم":""):"");
+      var p2=el("span");p2.appendChild(el("b",null,"تسليم "+id));p2.appendChild(el("i"));
+      list.push({la:o.ds.la,ln:o.ds.ln,node:p2,cls:"pin ds"+(off?" dim":" top"),key:"d:"+o.no,tip:t2,nofit:off});nd2++}
+    if(!picked){if(cl&&o.pk)lines.push({a:cl,b:o.pk,col:"#1d4ed8",dim:off});if(o.pk&&o.ds)lines.push({a:o.pk,b:o.ds,col:"#6b7280",dash:1,dim:off})}
+    else if(cl&&o.ds)lines.push({a:cl,b:o.ds,col:"#dc2626",dim:off})});
+  /* لو مختار طلب: المناديب التانيين يبهتوا ومتتحسبش في التمركز */
+  list.forEach(function(m){if(m.cls!=="car")return;var nm=m.key.slice(2);m.dn=nm;m.cls+=" lb";if(MFOC&&!busyOf[nm]){m.cls+=" dim";m.nofit=true}});
+  $("mnote").textContent=(ns?"🔵 "+ns+" استلام · ":"")+(nd2?"🔴 "+nd2+" تسليم · ":"")+(n?n+" مندوب على الخريطة · السهم الأخضر متاح، البرتقالي في طلب، الرمادي موقعه قديم · اضغط رقم الطلب فوق الخريطة لعرضه وحده، و⛶ لملء الشاشة":"لا توجد مواقع مناديب الآن. يظهر الموقع عندما يفتح المندوب صفحته ويوافق على المشاركة.");
+  if(!AM){AM=new MiniMap($("amap"));
+    MCH=document.createElement("div");MCH.className="mch";$("amap").appendChild(MCH);
+    var lg=document.createElement("div");lg.className="mlg";
+    [["#1d4ed8","استلام"],["#dc2626","تسليم"],["#15803d","مندوب متاح"],["#f59e0b","مندوب في طلب"]].forEach(function(x){var s=el("span",null,x[1]);s.style.setProperty("--k",x[0]);lg.appendChild(s)});
+    $("amap").appendChild(lg);
+    $("amap")._onFull=function(on){var b=$("mbig");if(b)b.textContent=on?"✕ تصغير":"⛶ تكبير"}}
+  /* أزرار الطلبات فوق الخريطة */
+  MCH.textContent="";
+  if(act.length){
+    var ba=el("button",MFOC?null:"on","كل الطلبات ("+act.length+")");ba.type="button";ba.onclick=function(){MFOC="";drawMap();AM.recenter()};MCH.appendChild(ba);
+    act.forEach(function(o){var id="#"+o.no.replace(/^orderWASEL-/i,""),b=el("button",MFOC===o.no?"on":null,id+" "+String(o.place||"").slice(0,18));b.type="button";
+      b.onclick=function(){MFOC=MFOC===o.no?"":o.no;drawMap();AM.recenter()};MCH.appendChild(b)})}
+  AM.lines(lines);
   AM.set(list,9000)}
+var MFOC="",MCH=null;
 $("mfit").onclick=function(){if(AM)AM.recenter()};
+$("mbig").onclick=function(){if(AM)AM.full()};
 function drawBoard(){
   var now=B.now,O=B.orders,alerts=[];
   var cols=[
