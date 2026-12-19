@@ -178,6 +178,11 @@ html.pk header button:not(.thm){color:#9d174d!important}
 <h2 data-a>آخر الطلبات المنتهية</h2><div id="done"></div>
 </div>
 <div id="pMenu" class="hide">
+<div class="card" id="muCard" style="border:2px dashed #f2b544!important"><h2 data-a>📄 عندك منيو جاهز؟ ارفعه وفريق واصل يدخّله</h2>
+<div class="sub" data-a>ارفع المنيو PDF أو صوّر المنيو الورقي (حتى 6 صور). فريق واصل يكتب الأصناف والأسعار، وتظهر لك هنا تحت، وبعدها تقدر تعدّلها وتضيف صورها.</div>
+<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="muPdf" style="flex:1;margin:0" data-a>📄 ارفع PDF</button><button type="button" id="muImg" class="sec" style="flex:1;margin:0" data-a>📷 صوّر المنيو</button></div>
+<input id="muFp" type="file" accept="application/pdf" class="hide"><input id="muFi" type="file" accept="image/*" multiple class="hide">
+<div id="muMsg" class="sub" style="margin-top:8px"></div><div id="muList"></div></div>
 <div class="card opn"><div><b id="opT"></b><div class="sub" data-a>لما تقفل، يظهر مطعمك للعميل «مغلق» ولا يستقبل طلبات</div></div><button id="opB"></button></div>
 <div class="card" id="form"><h2 id="fT">إضافة صنف</h2>
 <div class="fg"><div class="w"><label data-a>اسم الصنف</label><input id="fN" maxlength="80" data-ap placeholder="مثال: وجبة برجر دجاج"></div>
@@ -221,7 +226,7 @@ var EN={
 "أبلغت المندوب الساعة ":"You notified the courier at "," ✓ بانتظار استلامه":" ✓ waiting for pickup","سبب اعتذارك: ":"Your reason: ","الإدارة تتابع الطلب.":"Admin is following up on the order.",
 "🧾 رقم الفاتورة: ":"🧾 Invoice no.: ","💾 حفظ رقم الفاتورة":"💾 Save invoice number","اكتب رقم الفاتورة صح":"Enter a valid invoice number","تم حفظ رقم الفاتورة ✓":"Invoice number saved ✓","✏️ تعديل رقم الفاتورة":"✏️ Edit invoice number",
 "واصل | ":"Wasel | ","قيد التجهيز":"Preparing","سُلّمت اليوم":"Delivered today","مفيش طلبات دلوقتي. هيجيلك صوت تنبيه أول ما يوصل طلب جديد.":"No orders now. You will hear an alert when a new order arrives.","مفيش طلبات خلصت قريب":"No recently finished orders","سُلّم":"Delivered","أُلغي":"Cancelled",
-"تأخر ":"Late ","متبقي ":"Left ","تعذر تحميل المنيو":"Could not load the menu","جارٍ الحفظ...":"Saving...","تتصغّر وتتضغط تلقائي":"Resized and compressed automatically","إضافة صنف":"Add item","حفظ الصنف":"Save item","لا توجد صورة":"No photo",
+"تأخر ":"Late ","متبقي ":"Left ","تعذر تحميل المنيو":"Could not load the menu","جارٍ الحفظ...":"Saving...","تتصغّر وتتضغط تلقائي":"Resized and compressed automatically","إضافة صنف":"Add item","📄 عندك منيو جاهز؟ ارفعه وفريق واصل يدخّله":"📄 Have a ready menu? Upload it and the Wasel team will add it","ارفع المنيو PDF أو صوّر المنيو الورقي (حتى 6 صور). فريق واصل يكتب الأصناف والأسعار، وتظهر لك هنا تحت، وبعدها تقدر تعدّلها وتضيف صورها.":"Upload your menu as a PDF or take photos of the paper menu (up to 6). The Wasel team types the items and prices, they appear below, and you can then edit them and add photos.","📄 ارفع PDF":"📄 Upload PDF","📷 صوّر المنيو":"📷 Photo of menu","صور":"photos","تمت الإضافة":"Added","جاري إدخاله":"Being added","جاري الرفع، لا تقفل الصفحة...":"Uploading, keep this page open...","وصلنا المنيو، وفريق واصل يدخّل الأصناف قريبًا":"Menu received. The Wasel team will add the items soon","تعذر رفع الملف، حاول مرة أخرى":"Upload failed, try again","الملف لازم يكون PDF":"The file must be a PDF","حجم الملف كبير، الحد 4 ميجا. صوّر المنيو بدل الملف":"File too large (max 4 MB). Take photos of the menu instead","تعذر قراءة الملف":"Could not read the file","الحد 6 صور في المرة":"Up to 6 photos at a time","جاري تجهيز الصور...":"Preparing photos...","تعذر قراءة الصور":"Could not read the photos","حفظ الصنف":"Save item","لا توجد صورة":"No photo",
 "اختر ملف صورة":"Choose an image file","الصورة كبيرة أوي، اختار صورة أصغر":"Image too large, choose a smaller one","بنجهز الصورة...":"Preparing image...","الصورة مجهزتش، جرّب صورة تانية":"Could not prepare the image, try another","تعذر تجهيز الصورة":"Could not prepare the image","جاهزة ✓ (":"Ready ✓ ("," ك.ب)":" KB)",
 "🟢 المطعم مفتوح":"🟢 Restaurant open","🔴 المطعم مغلق":"🔴 Restaurant closed","قفل المطعم":"Close restaurant","فتح المطعم":"Open restaurant"," من ":" of ","لسه ما ضفتش أصناف. ضيف أول صنف من الأعلى.":"No items yet. Add your first item above.","أصناف":"Items","صورة قديمة":"Old photo","بدون صورة":"No photo",
 " جنيه":" EGP"," 🔥 عرض":" 🔥 Offer","إيقاف (خلص)":"Pause (sold out)","تشغيل (متاح)":"Enable (available)","تعديل":"Edit","حذف":"Delete","تم إيقاف الصنف":"Item paused","الصنف متاح الآن":"Item is available now","تعديل صنف":"Edit item","حفظ التعديل":"Save changes",
@@ -368,9 +373,36 @@ function tickT(){
     var m=Math.floor(s/60),x=s%60;ts[i].textContent=(late?A("تأخر "):A("متبقي "))+(m<10?"0":"")+m+":"+(x<10?"0":"")+x;ts[i].className="timer"+(late?" late":"")}}
 setInterval(tickT,1000);
 /* ===== المنيو ===== */
-function tab(t){TAB=t;$("pOrders").classList.toggle("hide",t!=="o");$("pMenu").classList.toggle("hide",t!=="m");$("pDash").classList.toggle("hide",t!=="d");$("tO").className=t==="o"?"on":"";$("tM").className=t==="m"?"on":"";$("tD").className=t==="d"?"on":"";if(t==="m")loadMenu();if(t==="d")loadDash()}
+function tab(t){TAB=t;$("pOrders").classList.toggle("hide",t!=="o");$("pMenu").classList.toggle("hide",t!=="m");$("pDash").classList.toggle("hide",t!=="d");$("tO").className=t==="o"?"on":"";$("tM").className=t==="m"?"on":"";$("tD").className=t==="d"?"on":"";if(t==="m"){loadMenu();muLoad()}if(t==="d")loadDash()}
 $("tO").onclick=function(){tab("o")};$("tM").onclick=function(){tab("m")};$("tD").onclick=function(){tab("d")};
 function loadMenu(){if(!CODE)return;call("restMenuList",[CODE],function(r){if(!r||!r.ok){setMsg(A(r&&r.msg)||A("تعذر تحميل المنيو"),1);return}MENU=r;drawMenu()},function(){setMsg(A("تعذر تحميل المنيو"),1)})}
+/* ===== 📄 رفع المنيو الجاهز (19-12-2026): PDF واحد (لحد 4 ميجا) أو لحد 6 صور بتتصغّر قبل الرفع ===== */
+var MU_BUSY=false;
+function muSay(t,bad){var m=$("muMsg");m.textContent=t||"";m.style.color=bad?"#b91c1c":""}
+function muLoad(){if(!CODE)return;call("restMenuUploads",[CODE],function(r){var b=$("muList");b.textContent="";if(!r||!r.ok||!r.list||!r.list.length)return;
+  r.list.forEach(function(x){var d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #f5d79a;font-size:13px";
+    var a=document.createElement("span");a.textContent=(x.k==="PDF"?"📄 PDF":"📷 "+x.n+" "+A("صور"))+" · "+x.d;
+    var s=document.createElement("b");s.style.color=x.st==="done"?"#15803d":"#b45309";s.textContent=x.st==="done"?"✅ "+(x.note||A("تمت الإضافة")):"⏳ "+A("جاري إدخاله");
+    d.appendChild(a);d.appendChild(s);b.appendChild(d)})},function(){})}
+function muShrink(file,done){var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){try{var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+    var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    var d="",q=[.82,.7,.55];for(var i=0;i<q.length;i++){d=c.toDataURL("image/jpeg",q[i]);if(d.length<=1100000)break}
+    URL.revokeObjectURL(url);done(d)}catch(e){URL.revokeObjectURL(url);done("")}};
+  im.onerror=function(){URL.revokeObjectURL(url);done("")};im.src=url}
+function muSend(list){if(MU_BUSY)return;MU_BUSY=true;$("muPdf").disabled=$("muImg").disabled=true;muSay("⏳ "+A("جاري الرفع، لا تقفل الصفحة..."));
+  call("restMenuUpload",[CODE,list],function(r){MU_BUSY=false;$("muPdf").disabled=$("muImg").disabled=false;
+    if(r&&r.ok){muSay("✅ "+A("وصلنا المنيو، وفريق واصل يدخّل الأصناف قريبًا"));muLoad()}else muSay(A(r&&r.msg)||A("تعذر رفع الملف، حاول مرة أخرى"),1)},
+    function(){MU_BUSY=false;$("muPdf").disabled=$("muImg").disabled=false;muSay(A("تعذر رفع الملف، حاول مرة أخرى"),1)})}
+$("muPdf").onclick=function(){$("muFp").click()};$("muImg").onclick=function(){$("muFi").click()};
+$("muFp").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
+  if(f.type!=="application/pdf"){muSay(A("الملف لازم يكون PDF"),1);return}
+  if(f.size>4*1024*1024){muSay(A("حجم الملف كبير، الحد 4 ميجا. صوّر المنيو بدل الملف"),1);return}
+  var rd=new FileReader();rd.onload=function(){muSend([String(rd.result)])};rd.onerror=function(){muSay(A("تعذر قراءة الملف"),1)};rd.readAsDataURL(f)};
+$("muFi").onchange=function(){var fs=[].slice.call(this.files||[]);this.value="";if(!fs.length)return;
+  if(fs.length>6){muSay(A("الحد 6 صور في المرة"),1);return}
+  muSay("⏳ "+A("جاري تجهيز الصور..."));var out=[],left=fs.length,bad=0;
+  fs.forEach(function(f,i){muShrink(f,function(d){if(d)out[i]=d;else bad++;if(--left===0){out=out.filter(Boolean);if(!out.length){muSay(A("تعذر قراءة الصور"),1);return}muSend(out)}})})};
 function mact(fn,args,b,okmsg,onok){
   if(b)b.disabled=true;setMsg(A("جارٍ الحفظ..."));
   call(fn,[CODE].concat(args),function(r){if(b)b.disabled=false;if(r&&r.ok){setMsg(okmsg||A("تم ✓"));if(onok)onok();loadMenu()}else setMsg(A(r&&r.msg)||A("تعذر التنفيذ"),1)},function(){if(b)b.disabled=false;setMsg(A("محصلش، جرّب تاني"),1)})}
