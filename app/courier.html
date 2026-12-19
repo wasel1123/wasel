@@ -295,6 +295,7 @@ html.pk .mdh{background:#9d174d}
 #gbox .gl{display:flex;gap:8px;margin:6px 0;font-size:15px}#gbox .gl>span{font-size:18px}
 #gbox .gf{margin-top:8px;font-weight:700;text-align:center}
 #gbox button{width:100%;margin:12px 0 0}
+#gbox textarea{width:100%;min-height:90px;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;resize:vertical}#gbox .gm{font-size:14px;margin-top:6px}
 .gpin{background:rgba(242,181,68,.14);border:1px solid #f2b544;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;margin-bottom:8px;text-align:center}
 /* نموذج الطلب أصغر: العنوان والقيمة في سطر واحد */
 .card.oc{padding:12px 13px;border-radius:16px}
@@ -365,6 +366,8 @@ html.pk .mdh{background:#9d174d}
 <button data-go="hist"><span data-m="hist"></span></button>
 <button data-go="wal"><span data-m="wal"></span></button>
 <button data-go="chat"><span data-m="chat"></span><span id="mchn" class="bdg hide"></span></button>
+<button data-go="idea"><span data-m="idea"></span></button>
+<a class="mla hide" id="magr" target="_blank" rel="noopener noreferrer"><span data-m="agr"></span></a>
 <a class="mla" href="https://chat.whatsapp.com/D4cFirStNIP0CdQgUbAe1b" target="_blank" rel="noopener noreferrer"><span>💬 جروب مناديب واصل (واتساب)</span></a>
 <button data-go="snd"><span data-m="snd"></span><span id="msnd"></span></button>
 <button data-go="thm"><span id="mthm"></span></button>
@@ -1199,8 +1202,31 @@ applyLang();
 /* ===== القائمة الجانبية ☰ (إضافة فقط: لا تغيّر أي دالة قديمة، وكل الأزرار الأصلية بتشتغل زي ما هي من جوه القائمة) ===== */
 (function(){
 var MT={locI:["📍 مشاركة الموقع شغالة","📍 Location sharing is on"],hist:["📊 أرباحي وسجلي","📊 My earnings"],wal:["💰 محفظتي","💰 My wallet"],chat:["💬 الدعم والمحادثات","💬 Support & chats"],snd:["🔔 صوت التنبيه","🔔 Alert sound"],out:["خروج","Log out"],
- newO:["🚨 طلب جديد وصل","🚨 New order"],view:["عرض","View"],locGo:["📍 فعّل مشاركة الموقع من هنا","📍 Turn on location sharing"]};
+ newO:["🚨 طلب جديد وصل","🚨 New order"],view:["عرض","View"],locGo:["📍 فعّل مشاركة الموقع من هنا","📍 Turn on location sharing"],
+ idea:["💡 عندك اقتراح؟","💡 Have a suggestion?"],agr:["📄 اتفاقي مع واصل","📄 My agreement with Wasel"]};
 function mt(k){return MT[k][LANG==="en"?1:0]}
+/* اقتراحات المناديب الشغالين: بتروح للإدارة على تليجرام (نفس رسالة خدمة العملاء courierSupport) + لينك اتفاق الشغل لو المدينة ليها اتفاق */
+var AGR_URL="";
+try{if(AGR_URL){$("magr").href=AGR_URL;$("magr").classList.remove("hide")}}catch(e){}
+var IT={h:["💡 عندك اقتراح؟","💡 Have a suggestion?"],d:["اكتب اقتراحك أو أي مشكلة تواجهك، وصاحب واصل يقرأها بنفسه.","Write your suggestion or any problem you face; the owner of Wasel reads it personally."],p:["اكتب هنا...","Write here..."],s:["إرسال","Send"],c:["إغلاق","Close"],need:["اكتب اقتراحك أولًا","Write your suggestion first"],ok:["✅ وصل اقتراحك، شكرًا لك","✅ Received, thank you"],fail:["تعذر الإرسال، حاول مرة أخرى","Could not send, try again"]};
+function it(k){return IT[k][LANG==="en"?1:0]}
+function idea(){
+  if($("gdim"))return;
+  var d=document.createElement("div");d.id="gdim";var b=document.createElement("div");b.id="gbox";
+  var h=document.createElement("div");h.className="gh";h.textContent=it("h");b.appendChild(h);
+  var p=document.createElement("div");p.textContent=it("d");b.appendChild(p);
+  var ta=document.createElement("textarea");ta.maxLength=280;ta.placeholder=it("p");b.appendChild(ta);
+  var m=document.createElement("div");m.className="gm";b.appendChild(m);
+  function shut(){d.parentNode&&d.parentNode.removeChild(d)}
+  var s=document.createElement("button");s.type="button";s.textContent=it("s");
+  s.onclick=function(){var v=ta.value.trim();if(v.length<3){m.style.color="var(--bad)";m.textContent=it("need");return}
+    s.disabled=true;m.style.color="";m.textContent="⏳";
+    google.script.run.withSuccessHandler(function(r){s.disabled=false;if(r&&r.ok){ta.value="";m.style.color="var(--ok)";m.textContent=it("ok");setTimeout(shut,1800)}else{m.style.color="var(--bad)";m.textContent=(r&&r.msg)||it("fail")}})
+      .withFailureHandler(function(){s.disabled=false;m.style.color="var(--bad)";m.textContent=it("fail")}).courierSupport(CODE,"💡 اقتراح: "+v)};
+  b.appendChild(s);
+  var c=document.createElement("button");c.type="button";c.className="sec";c.textContent=it("c");c.onclick=shut;b.appendChild(c);
+  d.onclick=function(e){if(e.target===d)shut()};
+  d.appendChild(b);document.body.appendChild(d);setTimeout(function(){ta.focus()},50)}
 var GSEEN=null,GT={h:["🤝 حط نفسك مكان العميل، وسلّمه طلبه مثل ما تحب تستلم طلبك:","🤝 Put yourself in the customer's shoes, and deliver the order the way you'd like to receive yours:"],
  l1:["تأكد إن الطلب كامل ومقفول زين قبل لا تطلع من المطعم.","Make sure the order is complete and well sealed before leaving the restaurant."],
  l2:["روح على طول، الأكل يبرد والعميل ينتظر.","Go straight there, the food gets cold and the customer is waiting."],
@@ -1248,6 +1274,7 @@ D.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){
   var g=b.getAttribute("data-go");
   if(g==="hist"||g==="wal"){close();$(g==="hist"?"histbtn":"walbtn").click();setTimeout(function(){var x=$(g==="hist"?"histbox":"walbox");if(!x.classList.contains("hide"))x.scrollIntoView({behavior:"smooth",block:"start"})},150);return}
   if(g==="chat"){close();$("fab").click();return}
+  if(g==="idea"){close();idea();return}
   if(g==="snd"){$("snd").click();setTimeout(labels,50);return}
   if(g==="thm"){var th=document.querySelector("header .thm:not(.gnd)");if(th)th.click();setTimeout(labels,50);return}
   if(g==="gnd"){var gn=document.querySelector("header .gnd");if(gn)gn.click();setTimeout(labels,50);return}
