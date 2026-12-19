@@ -65,6 +65,7 @@ button.sec{background:var(--br2);color:var(--br)}button:disabled{opacity:.6}
 a.go{display:block;text-align:center;text-decoration:none;margin-top:14px;padding:13px;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:700}
 .pill{display:inline-block;padding:2px 12px;border-radius:99px;font-weight:700;font-size:14px}.pill.w{background:#fdf1d8;color:#5c3a00}.pill.o{background:#bbf7d0;color:#14532d}.pill.x{background:#fecaca;color:#7f1d1d}
 ul.req{margin:6px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mu)}
+.agr{border:2px solid #f2b544;border-radius:16px;padding:12px 14px;margin-top:16px;background:var(--bg)}.agr h3{margin:0 0 4px;font-size:17px}.agr b{display:block;color:var(--br);margin-top:10px}.agr ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.75}
 :where(html.dk) button,:where(html.dk) .tabs button.on{color:#06201d}:where(html.dk) header button{color:#0e4f4c}
 
 :root{color-scheme:light}html.dk{color-scheme:dark}
@@ -147,7 +148,8 @@ html.pk header button:not(.thm){color:#9d174d!important}
 <div class="ph" id="p2"><b data-i="vhT"></b><div class="mu" data-i="vhD"></div><button class="sec" type="button" data-i="pick"></button><input type="file" accept="image/*" class="hide"><img alt=""><div class="st"></div></div>
 <div class="ph" id="p3"><b data-i="lcT"></b><div class="mu" data-i="lcD"></div><button class="sec" type="button" data-i="pick"></button><input type="file" accept="image/*" class="hide"><img alt=""><div class="st"></div></div>
 
-<label class="chk"><input id="agree" type="checkbox"><span data-i="agree"></span></label>
+<div id="agr" class="agr hide"></div>
+<label class="chk"><input id="agree" type="checkbox"><span data-i="agree" id="agreeT"></span></label>
 <div class="mu" id="lg" style="margin-top:6px"></div>
 <button id="send" data-i="send"></button>
 <div id="ferr" class="err"></div>
@@ -221,9 +223,21 @@ function legalUi(){
     if(typeof x[1]!=="string"||!/^https:\/\//.test(x[1]))return;
     if(i)b.appendChild(document.createTextNode(" · "));
     var a=document.createElement("a");a.textContent=t(x[0]);a.href=x[1];a.target="_blank";a.rel="noopener noreferrer";a.style.color="var(--br)";b.appendChild(a)})}
+/* اتفاق الشغل: فاضي هنا، وبيتملي لمدينة معيّنة من التحويل (AGR فيه t عنوان، s أقسام {h,l}, agree نص الموافقة). ?agr=1 = يعرض الاتفاق لوحده (من قايمة المندوب) */
+var AGR={t:['📄 اتفاق الشغل مع واصل','📄 Work agreement with Wasel'],s:[{h:['💰 فلوسك','💰 Your earnings'],l:[['ليك 90% من رسوم التوصيل، وواصل ياخد 10% بس.','You keep 90% of the delivery fee; Wasel takes only 10%.'],['رسوم التوصيل: 20 جنيه لأول 3 كم، و5 جنيه لكل كم زيادة، لحد 50 جنيه.','Delivery fee: 20 EGP for the first 3 km, plus 5 EGP per extra km, up to 50 EGP.'],['مثال: توصيلة بـ 20 جنيه ليك منها 18، وتوصيلة بـ 30 جنيه ليك منها 27.','Example: a 20 EGP delivery pays you 18, a 30 EGP delivery pays you 27.'],['أجرك بيظهرلك قبل ما تقبل أي طلب.','You see your pay before accepting any order.'],['تسوية الحساب مع الإدارة كل يومين.','Accounts are settled with admin every 2 days.']]},{h:['✅ حقوقك','✅ Your rights'],l:[['مش هتدفع أي حاجة عشان تبدأ.','You pay nothing to start.'],['مفيش غرامات ولا خصم من فلوسك.','No fines and no deductions from your money.'],['اشتغل في الوقت اللي يناسبك، وتقدر تشتغل مع أي تطبيق تاني.','Work whenever suits you, alongside any other app.'],['النسبة ثابتة، ولو هتتغير هنبلّغك قبلها بشهر على الأقل.','The rate is fixed; any change is announced at least one month ahead.'],['بعد ما تبدأ، تقدر تبعت أي اقتراح أو مشكلة من القايمة ☰ في صفحة المندوب، وصاحب واصل بيقراها بنفسه.','Once you start, send any suggestion or problem from the ☰ menu on the courier page; the owner of Wasel reads it personally.']]},{h:['🤝 المطلوب منك','🤝 What we expect'],l:[['الطلب أمانة: وصّله بسرعة وبعناية، ومتفتحوش.','The order is a trust: deliver it quickly and carefully, and never open it.'],['متقبلش طلب مش هتقدر توصّله.','Do not accept an order you cannot deliver.'],['اتعامل باحترام مع العميل والمطعم.','Treat customers and restaurants with respect.'],['صوّر الفاتورة صح لما التطبيق يطلبها.','Photograph the receipt correctly when the app asks.'],['الكلام مع العميل من الشات جوه التطبيق بس.','Talk to the customer only through the in-app chat.'],['لو اتأخرت كتير أو لغيت طلب بعد ما قبلته، هيجيلك تنبيه، ولو اتكرر الحساب ممكن يتوقف.','Repeated long delays or cancelling after accepting lead to a warning, then possible suspension.']]}],agree:['قريت اتفاق الشغل وموافق عليه، وبياناتي صحيحة، وموافق إن الصور تتحفظ عند الإدارة للتحقق بس، وعلى شروط المناديب وسياسة الخصوصية.','I have read and accept the work agreement, my details are correct, I agree that photos are kept privately by admin for verification only, and I accept the courier terms and privacy policy.']},AGR_ONLY=/[?&]agr=1/.test(location.search);
+function ag(x){return x[LANG==="en"?1:0]}
+function agrFill(box){
+  box.textContent="";box.appendChild(el("h3","",ag(AGR.t)));
+  AGR.s.forEach(function(s){box.appendChild(el("b","",ag(s.h)));var u=el("ul");s.l.forEach(function(x){u.appendChild(el("li","",ag(x)))});box.appendChild(u)})}
+function agrUi(){
+  if(!AGR)return;
+  agrFill($("agr"));$("agr").classList.remove("hide");$("agreeT").textContent=ag(AGR.agree);
+  if(AGR_ONLY){var c=$("agrOnly");if(!c){c=el("div","card");c.id="agrOnly";var b=el("div","agr");b.id="agrB";b.style.marginTop="0";c.appendChild(b);document.querySelector("main").insertBefore(c,document.querySelector("main").firstChild)}
+    agrFill($("agrB"));document.querySelector(".tabs").classList.add("hide");$("vForm").classList.add("hide");$("vStat").classList.add("hide")}}
 function applyLang(){
   document.documentElement.lang=LANG;document.documentElement.dir=LANG==="en"?"ltr":"rtl";
   document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
+  agrUi();
   document.querySelectorAll("[data-ph]").forEach(function(e){e.placeholder=t(e.getAttribute("data-ph"))});
   PH.forEach(function(p){if(p.data)p.b.textContent=t("retake")});
   $("lang").textContent=LANG==="en"?"عربي":"EN";
