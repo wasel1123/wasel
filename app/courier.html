@@ -7,6 +7,8 @@
 (function(){
 var ME="unz",K="wcity",BASE="/wasel/";
 var C={unz:{n:"عنيزة",s:"السعودية · بالريال",f:"🇸🇦",la:26.0875,ln:43.9942,km:40,p:BASE+"app/"},mhl:{n:"المحلة الكبرى",s:"مصر · بالجنيه",f:"🇪🇬",la:30.9697,ln:31.1663,km:25,p:BASE+"mh/app/"}};
+/* البلاد: [عنوان، المدينة المتاحة، مدن قريبًا، العلم، اسم البلد] */
+var CO=[["🇸🇦 السعودية","unz",["بريدة","الرياض"],"🇸🇦","السعودية"],["🇪🇬 مصر","mhl",["طنطا","القاهرة"],"🇪🇬","مصر"]];
 function g(){try{return localStorage.getItem(K)}catch(e){return null}}
 function sv(v){try{localStorage.setItem(K,v)}catch(e){}}
 var page=location.pathname.split("/").pop()||"customer.html",c=g();
@@ -49,8 +51,7 @@ function show(first){
   function pick(why){box.textContent="";
     box.appendChild(el("b","font-size:22px","إنت في أنهي مدينة؟"));box.appendChild(el("div","color:#d5ebe8;font-size:14px",why));
     /* المدن المتاحة + مدن «قريبًا» (باينة بس مقفولة). لما نفتح مدينة جديدة بتتنقل من SOON لـ C */
-    var CO=[["🇸🇦 السعودية","unz",["بريدة","الرياض"]],["🇪🇬 مصر","mhl",["طنطا","القاهرة"]]];
-    CO.forEach(function(cc){box.appendChild(el("div","text-align:right;font-weight:800;font-size:14px;color:#d5ebe8;margin-top:6px",cc[0]));
+        CO.forEach(function(cc){box.appendChild(el("div","text-align:right;font-weight:800;font-size:14px;color:#d5ebe8;margin-top:6px",cc[0]));
       var k=cc[1],x=C[k],bt=el("button","display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:12px 14px;background:#fff;color:#0e4f4c;font:inherit;text-align:right;cursor:pointer");bt.type="button";
       bt.appendChild(el("span","font-size:30px",x.f));var t=el("span","flex:1");t.appendChild(el("b","display:block;font-size:18px",x.n));t.appendChild(el("small","color:#4f6260",x.s));bt.appendChild(t);
       bt.appendChild(el("span","background:#22c55e;color:#052e16;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800","متاح ✓"));
@@ -61,7 +62,27 @@ function show(first){
       box.appendChild(rw)});
     box.appendChild(el("div","color:#a9d3cf;font-size:12px","اختيارك بيتحفظ، وتقدر تغيّره من ☰ «🌍 غيّر المدينة»"));
     if(!first){var x=el("button","border:0;background:none;color:#d5ebe8;font:inherit;text-decoration:underline","رجوع");x.type="button";x.onclick=function(){o.remove()};box.appendChild(x)}}
-  if(first)perm();else pick("اختار المدينة");
+  /* العميل الجديد (20-12-2026): يختار البلد الأول، وبعدها المدينة */
+  function avail(k){var x=C[k],bt=el("button","display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:14px 16px;background:#fff;color:#0e4f4c;font:inherit;text-align:right;cursor:pointer");bt.type="button";
+    var t=el("span","flex:1");t.appendChild(el("b","display:block;font-size:19px",x.n));t.appendChild(el("small","color:#4f6260",x.s));bt.appendChild(t);
+    bt.appendChild(el("span","background:#22c55e;color:#052e16;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800","متاح ✓"));bt.onclick=function(){go(k)};return bt}
+  function country(){box.textContent="";
+    var lg=el("img","width:84px;height:84px;border-radius:22px;align-self:center;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#fff");lg.src=BASE+"icon.svg";lg.alt="Wasel";box.appendChild(lg);
+    box.appendChild(el("b","font-size:24px","أهلًا بك في واصل"));
+    box.appendChild(el("div","color:#d5ebe8;font-size:16px","إنت في أنهي بلد؟"));
+    CO.forEach(function(cc,i){var bt=el("button","display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:16px;background:#fff;color:#0e4f4c;font:inherit;text-align:right;cursor:pointer;margin-top:4px");bt.type="button";
+      bt.appendChild(el("span","font-size:32px",cc[3]));bt.appendChild(el("b","flex:1;font-size:20px",cc[4]));bt.appendChild(el("span","font-size:22px","‹"));
+      bt.onclick=function(){city(i)};box.appendChild(bt)});
+    box.appendChild(el("div","color:#a9d3cf;font-size:12px;margin-top:8px","اختيارك بيتحفظ، وتقدر تغيّره من ☰ «🌍 غيّر المدينة»"))}
+  function city(i){var cc=CO[i];box.textContent="";
+    box.appendChild(el("div","font-size:46px",cc[3]));box.appendChild(el("b","font-size:22px","اختار مدينتك"));
+    box.appendChild(avail(cc[1]));
+    var rw=el("div","display:flex;gap:8px");
+    cc[2].forEach(function(n){var d=el("div","flex:1;border-radius:14px;padding:9px 10px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:14px;display:flex;justify-content:space-between;align-items:center;cursor:not-allowed");
+      d.appendChild(el("b",null,n));d.appendChild(el("small","font-size:11px;background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px","قريبًا"));d.setAttribute("aria-disabled","true");rw.appendChild(d)});
+    box.appendChild(rw);
+    var bk=el("button","border:0;background:none;color:#d5ebe8;font:inherit;text-decoration:underline;margin-top:8px;cursor:pointer","رجوع لاختيار البلد");bk.type="button";bk.onclick=country;box.appendChild(bk)}
+  if(first==="co")country();else if(first)perm();else pick("اختار المدينة");
   document.body.appendChild(o)}
 window.WCITY={open:function(){show(false)}};
 /* شريط المدينة للعميل الجديد: مش بيقفل الصفحة، وبيختفي بـ ✕ */
@@ -86,8 +107,8 @@ try{var G=navigator.geolocation;if(G){var gc=G.getCurrentPosition.bind(G),wp=G.w
   G.getCurrentPosition=function(s,e,o){return gc(function(p){chk(p);if(s)s(p)},e,o)};
   G.watchPosition=function(s,e,o){return wp(function(p){chk(p);if(s)s(p)},e,o)}}}catch(e){}
 document.addEventListener("DOMContentLoaded",function(){
-  // العميل الجديد بيفتح على الطلب على طول بمدينة الصفحة، وشريط صغير فوق لو عاوز يغيّرها. المندوب زي ما هو
-  if(!g()){if(page==="customer.html"){sv(ME);hint()}else show(true)}
+  // العميل الجديد: يختار البلد ثم المدينة (20-12-2026). المندوب زي ما هو
+  if(!g()){if(page==="customer.html")show("co");else show(true)}
   // زرار «🌍 غيّر المدينة» في القايمة ☰
   try{var dw=document.getElementById("cdw")||document.getElementById("mdw"),ref=dw&&(dw.querySelector('[data-c="lang"]')||dw.querySelector("#shfb"));
     if(dw){var b=document.createElement("button");b.type="button";b.textContent="🌍 غيّر المدينة ("+C[ME].n+")";b.onclick=function(){show(false)};
