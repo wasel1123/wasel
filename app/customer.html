@@ -141,6 +141,16 @@ var l=h.querySelector("#lang");if(l&&l.parentNode)l.parentNode.insertBefore(b,l)
 var RATE={},BUSY={},WTZ="Asia/Riyadh";
 function rTx(n){var x="";try{var r=RATE[n];if(r&&r[1])x+="  ⭐ "+r[0]+" ("+r[1]+")";if(BUSY[n])x+=(document.documentElement.lang==="en")?"  ⏳ busy":"  ⏳ مزدحم";}catch(e){}return x}
 </script>
+<script>/* ===== تقييم جوجل: من ملف rates.json جنب الصفحات على GitHub (الموزّع بيحدّثه كل أسبوع من جوجل). لو الملف مش موجود مفيش حاجة بتظهر ===== */
+var GRATE={};
+function gTx(n){try{var g=GRATE[n];if(!g||!g[0])return "";var en=document.documentElement.lang==="en",c=+g[1]||0;
+  return "★ "+(+g[0]).toFixed(1)+(en?" Google":" جوجل")+(c?" ("+c.toLocaleString("en-US")+")":"")}catch(e){return ""}}
+(function(){var r0=rTx;rTx=function(n){var g=gTx(n);return (g?"  "+g:"")+r0(n)};
+  try{if(!/github\.io$/.test(location.hostname))return;
+    fetch(new URL("../rates.json",location.href).href,{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!j.r||typeof j.r!=="object")return;GRATE=j.r;
+      try{fill("pk",R,1);fill("pk2",R,1)}catch(e){}try{menuBtnUi()}catch(e){}}).catch(function(){})}catch(e){}})();
+</script>
 <script>/* زر «غيّر مودك / غيّري مودك»: يبدّل شكل التطبيق بين الأخضر والبينك، ويتحفظ على الجهاز بس (مش بيتبعت للسيرفر)، ومعاه «تراجع» */
 (function(){var d=document.documentElement;
 function en(){return d.lang==="en"}
@@ -1835,6 +1845,7 @@ function logo(v){var u="";try{u=(window.SLOGO||{})[v]||""}catch(e){}
 function rowHtml(o,isCur){var v=o.value,mn=false,cl=false;try{mn=MR.indexOf(v)>=0;cl=!!CLOSED[v]}catch(e){}
   var nm=o.textContent.replace(/^📋\s*/,"").replace(/\s*\((مغلق 🔴|closed)\)\s*$/,"");
   var sub=v==="x"?(en()?"Type the place name below":"اكتب اسم المكان تحت"):catTxt(v);
+  try{var gt=v!=="x"&&window.gTx?gTx(v):"";if(gt)sub+=" · "+gt}catch(e){}
   var rl=false;try{rl=!!REALM[v]}catch(e){}
   var tag=cl?'<span class="pkm2 cl">'+(en()?"Closed":"مغلق")+'</span>':mn&&rl?'<span class="pkm2 ok">✓ '+(en()?"Real price":"سعر المطعم")+'</span>':mn?'<span class="pkm2">📋 '+(en()?"Menu · approx.":"منيو · تقريبي")+'</span>':"";
   return logo(v)+'<span class="pkt"><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></span>'+tag+
