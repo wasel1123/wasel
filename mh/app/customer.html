@@ -1038,7 +1038,7 @@ function hLoad(){
 /* ===== منيو المطعم (للتجربة) ===== */
 function menuBtnUi(){var b=$("menubtn"),v=$("pk").value;
   if(v&&v!=="x"&&CLOSED[v]){b.textContent=(LANG==="en"?"🔴 Closed now: ":"🔴 قافل دلوقتي: ")+v;b.classList.remove("hide");return}
-  if(v&&v!=="x"&&MR.indexOf(v)>=0){b.textContent=t("menuBtn")+v+rTx(v);b.classList.remove("hide")}else b.classList.add("hide")}
+  if(v&&v!=="x"&&MR.indexOf(v)>=0){b.textContent=t("menuBtn")+v+rTx(v);b.classList.remove("hide");try{mPre(v)}catch(e){}}else b.classList.add("hide")}
 function mEl(tag,c,x){var e=document.createElement(tag);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function mLines(){var L=[],c=MCART[MCUR]||{};Object.keys(c).forEach(function(k){var o=c[k];if(o.q>0)L.push(o)});return L}
 function mTotal(){var n=0,s=0;mLines().forEach(function(o){n+=o.q;s+=o.q*o.p});return{n:n,s:s}}
@@ -1112,12 +1112,24 @@ function mRender(rest,data){
 function mOpen(rest){
   MCUR=rest;$("msheet").classList.remove("hide");$("mmsg").textContent="";
   $("mtitle").textContent=rest+rTx(rest);$("mbody").innerHTML="";$("mbody").appendChild(mEl("p","mu",t("menuLoad")));$("mbar").classList.add("hide");
+  if(!MC[rest]&&!CLOSED[rest]){var lc=mLsGet(rest);if(lc){MC[rest]=lc;mGet(rest)}}
   if(MC[rest]){mRender(rest,MC[rest]);return}
-  google.script.run.withSuccessHandler(function(r){
+  mGet(rest,function(r){
     if(MCUR!==rest)return;
     if(r&&r.ok&&r.closed){CLOSED[rest]=1;fill("pk",R,1);$("pk").value=rest;$("mbody").innerHTML="";$("mbody").appendChild(mEl("p","mu bad",LANG==="en"?"This restaurant is closed now. Please try later.":"المطعم ده قافل دلوقتي. جرّب بعدين."));return}
     if(!r||!r.ok||!r.sections||!r.sections.length){$("mbody").innerHTML="";$("mbody").appendChild(mEl("p","mu bad",t("menuFail")));return}
-    MC[rest]=r;mRender(rest,r)}).withFailureHandler(function(){$("mbody").innerHTML="";$("mbody").appendChild(mEl("p","mu bad",t("menuFail")))}).getMenu(rest)}
+    MC[rest]=r;mRender(rest,r)},function(){if(MCUR!==rest)return;$("mbody").innerHTML="";$("mbody").appendChild(mEl("p","mu bad",t("menuFail")))})}
+// المنيو بيتحمّل أول ما العميل يختار المطعم (قبل ما يضغط الزرار)، والموبايل بيحفظه 6 ساعات فيفتح على طول المرة الجاية
+var MP={};
+function mLsGet(rest){try{var o=JSON.parse(localStorage.getItem("wmn_"+rest)||"null");if(o&&o.r&&Date.now()-o.t<216e5)return o.r}catch(e){}return null}
+function mLsPut(rest,r){try{var s=JSON.stringify({t:Date.now(),r:r});if(s.length<60000)localStorage.setItem("wmn_"+rest,s)}catch(e){}}
+function mGet(rest,ok,bad){
+  if(MP[rest]){MP[rest].push([ok,bad]);return}
+  MP[rest]=[[ok,bad]];
+  google.script.run.withSuccessHandler(function(r){var L=MP[rest]||[];delete MP[rest];
+    if(r&&r.ok&&!r.closed&&r.sections&&r.sections.length){MC[rest]=r;mLsPut(rest,r)}
+    L.forEach(function(f){if(f[0])f[0](r)})}).withFailureHandler(function(e){var L=MP[rest]||[];delete MP[rest];L.forEach(function(f){if(f[1])f[1](e)})}).getMenu(rest)}
+function mPre(rest){if(!rest||rest==="x"||CLOSED[rest]||MC[rest]||MP[rest])return;var lc=mLsGet(rest);if(lc)MC[rest]=lc;mGet(rest)}
 function mClose(){$("msheet").classList.add("hide")}
 $("menubtn").onclick=function(){var v=$("pk").value;if(v&&v!=="x"){MTGT="items";mOpen(v)}};
 $("mclose").onclick=mClose;
