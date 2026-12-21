@@ -1140,8 +1140,13 @@ $("mok").onclick=function(){
   var txt=MCUR+": "+L.map(function(o){return o.q+" × "+o.name}).join(" ، ")+" | "+t("menuTot")+r.s+t("menuSar");
   if(txt.length>590){$("mmsg").className="mu bad";$("mmsg").textContent=t("menuLong");return}
   $(MTGT).value=txt;mClose();try{$(MTGT).scrollIntoView({block:"center"})}catch(e){}};
+// قايمة المطاعم بتتحفظ في الموبايل: تظهر على طول من آخر مرة، وبعدين تتحدّث من السيرفر في الخلفية
+function lsGet(k,max){try{var o=JSON.parse(localStorage.getItem(k)||"null");if(o&&o.r&&Date.now()-o.t<max)return o.r}catch(e){}return null}
+function lsPut(k,r){try{var s=JSON.stringify({t:Date.now(),r:r});if(s.length<300000)localStorage.setItem(k,s)}catch(e){}}
 function menuInit(){google.script.run.withSuccessHandler(function(r){
   if(!r||!r.ok||!r.rests)return;
+  lsPut("wml",r);menuApply(r)}).getMenu("")}
+function menuApply(r){
   MR=r.rests;REALM={};(r.real||[]).forEach(function(n){REALM[n]=1});RATE=(r.rate&&typeof r.rate==="object")?r.rate:{};BUSY={};(r.busy||[]).forEach(function(n){BUSY[n]=1});CLOSED={};(r.closed||[]).forEach(function(n){CLOSED[n]=1});CAT=(r.cat&&typeof r.cat==="object")?r.cat:{};
   // المطاعم الشريكة المسجّلة معنا تظهر في أول القائمة (وما كان منها غير موجود في القائمة الثابتة يُضاف)
   var have={};R.forEach(function(x){have[x[0]]=1});
@@ -1151,14 +1156,21 @@ function menuInit(){google.script.run.withSuccessHandler(function(r){
   if(add.length)R=add.concat(R);
   fill("pk",R,1);fill("pk2",R,1);catsUi();
   if(cur&&cur!=="x"&&$("pk").querySelector('option[value="'+cur.replace(/"/g,"")+'"]'))$("pk").value=cur;
-  menuBtnUi();sec2Ui()}).getMenu("")}
+  menuBtnUi();sec2Ui()}
 /* ===== المتاجر من تبويب «المتاجر» في الشيت (المفعّلة بس)، وبعدها المطاعم الشريكة ===== */
+function storesApply(r){
+  var cur=$("pk").value,cur2=$("pk2").value;
+  R=r.list.map(function(s){return [s[0],s[1]||s[0]]});SCAT={};SLOGO={};
+  r.list.forEach(function(s){SCAT[s[0]]=s[3]||[];if(s[2])SLOGO[s[0]]=s[2];if(s[4]&&s[4].length)SLOC[s[0]]=s[4]});autoLink();
+  fill("pk",R,1);fill("pk2",R,1);catsUi();
+  if(cur&&cur!=="x"&&$("pk").querySelector('option[value="'+cur.replace(/"/g,"")+'"]'))$("pk").value=cur;
+  if(cur2&&cur2!=="x"&&$("pk2").querySelector('option[value="'+cur2.replace(/"/g,"")+'"]'))$("pk2").value=cur2}
 function storesInit(){
+  try{var cs=lsGet("wsl",864e5),cm=lsGet("wml",864e5);
+    if(cs&&cs.list&&cs.list.length)storesApply(cs);
+    if(cm&&cm.rests)menuApply(cm)}catch(e0){}
   try{google.script.run.withSuccessHandler(function(r){
-    if(r&&r.ok&&r.list&&r.list.length){
-      R=r.list.map(function(s){return [s[0],s[1]||s[0]]});SCAT={};SLOGO={};
-      r.list.forEach(function(s){SCAT[s[0]]=s[3]||[];if(s[2])SLOGO[s[0]]=s[2];if(s[4]&&s[4].length)SLOC[s[0]]=s[4]});autoLink();
-      fill("pk",R,1);fill("pk2",R,1);catsUi()}
+    if(r&&r.ok&&r.list&&r.list.length){lsPut("wsl",r);storesApply(r)}
     menuInit()}).withFailureHandler(function(){menuInit()}).storeList()}catch(e){menuInit()}}
 /* ===== مكان ثانٍ (طلب من مكانين برقم واحد) ===== */
 var SEC2=false,MTGT="items";
