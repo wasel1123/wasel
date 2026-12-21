@@ -1086,7 +1086,7 @@ function mRender(rest,data){
     var h=mEl("h3","msec",s.sec);h.id="ms"+si;body.appendChild(h);
     s.items.forEach(function(it,ii){
       var row=mEl("div","mit");
-      if(it.img&&/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(it.img)){var im=mEl("img","mp");im.src=it.img;im.alt=it.n;row.appendChild(im)}
+      if(it.img&&(/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(it.img)||/^https:\/\/wasel1123\.github\.io\/wasel\/[a-z0-9\/_-]+\.(jpg|webp)$/.test(it.img))){var im=mEl("img","mp");im.loading="lazy";im.decoding="async";im.src=it.img;im.alt=it.n;row.appendChild(im)}
       else{row.appendChild(mIll(s.sec,it.n));ill=true}
       var tx=mEl("div","mt");tx.appendChild(mEl("div","nm",it.n));if(it.sub)tx.appendChild(mEl("small","",it.sub));
       var iid=si+"_"+ii;
