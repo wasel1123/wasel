@@ -637,15 +637,16 @@ function fill(id,a,x){var s=$(id),i=s.selectedIndex,cv=s.value,q="";
 var OFFER=null,COORD=null,LOCACC=0;
 var CLOSED={},PART={},MR=[],MC={},MCART={},MCUR="",MM={},REALM={};
 // تصنيفات المطاعم: [المفتاح (نفس اسم التصنيف في الشيت), العربي, English]
-var CATS=[["البرجر والوجبات السريعة", "🍔 برجر ووجبات سريعة", "🍔 Burgers & fast food"], ["البيتزا والباستا", "🍕 بيتزا وباستا", "🍕 Pizza & pasta"], ["المطاعم الشعبية والسعودية", "🍛 أكل شعبي ومصري", "🍛 Egyptian & traditional"], ["المشويات والمأكولات الشرقية", "🍢 مشويات وشرقي", "🍢 Grills & Middle Eastern"], ["الشاورما والسندويتشات", "🌯 شاورما وسندويتشات", "🌯 Shawarma & sandwiches"], ["المطاعم التركية والآسيوية", "🍜 تركي وآسيوي", "🍜 Turkish & Asian"], ["المطاعم والمخابز المتخصصة في الإفطار", "🍳 فطور", "🍳 Breakfast"], ["الحلويات والآيس كريم", "🍰 حلويات وآيس كريم", "🍰 Sweets & ice cream"], ["الكافيهات والقهوة المختصة", "☕ كافيهات وقهوة مختصة", "☕ Cafés & specialty coffee"], ["العصائر والمشروبات", "🥤 عصائر ومشروبات", "🥤 Juices & drinks"], ["الصيدليات", "💊 صيدليات", "💊 Pharmacies"], ["المتاجر العامة والسوبرماركت", "🛒 سوبرماركت ومتاجر", "🛒 Supermarkets & stores"]].concat([["مطاعم","🍽 مطاعم","🍽 Restaurants"],["كافيهات","☕ كافيهات","☕ Cafés"],["فطاير وموالح","🥧 فطاير وموالح","🥧 Pies & savories"],["حلويات","🍰 حلويات","🍰 Sweets"],["مخبوزات","🥖 مخبوزات","🥖 Bakery"],["مشروبات وعصائر","🥤 مشروبات وعصائر","🥤 Drinks & juices"],["أكل بيتي","🍲 أكل بيتي","🍲 Home-cooked"]]);
+var CATS=[["البرجر والوجبات السريعة", "🍔 برجر ووجبات سريعة", "🍔 Burgers & fast food"], ["البيتزا والباستا", "🍕 بيتزا وباستا", "🍕 Pizza & pasta"], ["المطاعم الشعبية والسعودية", "🍛 أكل شعبي ومصري", "🍛 Egyptian & traditional"], ["المشويات والمأكولات الشرقية", "🍢 مشويات وشرقي", "🍢 Grills & Middle Eastern"], ["الشاورما والسندويتشات", "🌯 شاورما وسندويتشات", "🌯 Shawarma & sandwiches"], ["المطاعم التركية والآسيوية", "🍜 تركي وآسيوي", "🍜 Turkish & Asian"], ["المطاعم والمخابز المتخصصة في الإفطار", "🍳 فطور", "🍳 Breakfast"], ["الحلويات والآيس كريم", "🍰 حلويات وآيس كريم", "🍰 Sweets & ice cream"], ["الكافيهات والقهوة المختصة", "☕ كافيهات وقهوة مختصة", "☕ Cafés & specialty coffee"], ["العصائر والمشروبات", "🥤 عصائر ومشروبات", "🥤 Juices & drinks"], ["الصيدليات", "💊 صيدليات", "💊 Pharmacies"], ["المتاجر العامة والسوبرماركت", "🛒 سوبرماركت ومتاجر", "🛒 Supermarkets & stores"]].concat([["مطاعم","🍽 مطاعم","🍽 Restaurants"],["كافيهات","☕ كافيهات","☕ Cafés"],["فطاير وموالح","🥧 فطاير وموالح","🥧 Pies & savories"],["حلويات","🍰 حلويات","🍰 Sweets"],["مخبوزات","🥖 مخبوزات","🥖 Bakery"],["مشروبات وعصائر","🥤 مشروبات وعصائر","🥤 Drinks & juices"],["أكل بيتي","🍲 أكل بيتي","🍲 Home-cooked"],["شغل يدوي وحرف","🧶 شغل يدوي","🧶 Handmade"]]);
 var SLOC={};
 var CAT={},CATF="",SCAT={};
 function catsOf(n){var s=SCAT[n];if(s&&s.length)return s;return [CAT[n]||"مطاعم"]}
 /* ===== نوع الطلب بيفلتر قايمة المتاجر: كل زرار بيعرض المتاجر بتاعته بس ===== */
-var TGRP=null;
-var TG={cafe:["الكافيهات والقهوة المختصة","كافيهات"],shop:["المتاجر العامة والسوبرماركت"],ph:["الصيدليات"]};
+var TGRP=null,TGX="";   /* TGX="home": زرار «بيتي ويدوي» (بيستخدم نفس اختيار المطاعم في القايمة الأصلية) */
+var TG={cafe:["الكافيهات والقهوة المختصة","كافيهات"],shop:["المتاجر العامة والسوبرماركت"],ph:["الصيدليات"],home:["أكل بيتي","شغل يدوي وحرف"]};
+function homeHave(){try{return R.some(function(v){return catsOf(v[0]).some(function(c){return TG.home.indexOf(c)>=0})})}catch(e){return false}}
 function tgOk(n){var cs=catsOf(n),g=TGRP;
-  if(g==="food")return !cs.some(function(c){return TG.cafe.indexOf(c)>=0||TG.shop.indexOf(c)>=0||TG.ph.indexOf(c)>=0});
+  if(g==="food")return !cs.some(function(c){return TG.cafe.indexOf(c)>=0||TG.shop.indexOf(c)>=0||TG.ph.indexOf(c)>=0||TG.home.indexOf(c)>=0});
   return cs.some(function(c){return TG[g]&&TG[g].indexOf(c)>=0})}
 function catOf(n){return catsOf(n)[0]}
 function inCat(n,k){return catsOf(n).indexOf(k)>=0}
@@ -1156,6 +1157,7 @@ function menuApply(r){
   if(add.length)R=add.concat(R);
   fill("pk",R,1);fill("pk2",R,1);catsUi();
   if(cur&&cur!=="x"&&$("pk").querySelector('option[value="'+cur.replace(/"/g,"")+'"]'))$("pk").value=cur;
+  try{if(window.tPaintW)tPaintW()}catch(e){}
   menuBtnUi();sec2Ui()}
 /* ===== المتاجر من تبويب «المتاجر» في الشيت (المفعّلة بس)، وبعدها المطاعم الشريكة ===== */
 function storesApply(r){
@@ -1294,13 +1296,16 @@ function $i(x){return document.getElementById(x)}
 function en(){return document.documentElement.lang==="en"}
 var ty=$i("type"),hd=$i("hood");if(!ty||!hd)return;
 /* 1) نوع الطلب: الأيقونة بتختار نفس خيارات القائمة الأصلية (اللي بتروح للسيرفر زي ما هي) */
-var TT=[["🍔","مطاعم","Restaurants",0],["☕","كافيهات","Cafés",3],["🛒","بقالة","Grocery",4],["💊","صيدلية","Pharmacy",5],["📦","سلم واستلم","Pick up & drop",1],["➕","أخرى","Other",2]];
+var TT=[["🍔","مطاعم","Restaurants",0],["☕","كافيهات","Cafés",3],["🛒","بقالة","Grocery",4],["💊","صيدلية","Pharmacy",5],["🏠","بيتي ويدوي","Home & handmade",0,"home"],["📦","سلم واستلم","Pick up & drop",1],["➕","أخرى","Other",2]];
 var TSEL=-1,tw=document.createElement("div");tw.className="wtiles";ty.parentNode.insertBefore(tw,ty);ty.classList.add("hide");
-function tPaint(){tw.textContent="";if(TSEL<0){for(var k=0;k<TT.length;k++){if(TT[k][3]===ty.selectedIndex){TSEL=k;break}}}
-  TT.forEach(function(x,i){var b=document.createElement("button");b.type="button";b.className="wtile"+(i===TSEL?" on":"");
+/* «بيتي ويدوي» بيظهر بس لما يكون فيه أكل بيتي أو شغل يدوي معتمد في القايمة */
+function tPaint(){tw.textContent="";if(TSEL<0){for(var k=0;k<TT.length;k++){if(TT[k][3]===ty.selectedIndex&&(TT[k][4]||"")===TGX){TSEL=k;break}}}
+  var hh=homeHave();
+  TT.forEach(function(x,i){if(x[4]==="home"&&!hh&&i!==TSEL)return;var b=document.createElement("button");b.type="button";b.className="wtile"+(i===TSEL?" on":"");
     var ic=document.createElement("i");ic.textContent=x[0];b.appendChild(ic);b.appendChild(document.createTextNode(en()?x[2]:x[1]));
-    b.onclick=function(){TSEL=i;ty.selectedIndex=x[3];ty.dispatchEvent(new Event("change"));tPaint()};tw.appendChild(b)})}
-ty.addEventListener("change",function(){if(TSEL<0||TT[TSEL][3]!==ty.selectedIndex){TSEL=-1;tPaint()}});
+    b.onclick=function(){TSEL=i;TGX=x[4]||"";ty.selectedIndex=x[3];ty.dispatchEvent(new Event("change"));tPaint()};tw.appendChild(b)})}
+window.tPaintW=tPaint;
+ty.addEventListener("change",function(){if(TSEL<0||TT[TSEL][3]!==ty.selectedIndex){TSEL=-1;TGX="";tPaint()}});
 try{new MutationObserver(function(){tPaint()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}
 /* المنيو ما يفتحش لوحده لما العميل يختار المطعم: يفتح بس من زر «📖 شوف منيو» في خطوة «وش تبي؟» */
 tPaint();
@@ -1556,10 +1561,11 @@ setTimeout(labels,0);setTimeout(labels,1500);setTimeout(labels,4000);
 /* ===== نوع الطلب يغيّر الأماكن اللي تحت: مطاعم / كافيهات / بقالة / صيدلية بيعرضوا أماكنهم بس، و«سلم واستلم» و«أخرى» بيفتحوا خانة يكتب فيها المكان بنفسه ===== */
 (function(){
 var FOOD=["البرجر والوجبات السريعة","البيتزا والباستا","المطاعم الشعبية والسعودية","المشويات والمأكولات الشرقية","الشاورما والسندويتشات","المطاعم التركية والآسيوية","المطاعم والمخابز المتخصصة في الإفطار","الحلويات والآيس كريم"];
-var BY={0:FOOD,3:["الكافيهات والقهوة المختصة","العصائر والمشروبات","الحلويات والآيس كريم"],4:["المتاجر العامة والسوبرماركت"],5:["الصيدليات"]};
+/* تصنيفات المطاعم اللي بتسجّل بنفسها (مطاعم، فطاير، حلويات...) لازم تبقى هنا كمان، وإلا تختفي من زرار «مطاعم» */
+var BY={0:FOOD.concat(["مطاعم","فطاير وموالح","حلويات","مخبوزات","مشروبات وعصائر"]),3:["الكافيهات والقهوة المختصة","العصائر والمشروبات","الحلويات والآيس كريم","كافيهات"],4:["المتاجر العامة والسوبرماركت"],5:["الصيدليات"]};
 var FREE={1:1,2:1};   // سلم واستلم + أخرى: المكان بيتكتب يدوي
 var ALW=null,ty=document.getElementById("type");
-function set(){var i=ty.selectedIndex;ALW=null;if(BY[i]){ALW={};BY[i].forEach(function(c){ALW[c]=1})}}
+function set(){var i=ty.selectedIndex,L=(i===0&&TGX==="home")?TG.home:BY[i];ALW=null;if(L){ALW={};L.forEach(function(c){ALW[c]=1})}}
 function okStore(v){if(!ALW)return true;var cs=catsOf(v[0]);for(var j=0;j<cs.length;j++)if(ALW[cs[j]])return true;return false}
 var F0=fill;fill=function(id,a,x){if(id==="pk"&&ALW&&a)a=a.filter(okStore);return F0(id,a,x)};
 var C0=catsUi;catsUi=function(){var keep=CATS;try{if(ALW)CATS=keep.filter(function(c){return ALW[c[0]]});C0()}finally{CATS=keep}};
@@ -1579,7 +1585,7 @@ set();
 var MAP={0:"food",3:"cafe",4:"shop",5:"ph"};   /* رقم الاختيار في قايمة النوع ← مجموعة المتاجر. سلم واستلم وأخرى: كل المتاجر */
 function apply(){
   var ty=document.getElementById("type"),i=ty.selectedIndex,pk=document.getElementById("pk"),pko=document.getElementById("pko");
-  TGRP=MAP[i]||null;CATF="";
+  TGRP=(i===0&&TGX)?TGX:(MAP[i]||null);CATF="";
   try{fill("pk",R,1);catsUi()}catch(e){}
   var onlyOther=pk.options.length===1&&pk.options[0].value==="x";
   if(i===2||onlyOther){pk.value="x";pko.classList.remove("hide");pk.dispatchEvent(new Event("change"));try{pko.focus()}catch(e){}}
