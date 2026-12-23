@@ -928,6 +928,69 @@ if(typeof _d==="function")window.drawUi=function(){
   return r};
 })();
 </script>
-
-
+<script>
+/* ===== 🔔 رنة وصول المندوب (23-12-2026، علي) =====
+   مفيش أرقام بين العميل والمندوب: أول ما المندوب يدوس «وصلت» الصفحة بترن رنة عالية بشاشة كاملة لحد ما العميل يدوس «أنا نازل».
+   والطلب لسه في الطريق: تنبيه إن التطبيق لازم يفضل مفتوح، والمندوب مش هيستنى كتير. */
+(function(){
+var MHL=false;   /* المحلة: true (MhlMap) */
+var TX={
+ keep:[MHL?"📱 خلي تطبيق واصل مفتوح: أول ما المندوب يوصل هيرن عليك رنة عالية، والمندوب مش هيقدر يستنى كتير.":"📱 خلّ تطبيق واصل مفتوح: أول ما يوصل المندوب يرن عليك رنة عالية، والمندوب ما يقدر ينتظر كثير.","📱 Keep the Wasel app open: when the courier arrives you'll hear a loud ring, and the courier can't wait long."],
+ test:[MHL?"🔔 جرّب صوت الرنة":"🔔 جرّب صوت الرنة","🔔 Test the ring"],
+ t1:[MHL?"المندوب على بابك":"المندوب عند بابك","The courier is at your door"],
+ t2:[MHL?"انزل استلم طلبك دلوقتي":"انزل استلم طلبك الحين","Please come get your order now"],
+ pin:["كود التسليم","Delivery code"],
+ cash:[MHL?"💵 جهّز ":"💵 جهّز ","💵 Have "],cash2:[MHL?" كاش":" كاش"," in cash"],
+ ok:[MHL?"✅ تمام، أنا نازل":"✅ تمام، أنا نازل","✅ OK, I'm coming"],
+ tap:[MHL?"لو مش سامع الرنة دوس أي مكان في الشاشة":"لو ما تسمع الرنة اضغط أي مكان في الشاشة","Tap anywhere if you don't hear the ring"]
+};
+function T(k){return TX[k][typeof LANG!=="undefined"&&LANG==="en"?1:0]}
+var css=document.createElement("style");css.textContent=
+ "#arrKeep{background:#fff7e0;border:2px solid #f2b544;border-radius:16px;padding:12px;margin:10px 0;font-weight:700;color:#5b3a00;line-height:1.7}"+
+ "#arrKeep button{margin-top:8px;width:auto;padding:8px 14px;background:#0e4f4c;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:700}"+
+ "#arrOv{position:fixed;inset:0;z-index:2147483600;background:#0e4f4c;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center}"+
+ "#arrOv.on{display:flex}#arrOv .bl{font-size:68px;animation:arrSh .5s infinite alternate}@keyframes arrSh{from{transform:rotate(-14deg) scale(1)}to{transform:rotate(14deg) scale(1.12)}}"+
+ "#arrOv h1{margin:0;font-size:28px}#arrOv .s{opacity:.9;font-size:17px}#arrOv .pn{background:rgba(255,255,255,.14);border-radius:16px;padding:10px 26px}#arrOv .pn b{display:block;font-size:40px;letter-spacing:8px;direction:ltr}"+
+ "#arrOv button{background:#f2b544;color:#3d2600;border:0;border-radius:16px;padding:16px 28px;font:inherit;font-size:19px;font-weight:800;width:auto;margin-top:6px}#arrOv .tp{font-size:12px;opacity:.75}";
+document.head.appendChild(css);
+var keep=document.createElement("div");keep.id="arrKeep";keep.className="hide";
+var kt=document.createElement("div");keep.appendChild(kt);var kb=document.createElement("button");kb.type="button";keep.appendChild(kb);
+try{var hero=document.querySelector("#r .hero");hero.parentNode.insertBefore(keep,hero.nextSibling)}catch(e){}
+var ov=document.createElement("div");ov.id="arrOv";ov.setAttribute("role","alertdialog");
+ov.innerHTML='<div class="bl">🔔</div><h1></h1><div class="s"></div><div class="pn hide"><span></span><b></b></div><div class="s cs hide"></div><button type="button"></button><div class="tp"></div>';
+document.body.appendChild(ov);
+/* الصوت: Web Audio بأعلى صوت، نغمتين حادّتين بتتكرر + اهتزاز */
+var AC=null,LOOP=null,STOPAT=0;
+function unlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+["click","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
+function beep(f,t0,d){var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.9,t0+0.015);g.gain.setValueAtTime(0.9,t0+d-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.start(t0);o.stop(t0+d+0.02)}
+function burst(){try{unlock();if(AC){var t=AC.currentTime+0.03;for(var i=0;i<3;i++){beep(1320,t+i*0.42,0.18);beep(988,t+i*0.42+0.2,0.18)}}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([700,250,700,250,700])}catch(e){}}
+function startRing(){if(LOOP)return;STOPAT=Date.now()+5*60000;burst();LOOP=setInterval(function(){if(Date.now()>STOPAT){stopRing();return}burst()},1800)}
+function stopRing(){if(LOOP){clearInterval(LOOP);LOOP=null}try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
+kb.onclick=function(){unlock();burst()};
+/* حالة الرنة من السيرفر */
+var ST={ring:0,ack:0},ASKED=0,BUSY=false;
+function akKey(){return "warr_"+(cur?cur.no:"")}
+function seen(){try{return parseInt(localStorage.getItem(akKey())||"0",10)||0}catch(e){return 0}}
+function showOv(){var r=LAST||{};ov.querySelector("h1").textContent=T("t1");ov.querySelectorAll(".s")[0].textContent=T("t2");
+ var pn=ov.querySelector(".pn");if(r.pin){pn.classList.remove("hide");pn.querySelector("span").textContent=T("pin");pn.querySelector("b").textContent=r.pin}else pn.classList.add("hide");
+ var cs=ov.querySelector(".cs"),cash=/كاش|cash/i.test(r.pay||"")&&Number(r.total)>0;cs.classList.toggle("hide",!cash);if(cash)cs.textContent=T("cash")+r.total+(MHL?" جنيه":" ريال")+T("cash2");
+ ov.querySelector("button").textContent=T("ok");ov.querySelector(".tp").textContent=T("tap");
+ if(!ov.classList.contains("on")){ov.classList.add("on");startRing()}}
+function hideOv(){ov.classList.remove("on");stopRing()}
+ov.onclick=function(e){unlock();if(e.target.tagName!=="BUTTON"&&LOOP)burst()};
+var ACKP=false;function mark(v){try{localStorage.setItem(akKey(),String(v))}catch(e){}}
+ov.querySelector("button").onclick=function(){if(ST.ring)mark(ST.ring);else{ACKP=true;mark(1)}hideOv();
+ if(cur)try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).trackArrAck(cur.no,cur.p4)}catch(e){}};
+function apply(){var r=LAST;if(!r||r.code!=="atdest"){hideOv();return}
+ var ring=ST.ring||1;if(ring>seen())showOv();else hideOv()}
+function poll(force){if(!cur||BUSY)return;if(!force&&Date.now()-ASKED<5000)return;ASKED=Date.now();BUSY=true;
+ google.script.run.withSuccessHandler(function(s){BUSY=false;if(s&&s.ok){ST=s;if(s.ring&&(ACKP||(s.ack&&s.ack>=s.ring))){ACKP=false;mark(s.ring)}if(!s.atdest)hideOv();else apply()}}).withFailureHandler(function(){BUSY=false}).trackRingState(cur.no,cur.p4)}
+var _rd=window.render;if(typeof _rd==="function")window.render=render=function(r){var x=_rd.apply(this,arguments);
+ try{var c=r&&r.code,pre=["accepted","arrived","invoiced","picked","ontheway"].indexOf(c)>=0;kt.textContent=T("keep");kb.textContent=T("test");keep.classList.toggle("hide",!pre);
+  if(c==="atdest"){if(!ov.classList.contains("on")&&!ST.ring&&!seen())showOv();poll()}else hideOv()}catch(e){}
+ return x};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&LAST&&LAST.code==="atdest")poll(true)});
+})();
+</script>
 </body></html>
