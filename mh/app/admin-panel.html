@@ -212,7 +212,7 @@ function dtm(ms){return ms?fDM.format(new Date(ms))+" "+tm(ms):"-"}
 function mins(ms){return ms?Math.max(0,Math.round((D.now-ms)/60000)):0}
 function dur(m){if(m<60)return m+" د";var h=Math.floor(m/60);return h+" س"+(m%60?" "+(m%60)+" د":"")}
 function ago(ms){return ms?"منذ "+dur(mins(ms)):"-"}
-function mo(n){n=Math.round((Number(n)||0)*100)/100;return n+" ر"}
+function mo(n){n=Math.round((Number(n)||0)*100)/100;return n+" ج"}
 function copy(s,b){try{navigator.clipboard.writeText(s);if(b){var o=b.textContent;b.textContent="✓ تم النسخ";setTimeout(function(){b.textContent=o},1200)}}catch(e){}}
 function linkify(p,x){var re=/https?:\/\/\S+/g,last=0,m;x=String(x||"");
   while((m=re.exec(x))){if(m.index>last)p.appendChild(document.createTextNode(x.slice(last,m.index)));
@@ -274,13 +274,13 @@ function presOf(name){if(!PR)return null;for(var i=0;i<PR.list.length;i++)if(PR.
 function presBar(){
   var w=el("div");if(!PR)return w;
   var g=el("div","kpis");
-  g.appendChild(kpi(PR.online,"🟢 مناديب متاحون",PR.online?"green":"red"));
+  g.appendChild(kpi(PR.online,"🟢 مناديب فاضيين",PR.online?"green":"red"));
   g.appendChild(kpi(PR.offline,"🔴 غير متاحين",""));
   g.appendChild(kpi(PR.busy,"🛵 عندهم طلب جارٍ",""));
   w.appendChild(g);
   var on=PR.list.filter(function(c){return c.online}).map(function(c){return c.name}),off=PR.list.filter(function(c){return c.active&&!c.online}).map(function(c){return c.name});
-  if(!PR.online)w.appendChild(el("div","mu","⚠️ لا يوجد أي مندوب متاح الآن"+(off.length?"، غير المتاحين: "+off.join("، "):"")));
-  else{w.appendChild(el("div","mu","المتاحون: "+on.join("، ")+(off.length?" · غير المتاحين: "+off.join("، "):"")));}
+  if(!PR.online)w.appendChild(el("div","mu","⚠️ مفيش ولا مندوب فاضي دلوقتي"+(off.length?"، غير المتاحين: "+off.join("، "):"")));
+  else{w.appendChild(el("div","mu","الفاضيين: "+on.join("، ")+(off.length?" · غير المتاحين: "+off.join("، "):"")));}
   w.style.marginBottom="10px";return w}
 function loadInbox(){
   call("adminInbox",[CODE],function(r){if(r&&r.ok){INBX=r;render()}},function(){})}
@@ -1254,8 +1254,8 @@ window.vOv=function(p){
   /* من الصفحة القديمة: ناخد الأرقام والرسم وساعة التوصيل بس */
   Array.prototype.slice.call(tmp.children).forEach(function(ch){var h2=ch.querySelector&&ch.querySelector("h2"),tx=h2?h2.textContent:"";
     if(/التطبيق شغال|التطبيق موقوف|يحتاج انتباه|الطلبات الحية/.test(tx))return;
-    if(ch.classList&&ch.classList.contains("kpis")&&/مناديب متاحون/.test(ch.textContent))return;
-    if(!h2&&/المتاحون|لا يوجد أي مندوب/.test(ch.textContent))return;
+    if(ch.classList&&ch.classList.contains("kpis")&&/مناديب فاضيين/.test(ch.textContent))return;
+    if(!h2&&/الفاضيين|مفيش ولا مندوب/.test(ch.textContent))return;
     dk1.appendChild(ch)});
   p.appendChild(dk1);
   /* تشغيل/إيقاف التطبيق (متقفل، والحالة باينة) */
