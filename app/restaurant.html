@@ -166,7 +166,7 @@ html.pk header button:not(.thm){color:#9d174d!important}
 <div class="sub" style="margin-top:14px;text-align:center"><span data-a>ما عندكش رمز؟ </span><a id="regl" href="#" target="_top" rel="noopener" style="color:var(--br);font-weight:700" data-a>سجّل مطعمك معنا</a></div></div>
 <div id="app" class="hide">
 <div id="sndHint"></div><div id="msg"></div>
-<div class="tabs"><button id="tO" class="on" data-a>📋 الطلبات</button><button id="tM" data-a>🍽 المنيو والعروض</button><button id="tD" data-a>📊 لوحتي</button></div>
+<div class="tabs"><button id="tO" class="on" data-a>📋 الطلبات</button><button id="tM" data-a>🍽 المنيو والعروض</button><button id="tD" data-a>📊 لوحتي</button><button id="tF" data-a>🔥 عروضي</button></div>
 <div id="locCard" class="card hide" style="border:2px solid #f2b544!important"><h2 data-a>📍 لازم تحدد موقع مطعمك</h2>
 <div class="sub" data-a>ما تقدر تقبل طلبات إلا بعد ما تحدد موقعك، عشان المندوب يوصلك على طول والعميل يشوف مكانك.</div>
 <button type="button" id="locHere" data-a>📍 موقعي الحالي (وإنت في المطعم)</button>
@@ -480,7 +480,7 @@ function start(code){
   CODE=code;
   call("restaurantLogin",[code],function(r){
     if(r&&r.ok){try{localStorage.setItem("rc",code)}catch(e){}$("lmsg").textContent="";$("code").value="";load();clearInterval(timer);timer=setInterval(load,8000)}
-    else logout(A(r&&r.msg))},function(){logout(A("تعذر الاتصال"))})}
+    else if(typeof ofTry==="function")ofTry(code,r);else logout(A(r&&r.msg))},function(){logout(A("تعذر الاتصال"))})}
 $("in").onclick=function(){var c=$("code").value.trim();if(c)start(c)};
 $("code").onkeydown=function(e){if(e.key==="Enter")$("in").onclick()};
 $("out").onclick=function(){logout("")};
@@ -538,5 +538,55 @@ $("locSave").onclick=function(){var v=$("locLink").value.trim();if(!v)return;sv(
 $("locLink").oninput=function(){try{touch()}catch(e){}};
 var _r=window.render;if(typeof _r==="function")window.render=function(r){var x=_r.apply(this,arguments);try{$("locCard").classList.toggle("hide",!(r&&r.ok&&!r.loc));if(r&&r.ok&&!r.loc&&r.locSuggest&&!$("locLink").value)$("locLink").value=r.locSuggest}catch(e){}return x};
 function chk(){try{if(LAST&&LAST.ok){$("locCard").classList.toggle("hide",!!LAST.loc);if(!LAST.loc&&LAST.locSuggest&&!$("locLink").value)$("locLink").value=LAST.locSuggest}}catch(e){}}setTimeout(chk,1500);setTimeout(chk,4000);
+})();
+</script><script>
+/* ===== 🔥 عروضي (23-12-2026): المطعم يبعت عرض بصورة وتاريخ، ويظهر للعملاء في «عروض مميزة» بعد موافقة واصل =====
+   لو نظام المطاعم متوقف، المطعم اللي عنده رمز يدخل على العروض بس (OFONLY) */
+(function(){
+var OFONLY=false,OFIMG="",OFBUSY=false;
+var css=document.createElement("style");css.textContent=".tabs{grid-template-columns:repeat(4,1fr)!important}.tabs button{padding-left:4px;padding-right:4px;font-size:13px}body.ofonly #tO,body.ofonly #tM,body.ofonly #tD,body.ofonly #snd,body.ofonly #locCard{display:none!important}body.ofonly .tabs{grid-template-columns:1fr!important}#ofPv{border:2px dashed var(--ln);border-radius:14px;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--mu);cursor:pointer;overflow:hidden;margin-bottom:10px}#ofPv img{width:100%;max-height:260px;object-fit:cover;display:block}.ofr{display:flex;gap:10px;align-items:center;border-top:1px solid var(--ln);padding:10px 0}.ofr:first-child{border-top:0}.ofr img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}.ofr .t{font-weight:700;overflow-wrap:anywhere}.ofst{font-size:12px;font-weight:700}";document.head.appendChild(css);
+var p=document.createElement("div");p.id="pOffers";p.className="hide";
+p.innerHTML='<div class="card"><h2 data-a>🔥 عرض جديد</h2><div class="sub" data-a>اكتب عرضك وحط صورته، ويظهر للعملاء في «عروض مميزة» بعد موافقة واصل.</div>'+
+'<label style="margin-top:10px" data-a>صورة العرض</label><div id="ofPv" data-a>📷 اختر صورة العرض</div><input id="ofFile" type="file" accept="image/*" style="display:none">'+
+'<label data-a>عنوان العرض</label><input id="ofT" maxlength="80" dir="auto" data-ap placeholder="مثال: اتنين برجر + بطاطس بسعر خاص">'+
+'<label style="margin-top:10px" data-a>التفاصيل (اختياري)</label><textarea id="ofD" maxlength="300" rows="3" dir="auto" style="width:100%;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;resize:vertical"></textarea>'+
+'<div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label data-a>يبدأ من</label><input id="ofS" type="date"></div><div style="flex:1"><label data-a>ينتهي في</label><input id="ofE" type="date"></div></div>'+
+'<button type="button" id="ofGo" style="width:100%;margin:12px 0 0;background:var(--br);color:#fff;padding:12px" data-a>📤 ابعت العرض للمراجعة</button><div id="ofMsg" style="margin-top:8px;font-weight:700"></div>'+
+'<div class="sub" id="ofTip" style="margin-top:10px" data-a>💡 خصم على صنف واحد؟ من تبويب «المنيو والعروض» اكتب السعر قبل الخصم، ويظهر للعميل «🔥 عرض».</div></div>'+
+'<div class="card"><h2 data-a>📋 عروضي</h2><div id="ofList" class="sub" data-a>جارٍ التحميل...</div></div>';
+var after=$("pDash");after.parentNode.insertBefore(p,after.nextSibling);
+try{applyStatic()}catch(e){}
+function say(t,bad){var m=$("ofMsg");m.textContent=t||"";m.style.color=bad?"var(--bad)":"var(--ok)"}
+function day(d){return d.toISOString().slice(0,10)}
+function dates(lim){var n=new Date(),s=$("ofS"),e=$("ofE");var t=day(new Date(n.getTime()-n.getTimezoneOffset()*60000));s.min=e.min=t;if(lim){s.max=e.max=lim}if(!s.value)s.value=t}
+var _tab=tab;window.tab=tab=function(t){if(t==="f"){_tab("x");$("pOffers").classList.remove("hide");$("tF").className="on";ofLoad()}else{if(OFONLY)t="f";if(t==="f")return tab("f");$("pOffers").classList.add("hide");$("tF").className="";_tab(t)}};
+$("tF").onclick=function(){tab("f")};
+var _load=load;window.load=load=function(){if(OFONLY)return;_load()};
+var _lo=logout;window.logout=logout=function(m){OFONLY=false;document.body.classList.remove("ofonly");$("pOffers").classList.add("hide");$("tF").className="";clr();_lo(m)};
+window.ofTry=function(code,r0){call("restOfferLogin",[code],function(r){if(!(r&&r.ok)){_lo(A((r&&r.msg)||(r0&&r0.msg)));return}
+ OFONLY=true;CODE=code;try{localStorage.setItem("rc",code)}catch(e){}$("lmsg").textContent="";$("code").value="";clearInterval(timer);
+ document.body.classList.add("ofonly");$("login").classList.add("hide");$("app").classList.remove("hide");$("out").classList.remove("hide");
+ $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;tab("f")},function(){_lo(A("تعذر الاتصال"))})};
+function clr(){OFIMG="";$("ofPv").textContent=A("📷 اختر صورة العرض");$("ofT").value="";$("ofD").value="";$("ofE").value="";$("ofS").value=""}
+$("ofPv").onclick=function(){$("ofFile").click()};
+$("ofFile").onchange=function(){var fl=this.files&&this.files[0];this.value="";if(!fl)return;say("⏳ "+A("جاري تجهيز الصورة..."));
+ var u=URL.createObjectURL(fl),im=new Image();im.onload=function(){try{var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1000/Math.max(w,h)),d="";
+  [1,.8,.6].some(function(s){var c=document.createElement("canvas");c.width=Math.round(w*k*s);c.height=Math.round(h*k*s);var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+   return [.82,.7,.55].some(function(q){d=c.toDataURL("image/jpeg",q);return d.length<=900000})});
+  URL.revokeObjectURL(u);if(!d||d.length>1300000){say(A("الصورة كبيرة، اختر صورة أصغر"),1);return}
+  OFIMG=d;var pv=$("ofPv");pv.textContent="";var i=document.createElement("img");i.src=d;i.alt="";pv.appendChild(i);say("")}catch(e){URL.revokeObjectURL(u);say(A("تعذر قراءة الصورة"),1)}};
+ im.onerror=function(){URL.revokeObjectURL(u);say(A("تعذر قراءة الصورة"),1)};im.src=u};
+$("ofGo").onclick=function(){if(OFBUSY)return;var o={title:$("ofT").value.trim(),details:$("ofD").value.trim(),start:$("ofS").value,ends:$("ofE").value,img:OFIMG};
+ if(!o.img){say(A("اختر صورة للعرض"),1);return}if(o.title.length<4){say(A("اكتب عنوان العرض"),1);return}if(!o.ends){say(A("اختر تاريخ نهاية العرض"),1);return}if(o.start&&o.ends<o.start){say(A("تاريخ النهاية قبل البداية"),1);return}
+ OFBUSY=true;var b=this;b.disabled=true;say("⏳ "+A("جاري الإرسال..."));
+ call("restOfferAdd",[CODE,o],function(r){OFBUSY=false;b.disabled=false;if(r&&r.ok){clr();dates();say("✅ "+A("وصلنا عرضك، ويظهر للعملاء أول ما توافق عليه إدارة واصل"));ofLoad()}else say(A(r&&r.msg)||A("تعذر الإرسال"),1)},
+  function(){OFBUSY=false;b.disabled=false;say(A("تعذر الاتصال، حاول مرة أخرى"),1)})};
+var ST={"مقترح":["⏳ بانتظار موافقة واصل","#b45309"],"منشور":["✅ ظاهر للعملاء","var(--ok)"],"مرفوض":["❌ ما اتوافقش عليه","var(--bad)"],"متشال":["⛔ اتشال","var(--mu)"],"انتهى":["⌛ انتهى","var(--mu)"]};
+function ofLoad(){if(!CODE)return;$("ofTip").style.display=OFONLY?"none":"";call("restOfferList",[CODE],function(r){var L=$("ofList");L.textContent="";L.className="";
+ if(!r||!r.ok){L.className="sub";L.textContent=A(r&&r.msg)||A("تعذر التحميل");return}dates(r.last);
+ if(!r.list.length){L.className="sub";L.textContent=A("لسه ما بعتّش أي عرض");return}
+ r.list.forEach(function(x){var d=el("div","ofr");if(x.img){var i=el("img");i.src=x.img.replace("sz=w1000","sz=w200");i.alt="";i.loading="lazy";d.appendChild(i)}
+  var b=el("div");b.style.cssText="flex:1;min-width:0";b.appendChild(el("div","t",x.title));var s=ST[x.st]||[x.st,"var(--mu)"],q=el("div","ofst",A(s[0]));q.style.color=s[1];b.appendChild(q);
+  b.appendChild(el("div","sub",(x.start||"")+" ← "+(x.ends||"")));d.appendChild(b);L.appendChild(d)})},function(){var L=$("ofList");L.className="sub";L.textContent=A("تعذر الاتصال، حاول مرة أخرى")})}
 })();
 </script></body></html>
