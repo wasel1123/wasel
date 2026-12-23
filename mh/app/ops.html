@@ -210,7 +210,7 @@ html.pk header button:not(.thm){color:#9d174d!important}
   <button id="in" class="btn" style="margin-top:12px;width:100%">دخول</button><div id="lmsg" class="bad" style="margin-top:8px"></div>
 </div></div>
 <div id="app" class="hide">
-  <nav><button id="t1" class="on">الميدان الآن</button><button id="t2">التحليل والأرباح</button><button id="t3">المستحقات</button><button id="t4">💼 المحفظة</button></nav>
+  <nav><button id="t1" class="on">الميدان دلوقتي</button><button id="t2">التحليل والأرباح</button><button id="t3">المستحقات</button><button id="t4">💼 المحفظة</button></nav>
   <main><div class="panel">
     <section id="v1">
       <div class="alerts" id="alerts"></div>
@@ -279,7 +279,7 @@ function call(fn,args,ok,bad){
   var g=google.script.run.withSuccessHandler(ok).withFailureHandler(bad||function(){});
   g[fn].apply(g,args)}
 /* ---- ساعة ---- */
-setInterval(function(){var d=new Date();$("clock").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())},1000);
+setInterval(function(){var d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Cairo"}));$("clock").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())},1000);
 /* ---- صوت ---- */
 function unlockA(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 function beep(){if(!SND)return;try{unlockA();var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(function(){o.frequency.value=1175},160);setTimeout(function(){o.stop()},360)}catch(e){}}
@@ -488,7 +488,7 @@ function drawMap(){
     else if(cl&&o.ds)lines.push({a:cl,b:o.ds,col:"#dc2626",dim:off})});
   /* لو مختار طلب: المناديب التانيين يبهتوا ومتتحسبش في التمركز */
   list.forEach(function(m){if(m.cls!=="car")return;var nm=m.key.slice(2);m.dn=nm;m.cls+=" lb";if(MFOC&&!busyOf[nm]){m.cls+=" dim";m.nofit=true}});
-  $("mnote").textContent=(ns?"🔵 "+ns+" استلام · ":"")+(nd2?"🔴 "+nd2+" تسليم · ":"")+(n?n+" مندوب على الخريطة · السهم الأخضر متاح، البرتقالي في طلب، الرمادي موقعه قديم · اضغط رقم الطلب فوق الخريطة لعرضه وحده، و⛶ لملء الشاشة":"لا توجد مواقع مناديب الآن. يظهر الموقع عندما يفتح المندوب صفحته ويوافق على المشاركة.");
+  $("mnote").textContent=(ns?"🔵 "+ns+" استلام · ":"")+(nd2?"🔴 "+nd2+" تسليم · ":"")+(n?n+" مندوب على الخريطة · السهم الأخضر متاح، البرتقالي في طلب، الرمادي موقعه قديم · اضغط رقم الطلب فوق الخريطة لعرضه وحده، و⛶ لملء الشاشة":"مفيش مواقع مناديب دلوقتي. الموقع بيظهر لما المندوب يفتح صفحته ويوافق يشارك موقعه.");
   if(!AM){AM=new MiniMap($("amap"));
     MCH=document.createElement("div");MCH.className="mch";$("amap").appendChild(MCH);
     var lg=document.createElement("div");lg.className="mlg";
@@ -523,7 +523,7 @@ function drawBoard(){
     if(!list.length)col.appendChild(el("div","mu","—"));
     board.appendChild(col)});
   var waiting=O.filter(function(o){return o.st==="جديد"}).length;
-  if(!online&&waiting)alerts.unshift(["red","🚫 فيه طلبات منتظرة ومفيش مندوب متاح الآن"]);
+  if(!online&&waiting)alerts.unshift(["red","🚫 فيه طلبات مستنية ومفيش مندوب فاضي دلوقتي"]);
   /* تنبيهات الموقع (ملف Loc.gs): انقطاع الموقع / وقوف طويل في الطريق / تسجيل وصول بعيد عن العميل */
   var cmap={};B.couriers.forEach(function(c){cmap[c.name]=c});
   O.forEach(function(o){
@@ -543,15 +543,15 @@ function drawBoard(){
   /* KPI */
   var k=B.kpi,kb=$("kpi1");kb.textContent="";
   var active=O.filter(function(o){return o.st==="جديد"||o.st==="مقبول"||o.st==="في الطريق"}).length;
-  var items=[["الآن في الميدان",active,""],["مناديب متاحون",online+" / "+B.couriers.length,""]];
-  if(k)items=items.concat([["طلبات اليوم",k.created,""],["مُسلَّم",k.delivered,"green"],["ملغي",k.cancelled,k.cancelled?"red":""],["محصّل اليوم",money(k.collected)+" ر","" ],["أجور المناديب",money(k.wages)+" ر",""],["ربح التطبيق",money(k.plat)+" ر",""],["متوسط الزمن",k.avgMin?k.avgMin+" د":"—",""]]);
+  var items=[["في الميدان دلوقتي",active,""],["مناديب فاضيين",online+" / "+B.couriers.length,""]];
+  if(k)items=items.concat([["طلبات اليوم",k.created,""],["مُسلَّم",k.delivered,"green"],["ملغي",k.cancelled,k.cancelled?"red":""],["محصّل اليوم",money(k.collected)+" ج","" ],["أجور المناديب",money(k.wages)+" ج",""],["ربح التطبيق",money(k.plat)+" ج",""],["متوسط الزمن",k.avgMin?k.avgMin+" د":"—",""]]);
   items.forEach(function(x){var d=el("div","kpi");d.appendChild(el("b",x[2]==="red"?"bad":x[2]==="green"?"ok":null,String(x[1])));d.appendChild(el("span",null,x[0]));kb.appendChild(d)});
   /* مناديب */
   var cr=$("crs");cr.textContent="";
   if(!B.couriers.length)cr.appendChild(el("span","mu","لا مناديب"));
   B.couriers.forEach(function(c){var d=el("div","cr");d.appendChild(el("span","dot "+(!c.online?"":c.busy?"bz":"on")));d.appendChild(el("span",null,c.name));d.appendChild(el("span","mu",!c.online?"غير متاح":c.busy?"في طلب ("+c.busy+")":"متاح"));cr.appendChild(d)});
   drawMap();
-  var d=new Date(now);$("upd").textContent="آخر تحديث "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+" · يتحدث تلقائيًا كل 10 ثوانٍ"}
+  var d=new Date(new Date(now).toLocaleString("en-US",{timeZone:"Africa/Cairo"}));$("upd").textContent="آخر تحديث "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+" · بيتحدّث لوحده كل 10 ثواني"}
 function card(o,now,alerts){
   var age=now-o.t0,cls="oc",tc="tm";
   var c=el("div");var top=el("div","top");top.appendChild(el("span",null,"#"+o.no.replace(/^orderWASEL-/i,"")));
@@ -591,7 +591,7 @@ function card(o,now,alerts){
       if(!o.pk){g.appendChild(el("span","gwarn",(g.childNodes.length?" · ":"")+"⚠️ المتجر مش متحدد على الخريطة"))}
       else{var a=el("a","mapl"," · 🗺 المتجر");a.href="https://www.google.com/maps?q="+o.pk.la+","+o.pk.ln;a.target="_blank";a.rel="noopener";g.appendChild(a)}
       c.appendChild(g)}}
-  if(!ended||o.st==="تم التسليم"){var m2=[];if(o.total>0)m2.push(money(o.total)+" ر");m2.push(o.cash?"💵 كاش":"💳 "+o.pay);c.appendChild(el("div","meta",m2.join(" · ")))}
+  if(!ended||o.st==="تم التسليم"){var m2=[];if(o.total>0)m2.push(money(o.total)+" ج");m2.push(o.cash?"💵 كاش":"💳 "+o.pay);c.appendChild(el("div","meta",m2.join(" · ")))}
   /* تنبيهات الوقت */
   if(!ended){
     if(o.st==="جديد"&&o.sent){if(age>300000){flag("red");alerts.push(["red","⏰ الطلب #"+o.no.replace(/^orderWASEL-/i,"")+" ينتظر مندوبًا منذ "+mm(age)])}else if(age>180000){flag("amber");alerts.push(["","⏰ الطلب #"+o.no.replace(/^orderWASEL-/i,"")+" ينتظر مندوبًا منذ "+mm(age)])}}
@@ -618,10 +618,10 @@ function drawDash(){
   var A=DASH.A,P=DASH.P,kb=$("kpi2");kb.textContent="";
   var promo=(DASH.promoEnd||"")>=DASH.to.replace(/-/g,"/");
   var K=[["طلبات مُسلَّمة",A.delivered,delta(A.delivered,P.delivered)],["ملغية",A.cancelled,A.created?Math.round(A.cancelled/A.created*100)+"% من الطلبات":""],
-    ["المحصّل من العملاء",money(A.collected)+" ر",delta(A.collected,P.collected)],["قيمة فواتير المطاعم",money(A.invoices)+" ر",""],
-    ["رسوم التوصيل (إجمالي)",money(A.fees)+" ر",delta(A.fees,P.fees)],["أجور المناديب",money(A.wages)+" ر",""],
-    ["ربح التطبيق",money(A.plat)+" ر",promo?"العرض شغّال: الربح صفر":delta(A.plat,P.plat)],["لو العرض خلص ("+Math.round((DASH.rate||0.25)*100)+"%)",money(A.potential)+" ر","ربح متوقع من نفس الحجم"],
-    ["إكراميات",money(A.tips)+" ر",""],["متوسط زمن التسليم",A.avgMin?A.avgMin+" د":"—",""],["تقييم الخدمة",A.svc?A.svc+" / 5":"—",A.svcN?A.svcN+" تقييم":""],["بدون تحصيل",A.unpaid,A.unpaid?"راجعها":""]];
+    ["المحصّل من العملاء",money(A.collected)+" ج",delta(A.collected,P.collected)],["قيمة فواتير المطاعم",money(A.invoices)+" ج",""],
+    ["رسوم التوصيل (إجمالي)",money(A.fees)+" ج",delta(A.fees,P.fees)],["أجور المناديب",money(A.wages)+" ج",""],
+    ["ربح التطبيق",money(A.plat)+" ج",promo?"العرض شغّال: الربح صفر":delta(A.plat,P.plat)],["لو العرض خلص ("+Math.round((DASH.rate||0.25)*100)+"%)",money(A.potential)+" ج","ربح متوقع من نفس الحجم"],
+    ["إكراميات",money(A.tips)+" ج",""],["متوسط زمن التسليم",A.avgMin?A.avgMin+" د":"—",""],["تقييم الخدمة",A.svc?A.svc+" / 5":"—",A.svcN?A.svcN+" تقييم":""],["بدون تحصيل",A.unpaid,A.unpaid?"راجعها":""]];
   K.forEach(function(x){var d=el("div","kpi");d.appendChild(el("b",null,String(x[1])));d.appendChild(el("span",null,x[0]));if(x[2])d.appendChild(el("small",null,x[2]));kb.appendChild(d)});
   bars($("ch1"),DASH.days.map(function(d){return d.k.slice(5)}),[{v:DASH.days.map(function(d){return d.d}),c:"var(--c1)"},{v:DASH.days.map(function(d){return d.x}),c:"var(--c2)"}],true);
   bars($("ch2"),DASH.days.map(function(d){return d.k.slice(5)}),[{v:DASH.days.map(function(d){return d.coll}),c:"var(--c3)"}],false);
@@ -636,7 +636,7 @@ function loadDues(force){
   call("duesData",[CODE,!!force],function(r){if(!r||!r.ok){$("d3note").textContent=(r&&r.msg)||"تعذر التحميل";return}DUES=r;drawDues()},function(){$("d3note").textContent="تعذر الاتصال"})}
 function drawDues(){
   var D=DUES,k=$("kpi3");k.textContent="";
-  [["عليهم للتطبيق (نحصّل)",money(D.totals.owe)+" ر",""],["للمناديب عند التطبيق (نسدد)",money(D.totals.app)+" ر",""],["حان موعد تسويتهم",D.totals.dueN,"كل "+D.cycle+" أيام"],["موقوفون بسبب السقف",D.totals.blocked,D.limit?"السقف "+D.limit+" ر":"السقف غير مفعّل"]]
+  [["عليهم للتطبيق (نحصّل)",money(D.totals.owe)+" ج",""],["للمناديب عند التطبيق (نسدد)",money(D.totals.app)+" ج",""],["حان موعد تسويتهم",D.totals.dueN,"كل "+D.cycle+" أيام"],["موقوفون بسبب السقف",D.totals.blocked,D.limit?"السقف "+D.limit+" ج":"السقف غير مفعّل"]]
    .forEach(function(x){var d=el("div","kpi");d.appendChild(el("b",null,String(x[1])));d.appendChild(el("span",null,x[0]));if(x[2])d.appendChild(el("small",null,x[2]));k.appendChild(d)});
   var box=$("dc");box.textContent="";
   if(!D.couriers.length)box.appendChild(el("div","mu","لا مناديب بعد"));
@@ -646,7 +646,7 @@ function drawDues(){
     if(c.due)top.appendChild(el("span","tg a","حان موعد التسوية"));
     if(!c.active)top.appendChild(el("span","tg","غير مفعّل"));
     d.appendChild(top);
-    d.appendChild(el("div",null,c.owe?"عليه للتطبيق: "+money(c.owe)+" ر":c.appOwes?"له عند التطبيق: "+money(c.appOwes)+" ر":"الرصيد صفر"));
+    d.appendChild(el("div",null,c.owe?"عليه للتطبيق: "+money(c.owe)+" ج":c.appOwes?"له عند التطبيق: "+money(c.appOwes)+" ج":"الرصيد صفر"));
     if(c.limit&&c.owe){var b=el("div","bar"),i=el("i",c.blocked?"x":c.warn?"w":"");i.style.width=Math.min(100,Math.round(c.owe/c.limit*100))+"%";b.appendChild(i);d.appendChild(b)}
     d.appendChild(el("div","mu","طلبات من آخر تسوية: "+c.n+" · "+(c.last?"آخر تسوية "+c.last+" (منذ "+c.days+" يوم)":"لم تُسجّل تسوية بعد")));
     var bt=el("div","bt"),a=el("button",null,"💵 استلمت منه"),o=el("button",null,"💳 دفعت له");
@@ -674,7 +674,7 @@ function walAfter(r,btn,clear){
   WAL=r;clear.forEach(function(i){$(i).value=""});$("w4note").textContent="";drawWal()}
 function drawWal(){
   var W=WAL,k=$("kpi4");k.textContent="";
-  [["المتاح للسحب",money(W.available)+" ر","ربح التطبيق − المسحوب"],["ربح اليوم",money(W.today)+" ر",""],["آخر 7 أيام",money(W.week)+" ر",""],["هذا الشهر",money(W.month)+" ر",""],["إجمالي الربح",money(W.accrued)+" ر",""],["المسحوب",money(W.withdrawn)+" ر",""],["كاش عند المناديب (للتحصيل)",money(W.owe)+" ر","ليس ضمن الربح"]]
+  [["المتاح للسحب",money(W.available)+" ج","ربح التطبيق − المسحوب"],["ربح اليوم",money(W.today)+" ج",""],["آخر 7 أيام",money(W.week)+" ج",""],["هذا الشهر",money(W.month)+" ج",""],["إجمالي الربح",money(W.accrued)+" ج",""],["المسحوب",money(W.withdrawn)+" ج",""],["كاش عند المناديب (للتحصيل)",money(W.owe)+" ج","ليس ضمن الربح"]]
    .forEach(function(x){var d=el("div","kpi");d.appendChild(el("b",null,String(x[1])));d.appendChild(el("span",null,x[0]));if(x[2])d.appendChild(el("small",null,x[2]));k.appendChild(d)});
   $("w4promo").textContent=W.promo?"العرض الترويجي شغّال حتى "+W.promoEnd+": ربح التطبيق من الطلبات صفر خلاله، فلن يزيد الرصيد المتاح للسحب.":"";
   var sel=$("waAcc"),keep=sel.value;sel.textContent="";
