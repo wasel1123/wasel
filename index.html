@@ -74,7 +74,8 @@ var FASTL = { terms: "terms-customer", privacy: "privacy-customer" };
 function fastUrl(page, qs){
   var f = FASTP[page] || "customer", q = qs ? String(qs).replace(/^\?/, "") : "";
   if (f === "legal") q = (q ? q + "&" : "") + "p=" + encodeURIComponent(FASTL[page] || page);
-  return "app/" + f + ".html" + (q ? "?" + q : "");
+  /* ⚡ CITY */var ct = "";try { ct = new URLSearchParams(location.search).get("city") || localStorage.getItem("wcity") || ""; } catch (e) {}
+  return (ct === "mhl" ? "mh/app/" : "app/") + f + ".html" + (q ? "?" + q : "");
 }
 function $(i){return document.getElementById(i)}
 var RK = "wasel_role", LK = "wasel_lang";   // الدور: u عميل ، c مندوب  |  اللغة: ar أو en
