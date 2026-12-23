@@ -1639,4 +1639,34 @@ function wiz(c,o){
 setTimeout(seen,8000);setInterval(seen,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)seen()})})();
 </script>
 
+<script>
+/* ===== 🔔 رنة وصول المندوب (23-12-2026، علي): مفيش أرقام تلفونات، فالمندوب يرن على العميل من هنا ويشوف لو رد ===== */
+(function(){
+var MHL=false;   /* المحلة: true (MhlMap) */
+var TX={
+ ring:[MHL?"🔔 بنرن على العميل دلوقتي…":"🔔 نرن على العميل الحين…","🔔 Ringing the customer…"],
+ ack:[MHL?"✅ العميل شاف التنبيه وهو نازل":"✅ العميل شاف التنبيه وهو نازل","✅ The customer saw it and is coming down"],
+ again:[MHL?"🔔 رنّ على العميل تاني":"🔔 رنّ على العميل مرة ثانية","🔔 Ring the customer again"],
+ sent:[MHL?"🔔 رنّينا على العميل تاني":"🔔 رنّينا على العميل مرة ثانية","🔔 Rang the customer again"],
+ hint:[MHL?"تقدر ترن تاني كل 30 ثانية. ولو ما ردّش، كلّمه من الشات.":"تقدر ترن مرة ثانية كل 30 ثانية. ولو ما رد، كلّمه من المحادثة.","You can ring again every 30 seconds. If no answer, message them in chat."]
+};
+function T(k){return TX[k][LANG==="en"?1:0]}
+var ARS={},BUSYR=false,ASK=0;
+function paint(box){var no=box.getAttribute("data-no"),s=ARS[no]||{},st=box.querySelector(".arst");
+ var ok=s.ack&&s.ack>=(s.ring||0);st.textContent=ok?T("ack"):T("ring");st.style.color=ok?"#15803d":"#b45309"}
+var _wb=window.waitBox;
+if(typeof _wb==="function")window.waitBox=waitBox=function(c,o){_wb(c,o);
+ try{var box=el("div","arrbx");box.setAttribute("data-no",o.no);box.style.cssText="margin-top:10px;padding:10px;border-radius:12px;background:#fff7e0;border:1px solid #f2b544";
+  var st=el("div","arst");st.style.fontWeight="800";box.appendChild(st);
+  var b=btn(T("again"),"sec",function(x){if(BUSYR)return;BUSYR=true;x.disabled=true;
+   google.script.run.withSuccessHandler(function(r){BUSYR=false;x.disabled=false;if(r&&r.ok){ARS[o.no]={ring:r.ring,ack:0};paint(box);setMsg(T("sent"))}else setMsg(tm(r&&r.msg)||t("noExec"),1)})
+    .withFailureHandler(function(){BUSYR=false;x.disabled=false;setMsg(t("noExec2"),1)}).courierRingAgain(CODE,o.no)});
+  b.style.marginTop="8px";box.appendChild(b);box.appendChild(el("div","sub",T("hint")));
+  paint(box);c.appendChild(box);setTimeout(poll,300)}catch(e){}};
+function poll(){if(!CODE||document.hidden||Date.now()-ASK<6000)return;var bs=document.querySelectorAll(".arrbx");if(!bs.length)return;
+ var nos=[];for(var i=0;i<bs.length;i++)nos.push(bs[i].getAttribute("data-no"));ASK=Date.now();
+ google.script.run.withSuccessHandler(function(r){if(!r||!r.ok)return;for(var k in r.map)ARS[k]=r.map[k];var b2=document.querySelectorAll(".arrbx");for(var j=0;j<b2.length;j++)paint(b2[j])}).withFailureHandler(function(){}).courierRingState(CODE,nos)}
+setInterval(poll,8000);
+})();
+</script>
 </body></html>
