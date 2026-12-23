@@ -177,11 +177,11 @@ tgA:["عشان يوصلك الرمز:","To receive your code:"],tgW:["عشان �
 tgBtn:["✈️ اربط تليجرام لاستلام الرمز","✈️ Link Telegram to get your code"],tgHow:["اضغط الزر ثم «Start» في تليجرام. لو ما ربطت بنتواصل معك على الجوال.","Tap the button, then «Start» in Telegram. If you don't link it, we will contact you by phone."]
 };
 /* أسماء التصنيفات بالإنجليزي للعرض فقط (القيمة اللي بتروح للسيرفر تفضل عربي زي ما هي) */
-var CATS={"مطاعم":"Restaurants","كافيهات":"Cafés","مقاهي":"Cafés","حلويات":"Sweets","مخابز":"Bakeries","عصائر":"Juices","مشروبات":"Drinks","بقالة":"Grocery","سوبرماركت":"Supermarket","صيدليات":"Pharmacies","وجبات سريعة":"Fast food","مشويات":"Grills","بيتزا":"Pizza","برجر":"Burgers","فطاير وموالح":"Pies & savories","مخبوزات":"Bakery","مشروبات وعصائر":"Drinks & juices","أكل بيتي":"Home-cooked food","شغل يدوي وحرف":"Handmade & crafts"};
+var CATS={"مطاعم":"Restaurants","كافيهات":"Cafés","مقاهي":"Cafés","حلويات":"Sweets","مخابز":"Bakeries","عصائر":"Juices","مشروبات":"Drinks","بقالة":"Grocery","سوبرماركت":"Supermarket","صيدليات":"Pharmacies","وجبات سريعة":"Fast food","مشويات":"Grills","بيتزا":"Pizza","برجر":"Burgers","فطاير وموالح":"Pies & savories","مخبوزات":"Bakery","مشروبات وعصائر":"Drinks & juices","أكل بيتي":"Home-cooked food","حلويات بيتي":"Homemade sweets","مخبوزات بيتي":"Homemade bakery","شغل يدوي وحرف":"Handmade & crafts"};
 /* أصحاب الأكل البيتي والشغل اليدوي: إقرار مناسب ليهم بدل «المطعم مرخّص» */
 T.fCat=["تصنيف المطعم / المتجر","Restaurant / store category"];
 T.agreeH=["أقرّ أن البيانات صحيحة، وأن الأكل أو المنتج من شغلي ومتعمل بنظافة، وأن صوره حقيقية، وأوافق على الشروط وسياسة الخصوصية.","I confirm the details are correct, that the food or product is my own work and made cleanly, that its photos are real, and I agree to the terms and privacy policy."];
-var HOMEC={"أكل بيتي":1,"شغل يدوي وحرف":1};
+var HOMEC={"أكل بيتي":1,"حلويات بيتي":1,"مخبوزات بيتي":1,"شغل يدوي وحرف":1};
 function t(k){var d=T[k];return d?d[LANG==="en"?1:0]:k}
 var DONE=null;
 function catsUi(){Array.prototype.forEach.call($("cat").options,function(o){o.textContent=LANG==="en"&&CATS[o.value]?CATS[o.value]+" - "+o.value:o.value});
