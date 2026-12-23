@@ -31,24 +31,7 @@
   var SUPA_T = {"submitOrder":1,"trackOrder":1,"trackCancel":1,"trackRate":1,"trackChatSend":1,"trackChatPhoto":1,"trackChatLoc":1,"courierList":1,"courierAccept":1,"courierReject":1,"courierArrived":1,"courierInvoice":1,"courierInvoiceFix":1,"courierPicked":1,"courierSetStatus":1,"courierAtDest":1,"courierDeliver":1,"courierDeliverUnpaid":1,"courierRateCustomer":1,"courierMedia":1,"courierOrderDetail":1,"courierReport":1,"courierChatSend":1,"courierChatPhoto":1,"courierTakenNotice":1,"adminData":1,"liveBoard":1,"adminOrderMore":1,"adminOrder":1,"adminChatSend":1,"adminAssign":1,"adminRelease":1,"adminCancel":1,"adminInvoiceSet":1,"adminFeeSet":1,"adminImage":1,"courierPing":1}, TEST = false;
   try { var tq = new URLSearchParams(location.search).get("supa"); if (tq === "1") localStorage.setItem("wsupa", "1"); if (tq === "0") { localStorage.removeItem("wsupa"); try { var w0 = JSON.parse(localStorage.getItem("wt") || "null"); if (w0 && /^orderwasel-9\d{4,}$/i.test(String(w0.no || ""))) localStorage.removeItem("wt"); } catch (e) {} } TEST = !!SUPA && localStorage.getItem("wsupa") === "1"; } catch (e) {}
   if (TEST) document.addEventListener("DOMContentLoaded", function () { var d = document.createElement("div"); d.textContent = "🧪 وضع التجربة (Supabase) · للخروج افتح الرابط وآخره ?supa=0"; d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#f2b544;color:#0b3f3d;font:700 13px system-ui;text-align:center;padding:5px"; document.body.appendChild(d); });
-  /* ⚡ STATIC (MhFast.gs): المتاجر والمنيو من ملفات جاهزة على GitHub، ولو مش موجودة نسأل السيرفر */
-  var ST_B = "https://wasel1123.github.io/wasel/mh/data/";
-  function stKey(s){s=String(s);var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ("0000000"+h.toString(16)).slice(-8)}
-  function stFile(fn,args){args=args||[];if(fn==="storeList"&&!args.length)return "stores";if(fn==="getMenu"&&args.length===1){var a=String(args[0]||"");return a?"m/"+stKey(a):"rests"}return ""}
-  function stOff(){try{return localStorage.getItem("wnost")==="1"}catch(e){return false}}
   function call(fn, args, ok, bad, uo) {
-    if (fn === "offersList" && ok) { var ok0 = ok; ok = function (r, u) { try { (r && r.list || []).forEach(function (o) { if (o && o.img) o.img = String(o.img).replace("sz=w1000", "sz=w640"); }); } catch (e) {} ok0(r, u); }; }
-    var sf = stOff() ? "" : stFile(fn, args);
-    if (sf && window.fetch) {
-      fetch(ST_B + sf + ".json", { cache: "no-cache" })
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) { if (!d || !d.ok) throw 0; return d; })
-        .then(function (d) { if (ok) ok(d, uo); }, function () { call1(fn, args, ok, bad, uo); });
-      return;
-    }
-    call1(fn, args, ok, bad, uo);
-  }
-  function call1(fn, args, ok, bad, uo) {
     if (SUPA && (SUPA_FN[fn] || (TEST && SUPA_T[fn]))) {
       fetch(SUPA, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: fn, args: args }), cache: "no-store" })
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })
