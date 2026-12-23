@@ -589,4 +589,64 @@ function ofLoad(){if(!CODE)return;$("ofTip").style.display=OFONLY?"none":"";call
   var b=el("div");b.style.cssText="flex:1;min-width:0";b.appendChild(el("div","t",x.title));var s=ST[x.st]||[x.st,"var(--mu)"],q=el("div","ofst",A(s[0]));q.style.color=s[1];b.appendChild(q);
   b.appendChild(el("div","sub",(x.start||"")+" ← "+(x.ends||"")));d.appendChild(b);L.appendChild(d)})},function(){var L=$("ofList");L.className="sub";L.textContent=A("مفيش اتصال، جرّب تاني")})}
 })();
+</script><script>
+/* ===== ☰ القايمة الجانبية (23-12-2026، علي): كل بند لوحده بدل الأقسام اللي تحت بعض =====
+   بنود الصفحة القديمة زي ما هي؛ ده بس بيخفي ويظهر. data-sec على كل جزء، والـ body عليه sec-<البند> */
+(function(){
+var SECS=[["o","📋 الطلبات","o"],["items","🍽 أصنافي","m"],["add","➕ إضافة صنف","m"],["up","📄 ارفع منيو جاهز","m"],["f","🔥 عروضي","f"],["hrs","🕘 المواعيد وفتح/قفل المطعم","d"],["acc","💰 حسابي وملخص الطلبات","d"],["log","🔎 سجل الطلبات","d"],["loc","📍 موقع المطعم","o"]];
+var ENX={"القايمة":"Menu","🍽 أصنافي":"🍽 My items","➕ إضافة صنف":"➕ Add item","📄 ارفع منيو جاهز":"📄 Upload a ready menu","🔥 عروضي":"🔥 My offers","🕘 المواعيد وفتح/قفل المطعم":"🕘 Hours & open/close","💰 حسابي وملخص الطلبات":"💰 My account & summary","🔎 سجل الطلبات":"🔎 Order history","📍 موقع المطعم":"📍 Restaurant location"};
+try{for(var k in ENX)if(EN[k]===undefined)EN[k]=ENX[k]}catch(e){}
+var SEC="o",INT=false,EDITFROM="";
+/* الأجزاء */
+function tag(e,s){if(e)e.setAttribute("data-sec",s)}
+var mn=$("pMenu"),ds=$("pDash");
+tag($("pOrders"),"o");tag($("muCard"),"up");tag($("form"),"add");
+var ml=$("mlist");tag(ml,"items");tag(ml&&ml.previousElementSibling,"items");
+var opn=mn.querySelector(".card.opn");
+var cards=ds.querySelectorAll(":scope > .card");   /* 0 ملخص، 1 الحساب، 2 المواعيد، 3 السجل */
+tag(ds.querySelector(".sumtabs"),"acc");tag(cards[0],"acc");tag(cards[1],"acc");tag(cards[2],"hrs");tag(cards[3],"log");
+if(opn&&cards[2]){ds.insertBefore(opn,cards[2]);tag(opn,"hrs")}
+var css="";SECS.forEach(function(s){css+='body:not(.sec-'+s[0]+') [data-sec="'+s[0]+'"]{display:none!important}'});
+css+='.tabs{display:none!important}body:not(.sec-o):not(.sec-loc) #locCard{display:none!important}body.sec-loc #locCard{display:block!important}'+
+'#sbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:8px 10px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}'+
+'#sbar #sbBtn{width:auto;margin:0;padding:8px 12px;background:var(--br);color:#fff;font-size:16px;position:relative}#sbT{flex:1;font-weight:800;font-size:16px}#sbS{font-size:12px;font-weight:700;white-space:nowrap}'+
+'.sbadge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#dc2626;color:#fff;font-size:12px;line-height:20px;text-align:center;margin-inline-start:6px}#sbBtn .sbadge{position:absolute;top:-6px;inset-inline-end:-6px;margin:0}'+
+'#sdim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none}#sdim.on{display:block}'+
+'#sdr{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(300px,82vw);background:var(--card);z-index:61;box-shadow:0 0 24px rgba(0,0,0,.2);transform:translateX(110%);transition:transform .2s;display:flex;flex-direction:column;padding:12px;overflow:auto}'+
+'html[dir=ltr] #sdr{transform:translateX(-110%)}#sdr.on{transform:none!important}'+
+'#sdr .it{display:flex;justify-content:space-between;align-items:center;width:100%;margin:2px 0;padding:12px;border-radius:12px;background:transparent;color:var(--tx);font-size:15px;text-align:start}#sdr .it.on{background:var(--br2);color:var(--br)}'+
+'#sdr .nm{font-weight:800;color:var(--mu);font-size:13px;padding:4px 12px 10px}#sdr .out{margin-top:auto;color:var(--bad)}'+
+'body.ofonly #sdr .it:not([data-k="f"]):not(.out){display:none}body.ofonly #sbS{display:none}';
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+/* الشريط اللي فوق + القايمة */
+var bar=document.createElement("div");bar.id="sbar";bar.innerHTML='<button type="button" id="sbBtn" aria-label="menu">☰</button><div id="sbT"></div><div id="sbS"></div>';
+var app=$("app");app.insertBefore(bar,app.firstChild);
+var dim=document.createElement("div");dim.id="sdim";document.body.appendChild(dim);
+var dr=document.createElement("nav");dr.id="sdr";document.body.appendChild(dr);
+function draw(){dr.textContent="";dr.appendChild(el("div","nm",$("who").textContent||A("القايمة")));
+ SECS.forEach(function(s){var b=el("button","it"+(SEC===s[0]?" on":""));b.type="button";b.setAttribute("data-k",s[0]);b.appendChild(el("span",null,A(s[1])));
+  if(s[0]==="o"&&NW)b.appendChild(el("span","sbadge",String(NW)));b.onclick=function(){go(s[0]);shut()};dr.appendChild(b)});
+ var o=el("button","it out",A("خروج"));o.type="button";o.onclick=function(){shut();$("out").click()};dr.appendChild(o)}
+function open_(){draw();dim.className="on";dr.className="on"}
+function shut(){dim.className="";dr.className=""}
+$("sbBtn").onclick=open_;dim.onclick=shut;document.addEventListener("keydown",function(e){if(e.key==="Escape")shut()});
+function setSec(s){SEC=s;SECS.forEach(function(x){document.body.classList.toggle("sec-"+x[0],x[0]===s)});var n=SECS.filter(function(x){return x[0]===s})[0];$("sbT").textContent=n?A(n[1]):"";}
+function go(s){var n=SECS.filter(function(x){return x[0]===s})[0];if(!n)return;setSec(s);INT=true;try{tab(n[2])}finally{INT=false}
+ if(s==="hrs"){try{loadMenu()}catch(e){}}if(s==="add"&&!EID){try{$("fN").focus()}catch(e){}}window.scrollTo(0,0)}
+window.wGo=go;
+/* لو حاجة تانية في الصفحة غيّرت التبويب (خروج، دخول العروض بس) */
+var _tab=tab;window.tab=tab=function(t){_tab(t);if(!INT){var m={o:"o",f:"f",m:"items",d:"acc"};if(m[t])setSec(m[t])}};
+/* تعديل صنف: يروح لبند الإضافة، وبعد الحفظ يرجع لأصنافي */
+try{new MutationObserver(function(){if(EID&&SEC!=="add"){EDITFROM=SEC;setSec("add");window.scrollTo(0,0)}else if(!EID&&SEC==="add"&&EDITFROM){var b=EDITFROM;EDITFROM="";setSec(b)}}).observe($("fT"),{childList:true,characterData:true,subtree:true})}catch(e){}
+/* مفتوح / مقفول جنب العنوان */
+function stat(){var x=$("opT"),s=$("sbS");if(!x||!s)return;s.textContent=x.textContent||"";}
+try{new MutationObserver(stat).observe($("opT"),{childList:true,characterData:true,subtree:true})}catch(e){}
+/* الطلبات اللي مستنية رد: رقم أحمر على ☰ وعلى «الطلبات» */
+var NW=0;
+function badge(){var b=$("sbBtn"),old=b.querySelector(".sbadge");if(old)b.removeChild(old);if(NW)b.appendChild(el("span","sbadge",String(NW)));if(dr.className==="on")draw()}
+var _r=window.render;if(typeof _r==="function")window.render=render=function(r){var x=_r.apply(this,arguments);try{NW=(r&&r.ok)?waiting(r).length:0;badge();if(!$("sbS").textContent&&!document.body.classList.contains("ofonly")&&!MENU&&CODE){loadMenu()}}catch(e){}return x};
+var _lo=window.logout;window.logout=logout=function(m){shut();NW=0;try{badge()}catch(e){}EDITFROM="";$("sbS").textContent="";_lo(m);setSec("o")};
+try{var _sl=setLang;window.setLang=setLang=function(g){_sl(g);setSec(SEC);if(dr.className==="on")draw()}}catch(e){}
+setSec("o");
+})();
 </script></body></html>
