@@ -2685,4 +2685,145 @@ var iv=setInterval(function(){if(shown("wz2"))hit("place");if(shown("wz3"))hit("
 var go=document.getElementById("go");if(go)go.addEventListener("click",function(){hit("last")},true);
 })();
 </script>
+<style>
+/* ===== 🍱 الطلب من مكانين بشكل أوضح (23-12-2026، علي): المكان التاني بالبحث بس، وكل مكان في تبويب، وملخص بالمسار ===== */
+#pk2,#or2{display:none!important}
+#sec2 #own2{background:none!important;border:0!important;box-shadow:none!important;color:var(--br)!important;font-size:13px!important;font-weight:700;padding:6px 0!important;margin:6px 0 0!important;width:auto!important;text-decoration:underline}
+#sec2:not(.p2x) #pkl2{display:none!important}
+#p2q{margin-top:8px}
+#p2res{margin-top:6px;border:1px solid var(--ln);border-radius:14px;background:var(--card,var(--bg));padding:4px}
+#p2res:empty{display:none}
+.p2r,.p2c{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;cursor:pointer;text-align:start}
+.p2r{border-bottom:1px solid var(--ln)}.p2r:last-child{border-bottom:0}
+.p2c{margin-top:8px;border:2px solid var(--br);background:var(--br2,rgba(14,79,76,.08))}
+.p2g{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;overflow:hidden;background:#0e4f4c}
+.p2g img{width:100%;height:100%;object-fit:cover;background:#fff}
+.p2t{flex:1;min-width:0;line-height:1.35}.p2t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p2t small{display:block;color:var(--mu);font-size:12px;font-weight:600}
+.p2d{flex:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--br2,rgba(14,79,76,.1));color:var(--br)}
+.p2d.cl{background:#fee2e2;color:#991b1b}
+.p2v{flex:none;font-size:13px;font-weight:800;color:var(--br)}
+.p2n{padding:10px;color:var(--mu);font-size:13px;text-align:center}
+#p2e{color:#dc2626;font-size:13px;font-weight:700;margin-top:6px}#p2e:empty{display:none}
+#p2tabs{display:none;gap:8px;margin:2px 0 10px}
+#wz2.p2on #p2tabs{display:flex}
+#p2tabs button{flex:1;min-width:0;margin:0!important;padding:10px 8px!important;border-radius:14px!important;border:2px solid var(--ln)!important;background:var(--fld,var(--bg))!important;color:inherit!important;font-size:13.5px!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none!important}
+#p2tabs button.on{border-color:var(--br)!important;background:var(--br2,rgba(14,79,76,.1))!important;color:var(--br)!important}
+#p2tabs button.nw{border-style:dashed!important;color:var(--br)!important}#p2tabs button.nw.on{border-style:solid!important}
+#wz2.p2on.p2t1 #sec2{display:none!important}
+#wz2.p2on.p2t2>:not(#p2tabs):not(#sec2):not(.wzn):not(.wze){display:none!important}
+#wz2.p2on #sec2{border:0!important;padding:0!important;margin:0!important;background:none!important}
+#p2route{margin:4px 0 12px;padding:12px;border-radius:16px;border:1.5px solid var(--br);background:var(--br2,rgba(14,79,76,.06))}
+#p2route .rt{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
+#p2route .st{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:800}
+#p2route .st .p2g{margin:0 auto 4px}
+#p2route .st span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p2route .ar{flex:none;padding-top:9px;color:var(--mu);font-weight:900}
+#p2route .one{margin-top:8px;text-align:center;font-size:12px;color:var(--mu);font-weight:700}
+#p2route .f2{margin-top:6px;text-align:center;font-size:12.5px;font-weight:800;color:var(--br)}
+</style>
+<script>
+(function(){
+var MHL=false;   /* المحلة: true (MhlMap) */
+function $p(i){return document.getElementById(i)}
+var sec=$p("sec2"),pk2=$p("pk2"),w2=sec&&sec.closest('[id^="wz"]'),w3=$p("wz3");
+if(!sec||!pk2||!w2)return;
+var TX={ph:[MHL?"🔍 اكتب اسم المكان التاني…":"🔍 اكتب اسم المكان الثاني…","🔍 Type the second place's name…"],
+ none:[MHL?"مالقيناش مكان بالاسم ده":"ما لقينا مكان بهالاسم","No place with that name"],
+ ch:["تغيير","Change"],add:[MHL?"＋ المكان التاني":"＋ المكان الثاني","＋ Second place"],
+ need:[MHL?"اختار المكان التاني الأول":"اختر المكان الثاني أول","Choose the second place first"],
+ needI:[MHL?"اكتب طلبك من المكان التاني":"اكتب طلبك من المكان الثاني","Write your order from the second place"],
+ same:[MHL?"اختار مكان غير الأول":"اختر مكان غير الأول","Choose a different place from the first"],
+ home:["بيتك","Your door"],one:[MHL?"مندوب واحد · رقم طلب واحد · كود تسليم واحد":"مندوب واحد · رقم طلب واحد · كود تسليم واحد","One courier · one order number · one delivery code"],
+ own:[MHL?"مكان من عندك":"مكان من عندك","Your own place"],from:[MHL?"من ":"من ","from "],
+ m:[" م"," m"],km:[" كم"," km"],first:[MHL?"المكان الأول":"المكان الأول","First place"]};
+function en(){try{return LANG==="en"}catch(e){return false}}
+function T(k){return TX[k][en()?1:0]}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function logo(v){var u="";try{u=(window.SLOGO||{})[v]||""}catch(e){}
+  if(!v||v==="x")return '<span class="p2g" style="background:#64748b">📍</span>';
+  if(/^https:\/\//.test(u))return '<span class="p2g"><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+  var h=0;for(var i=0;i<v.length;i++)h=(h*31+v.charCodeAt(i))%360;
+  return '<span class="p2g" style="background:hsl('+h+',55%,36%)">'+esc(v.charAt(0))+'</span>'}
+function catTxt(n){try{var k=catsOf(n)[0];for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k)return CATS[i][en()?2:1];return k}catch(e){return ""}}
+function nm(v){try{for(var i=0;i<R.length;i++)if(R[i][0]===v)return en()?R[i][1]:R[i][0]}catch(e){}return v}
+/* مكان المطعم الأول (من تبويب «المتاجر» أو من لينكه) علشان نحسب المسافة */
+function p1(){try{var v=$p("pk").value;if(v&&v!=="x"&&SLOC[v]&&SLOC[v].length)return SLOC[v][0];
+  var m=/[?&@]q?=?(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec($p("pkl").value||"");if(m)return [+m[1],+m[2]]}catch(e){}return null}
+function dist(v,a){try{var L=SLOC[v];if(!a||!L||!L.length)return -1;var b=1e9;
+  L.forEach(function(p){var dy=(p[0]-a[0])*111.2,dx=(p[1]-a[1])*111.2*Math.cos(a[0]*Math.PI/180),d=Math.sqrt(dx*dx+dy*dy);if(d<b)b=d});return b}catch(e){return -1}}
+function dTxt(d){if(d<0)return "";if(d<1)return Math.max(100,Math.round(d*10)*100)+T("m");return (Math.round(d*10)/10)+T("km")}
+/* القايمة المخفية فيها اختيار فاضي أول، علشان ما يتختارش مكان لوحده */
+var CH2="",FIX=false;
+function fixSel(){if(FIX)return;FIX=true;try{var f=pk2.options[0];if(!f||f.value!==""){var o=document.createElement("option");o.value="";o.textContent="—";pk2.insertBefore(o,pk2.firstChild)}
+  if(pk2.value!==CH2){var ok=false;for(var i=0;i<pk2.options.length;i++)if(pk2.options[i].value===CH2){ok=true;break}pk2.value=ok?CH2:""}}catch(e){}FIX=false}
+new MutationObserver(function(){fixSel();draw()}).observe(pk2,{childList:true});
+/* عناصر البحث */
+var q=document.createElement("input");q.id="p2q";q.type="search";q.autocomplete="off";q.maxLength=40;q.setAttribute("enterkeyhint","search");
+var res=document.createElement("div");res.id="p2res";
+var cur=document.createElement("div");cur.className="p2c";cur.setAttribute("role","button");
+var er=document.createElement("div");er.id="p2e";
+var own=$p("own2"),anchor=own||pk2;
+anchor.parentNode.insertBefore(q,anchor);anchor.parentNode.insertBefore(cur,anchor);anchor.parentNode.insertBefore(res,anchor);
+if(own&&own.nextSibling)own.parentNode.insertBefore(er,own.nextSibling);else sec.appendChild(er);
+function setV(v){CH2=v;pk2.value=v;pk2.dispatchEvent(new Event("change"));try{$p("pkl2").dataset.manual="";autoLink2()}catch(e){}q.value="";res.innerHTML="";er.textContent="";draw();tabs()}
+function search(){var s=nz(q.value);res.innerHTML="";if(!s)return;var a=p1(),v1=$p("pk").value,out=[];
+  try{R.forEach(function(r){if(r[0]===v1)return;if(nz(r[0]).indexOf(s)>=0||nz(r[1]).indexOf(s)>=0)out.push({v:r[0],d:dist(r[0],a)})})}catch(e){}
+  out.sort(function(x,y){var dx=x.d<0?1e6:x.d,dy=y.d<0?1e6:y.d;if(dx!==dy)return dx-dy;var mx=MR.indexOf(x.v)>=0?0:1,my=MR.indexOf(y.v)>=0?0:1;return mx-my});
+  if(!out.length){res.innerHTML='<div class="p2n">'+esc(T("none"))+'</div>';return}
+  res.innerHTML=out.slice(0,6).map(function(o){var cl=false;try{cl=!!CLOSED[o.v]}catch(e){}
+    return '<div class="p2r" data-v="'+esc(o.v)+'">'+logo(o.v)+'<span class="p2t"><b>'+esc(nm(o.v))+'</b><small>'+esc(catTxt(o.v))+'</small></span>'+
+      (cl?'<span class="p2d cl">'+(en()?"Closed":"مغلق")+'</span>':o.d>=0?'<span class="p2d">'+esc(dTxt(o.d))+'</span>':"")+'</div>'}).join("")}
+q.addEventListener("input",search);
+res.addEventListener("click",function(e){var r=e.target.closest(".p2r");if(r)setV(r.getAttribute("data-v"))});
+cur.addEventListener("click",function(){setV("");setTimeout(function(){try{q.focus()}catch(e){}},50)});
+pk2.addEventListener("change",function(){if(!FIX){CH2=pk2.value;draw();tabs()}});
+function draw(){var v=pk2.value;q.placeholder=T("ph");sec.classList.toggle("p2x",v==="x");
+  var pick=!!v&&v!=="x";q.style.display=v?"none":"";cur.style.display=pick?"":"none";if(v)res.innerHTML="";
+  if(own)own.style.display=v?"none":"";
+  if(pick){var d=dist(v,p1()),cl=false;try{cl=!!CLOSED[v]}catch(e){}
+    cur.innerHTML=logo(v)+'<span class="p2t"><b>'+esc(nm(v))+'</b><small>'+esc(catTxt(v))+(d>=0?" · "+esc(dTxt(d)):"")+'</small></span>'+(cl?'<span class="p2d cl">'+(en()?"Closed":"مغلق")+'</span>':"")+'<span class="p2v">'+esc(T("ch"))+' ▾</span>'}}
+/* التبويبين: ① المكان الأول  ② المكان الثاني */
+var tb=document.createElement("div");tb.id="p2tabs";var b1=document.createElement("button"),b2=document.createElement("button");b1.type=b2.type="button";tb.appendChild(b1);tb.appendChild(b2);
+w2.insertBefore(tb,w2.firstChild);var TAB=1;
+function on(){try{return !!SEC2}catch(e){return false}}
+function name2(){var v=pk2.value;return v==="x"?($p("pko2").value.trim()||T("own")):v?nm(v):""}
+function tabs(){var o=on();w2.classList.toggle("p2on",o);w2.classList.toggle("p2t1",o&&TAB===1);w2.classList.toggle("p2t2",o&&TAB===2);if(!o)return;
+  var n1="";try{n1=pickName()}catch(e){}n1=n1?nm(n1):T("first");
+  b1.textContent="① "+n1+($p("items").value.trim()?" ✓":"");var n2=name2();
+  b2.textContent=n2?"② "+n2+($p("items2").value.trim()?" ✓":""):T("add");b2.classList.toggle("nw",!n2);
+  b1.classList.toggle("on",TAB===1);b2.classList.toggle("on",TAB===2)}
+function go(n){TAB=n;er.textContent="";tabs();try{tb.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}if(n===2&&!pk2.value)setTimeout(function(){try{q.focus()}catch(e){}},80)}
+b1.onclick=function(){go(1)};b2.onclick=function(){go(2)};
+["items","items2","pko2"].forEach(function(i){var x=$p(i);if(x)x.addEventListener("input",tabs)});
+/* «أضف مكان» و«شيل المكان» */
+var a2=$p("add2"),r2=$p("rm2");
+if(a2)a2.addEventListener("click",function(){CH2="";pk2.value="";q.value="";res.innerHTML="";try{$p("pkl2").dataset.manual="";autoLink2()}catch(e){}TAB=1;draw();tabs()});
+if(r2)r2.addEventListener("click",function(){CH2="";pk2.value="";q.value="";res.innerHTML="";TAB=1;draw();tabs()});
+/* زرار «التالي» في المكان الأول يودّي للمكان الثاني، و«رجوع» في الثاني يرجّع للأول */
+var nv=w2.querySelector(".wzn");
+if(nv)nv.addEventListener("click",function(e){if(!on())return;var b=e.target.closest("button[data-k]");if(!b)return;var k=b.getAttribute("data-k");
+  if(k==="bk"&&TAB===2){e.preventDefault();e.stopImmediatePropagation();go(1);return}
+  if(k!=="nx")return;
+  if(TAB===1){e.preventDefault();e.stopImmediatePropagation();go(2);return}
+  var v=pk2.value,msg="";
+  if(!v||(v==="x"&&!$p("pko2").value.trim()))msg=T("need");else if(v===$p("pk").value)msg=T("same");else if(!$p("items2").value.trim())msg=T("needI");
+  if(msg){e.preventDefault();e.stopImmediatePropagation();er.textContent=msg;try{er.scrollIntoView({behavior:"smooth",block:"center"})}catch(x){}}},true);
+/* لما الخطوة تفتح: نبدأ بالمكان الأول */
+new MutationObserver(function(){if(!w2.classList.contains("hide")){tabs()}else if(w3&&!w3.classList.contains("hide"))route()}).observe(w2,{attributes:true,attributeFilter:["class"]});
+/* الملخص قبل الإرسال: المسار ورسوم المكان الثاني */
+var rb=document.createElement("div");rb.id="p2route";rb.style.display="none";var fb=$p("feebox");
+if(fb&&fb.parentNode)fb.parentNode.insertBefore(rb,fb);else if(w3)w3.insertBefore(rb,w3.firstChild);
+function route(){if(!on()){rb.style.display="none";return}
+  var v1="";try{v1=$p("pk").value}catch(e){}var n1="";try{n1=pickName()}catch(e){}var v2=pk2.value,f2=$p("fee2");
+  rb.innerHTML='<div class="rt"><div class="st">'+logo(v1)+'<span>'+esc(nm(n1)||"—")+'</span></div><span class="ar">'+(en()?"→":"←")+'</span>'+
+    '<div class="st">'+logo(v2)+'<span>'+esc(name2()||"—")+'</span></div><span class="ar">'+(en()?"→":"←")+'</span>'+
+    '<div class="st"><span class="p2g" style="background:#0e7c75">🏠</span><span>'+esc(T("home"))+'</span></div></div>'+
+    '<div class="one">'+esc(T("one"))+'</div>'+(f2&&f2.textContent.trim()?'<div class="f2">'+esc(f2.textContent.trim())+'</div>':"");
+  rb.style.display=""}
+if(w3)new MutationObserver(function(){if(!w3.classList.contains("hide"))route()}).observe(w3,{attributes:true,attributeFilter:["class"]});
+var lb=$p("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){draw();tabs();route();search()},120)});
+fixSel();draw();tabs();
+})();
+</script>
 </body></html>
