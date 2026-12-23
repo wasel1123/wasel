@@ -108,7 +108,7 @@ try{var G=navigator.geolocation;if(G){var gc=G.getCurrentPosition.bind(G),wp=G.w
   G.watchPosition=function(s,e,o){return wp(function(p){chk(p);if(s)s(p)},e,o)}}}catch(e){}
 document.addEventListener("DOMContentLoaded",function(){
   // العميل الجديد: يختار البلد ثم المدينة (20-12-2026). المندوب زي ما هو
-  if(!g()){if(page==="customer.html")show("co");else show(true)}
+  if(!g()){if(ME!=="unz")sv(ME);else if(page==="customer.html")show("co");else show(true)}
   // زرار «🌍 غيّر المدينة» في القايمة ☰
   try{var dw=document.getElementById("cdw")||document.getElementById("mdw"),ref=dw&&(dw.querySelector('[data-c="lang"]')||dw.querySelector("#shfb"));
     if(dw){var b=document.createElement("button");b.type="button";b.textContent="🌍 غيّر المدينة ("+C[ME].n+")";b.onclick=function(){show(false)};
