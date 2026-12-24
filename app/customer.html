@@ -2826,4 +2826,33 @@ var lb=$p("lang");if(lb)lb.addEventListener("click",function(){setTimeout(functi
 fixSel();draw();tabs();
 })();
 </script>
+<style>
+/* ===== 23-12-2026 (علي): خطوة «اختر المكان» من غير قايمة طويلة. القايمة بتظهر لما العميل يكتب أو يدوس نوع ===== */
+.card.v2pick:not(.v2x):not(.v2show) #wz1 #pkBox .pkl{display:none!important}
+#v2own{display:none;width:auto!important;margin:10px auto 0!important;padding:6px 4px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--br)!important;font-size:13.5px!important;font-weight:700;text-decoration:underline;cursor:pointer}
+.card.v2pick:not(.v2x):not(.v2show) #v2own{display:block}
+</style>
+<script>
+(function(){
+var go=document.getElementById("go"),card=go&&go.closest(".card"),w1=document.getElementById("wz1"),pk=document.getElementById("pk"),box=document.getElementById("pkBox"),s=document.getElementById("pks"),cats=document.getElementById("cats");
+if(!card||!w1||!pk||!box)return;
+var ASK=false;
+/* القايمة قصيرة (6 أماكن أو أقل)؟ نعرضها على طول */
+function few(){var n=0;for(var i=0;i<pk.options.length;i++)if(pk.options[i].value!=="x")n++;return n<=6}
+function ui(){card.classList.toggle("v2show",ASK||!!(s&&s.value.trim())||few())}
+if(s)s.addEventListener("input",ui);
+if(cats)cats.addEventListener("click",function(e){if(e.target.closest("button")){ASK=true;setTimeout(ui,0)}});
+/* قسم جديد أو مكان اتختار: نرجع للبحث بس */
+w1.addEventListener("click",function(e){if(e.target.closest(".wtile")||e.target.closest(".pkr[data-i]")){ASK=false;setTimeout(ui,80)}});
+new MutationObserver(function(){setTimeout(ui,0)}).observe(pk,{childList:true});
+/* «مش موجود في القايمة» ظاهر حتى والقايمة مقفولة */
+var ob=document.createElement("button");ob.type="button";ob.id="v2own";
+function obTx(){var o=pk.querySelector('option[value="x"]');ob.textContent="📍 "+(o?o.textContent:"")}
+ob.onclick=function(){var i=-1;for(var k=0;k<pk.options.length;k++)if(pk.options[k].value==="x")i=k;
+  var r=i>=0?box.querySelector('.pkr[data-i="'+i+'"]'):null;if(r)r.click()};
+box.appendChild(ob);obTx();new MutationObserver(obTx).observe(pk,{childList:true});
+var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){obTx();ui()},150)});
+ui();
+})();
+</script>
 </body></html>
