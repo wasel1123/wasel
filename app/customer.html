@@ -1835,6 +1835,8 @@ function homeWk(){var h=$("hwk"),l=$("hwkl");if(!h||!l)return;var A=(OFFER&&OFFE
     a.textContent=x.on?(en?"🟢 Now":"🟢 شغال الحين"):(en?x.dayE:x.day);s.textContent=x.on?((en?"until ":"لين ")+(en?x.untilE:x.until)):(x.from?((en?"from ":"من ")+(en?x.fromE:x.from)):"");a.appendChild(s);
     b.textContent=(en?x.e:x.a)+(x.k==="التاني علينا"&&x.m>0?(en?" ("+x.m+"+ SAR)":" (لطلب "+x.m+" ريال وفوق)"):"");r.appendChild(a);r.appendChild(b);l.appendChild(r)});
   h.classList.remove("hide")}
+/* 25-12-2026: homeWk كانت جوه الـIIFE فـshowOffer مكانتش بتشوفها والكارت مبيظهرش */
+window.homeWk=homeWk;try{homeWk()}catch(eW){}
 function ago(o){var d=String(o.start||"");if(!/^\d{4}-\d\d-\d\d$/.test(d))return "";var n=Math.round((Date.now()-new Date(d+"T12:00:00").getTime())/86400000);if(n<=0)return ut("nwa0");if(n===1)return ut("nwa1");if(n===2)return ut("nwa2");return ut("nwan").replace("{n}",n)}
 function homeNew(A){NW=A||[];var h=$("hnew"),l=$("hnl");if(!h||!l)return;l.textContent="";
   if(!NW.length){h.classList.add("hide");return}h.classList.remove("hide");
@@ -2597,6 +2599,11 @@ body.wfocus #hfeat,body.wfocus #offer{display:none!important}
 body.wfocus.wstep1 #hfeat:not(.hide){display:block!important}
 /* لافتة العرض (عرض الويكند / آخر الشهر) تظهر في الخطوة الأولى بس (06-12-2026) */
 body.wfocus.wstep1 #offer:not(.hide){display:block!important}
+/* 25-12-2026 (علي): «نازل جديد» و«عروض توصيل واصل» يظهروا في الخطوة الأولى بس، ولما العميل يختار يختفوا */
+.hwk.hide,.hnew.hide{display:none!important}
+body.wfocus #hnew,body.wfocus #hwk{display:none!important}
+body.wfocus.wstep1 #hnew:not(.hide){display:block!important}
+body.wfocus.wstep1 #hwk:not(.hide){display:grid!important}
 </style>
 <script>
 (function(){
