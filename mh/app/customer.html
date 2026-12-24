@@ -490,6 +490,7 @@ body.haslb main{padding-bottom:70px}
 <div id="hbox" class="hbox hide"></div>
 <div id="gbox" class="topc hide"><div class="gh" style="font-weight:700"></div><div class="gs mu" style="margin-top:2px"></div><div class="gch"><button type="button" id="gm"></button><button type="button" id="gf"></button></div></div>
 <div id="hfeat" class="hfeat hide"></div>
+<div id="hwk" class="hwk hide"><b id="hwkt"></b><small id="hwks"></small><div id="hwkl"></div></div>
 <div id="hnew" class="hnew hide"><div class="hnh"><b id="hnt"></b><small id="hns"></small></div><div id="hnl" class="hnl"></div></div>
 <div class="card">
 <h2 data-i="title"></h2><small data-i="only"></small>
@@ -712,6 +713,7 @@ $("dm").onchange=function(){locUi();feeUpd()};
 ["pk","pko","pkl","hood","dl"].forEach(function(i){$(i).addEventListener("change",feeUpd)});
 $("loc").onclick=function(){locate()};
 function showOffer(){
+  try{homeWk()}catch(eW){}
   var b=$("offer");
   /* عرض الويكند (من تبويب «عروض الويكند»): بيظهر لوحده وقت العرض، وقبله بيوم إعلان «قريب» (06-12-2026) */
   if(OFFER&&OFFER.wk){var w=OFFER.wk,en=LANG==="en";
@@ -1680,6 +1682,12 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&
 .uorp{background:transparent!important;border:0!important;color:var(--mu)!important;font-size:12px;text-decoration:underline;width:auto!important;padding:2px!important;margin:0!important;box-shadow:none!important}
 /* 🆕 نازل جديد */
 .hnew{margin:0 0 12px}
+.hwk{margin:0 0 12px;background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;display:grid;gap:4px}
+.hwk>b{font-size:16px}.hwk>small{color:#c7d2fe;font-size:12px}
+.hwkr{display:flex;justify-content:space-between;gap:8px;align-items:center;border-radius:10px;padding:7px 10px;font-size:14px}
+.hwkr span:first-child{white-space:nowrap}.hwkr span:last-child{color:#fde68a;font-weight:700;text-align:left}
+.hwkr.on{background:rgba(255,255,255,.14)}
+.hwkr small{display:block;color:#c7d2fe;font-size:11px;font-weight:400}
 .hnh{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px}.hnh b{font-size:17px}.hnh small{color:var(--mu);font-size:12px}
 .hnl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hnl::-webkit-scrollbar{display:none}
 .hnc{flex:0 0 152px;scroll-snap-align:start;position:relative;background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
@@ -1818,6 +1826,15 @@ function homeFeat(A){var h=$("hfeat");if(!h)return;clearInterval(HF);h.textConte
   if(A.length>1)HF=setInterval(function(){if(document.hidden||!h.offsetParent)return;var w=tr.clientWidth,rtl=getComputedStyle(tr).direction==="rtl";k=(k+1)%A.length;tr.scrollTo({left:(rtl?-1:1)*k*w,behavior:"smooth"})},4000)}
 /* «🆕 نازل جديد»: شريط كروت صغيرة بيتسحب بالعرض، والكارت بيفتح التفاصيل («اطلبه» بيكتب الصنف في الطلب) */
 var NW=[];
+/* 24-12-2026 (علي): كارت «عروض توصيل واصل» — مواعيد عروض التوصيل الجاية من تبويب «عروض الويكند» (getOffer ← wkl) */
+function homeWk(){var h=$("hwk"),l=$("hwkl");if(!h||!l)return;var A=(OFFER&&OFFER.wkl)||[],en=LANG==="en";l.textContent="";
+  if(!A.length){h.classList.add("hide");return}
+  $("hwkt").textContent=en?"🛵 Wasel delivery offers":"🛵 عروض توصيل واصل";
+  $("hwks").textContent=en?"Automatic on your order, no code needed":"بتتطبق لوحدها على طلبك، من غير كود";
+  A.forEach(function(x){var r=document.createElement("div");r.className="hwkr"+(x.on?" on":"");var a=document.createElement("span"),b=document.createElement("span"),s=document.createElement("small");
+    a.textContent=x.on?(en?"🟢 Now":"🟢 شغال دلوقتي"):(en?x.dayE:x.day);s.textContent=x.on?((en?"until ":"لحد ")+(en?x.untilE:x.until)):(x.from?((en?"from ":"من ")+(en?x.fromE:x.from)):"");a.appendChild(s);
+    b.textContent=(en?x.e:x.a)+(x.k==="التاني علينا"&&x.m>0?(en?" ("+x.m+"+ EGP)":" (لطلب "+x.m+" جنيه وفوق)"):"");r.appendChild(a);r.appendChild(b);l.appendChild(r)});
+  h.classList.remove("hide")}
 function ago(o){var d=String(o.start||"");if(!/^\d{4}-\d\d-\d\d$/.test(d))return "";var n=Math.round((Date.now()-new Date(d+"T12:00:00").getTime())/86400000);if(n<=0)return ut("nwa0");if(n===1)return ut("nwa1");if(n===2)return ut("nwa2");return ut("nwan").replace("{n}",n)}
 function homeNew(A){NW=A||[];var h=$("hnew"),l=$("hnl");if(!h||!l)return;l.textContent="";
   if(!NW.length){h.classList.add("hide");return}h.classList.remove("hide");
