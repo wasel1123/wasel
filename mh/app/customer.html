@@ -716,7 +716,7 @@ function showOffer(){
   /* عرض الويكند (من تبويب «عروض الويكند»): بيظهر لوحده وقت العرض، وقبله بيوم إعلان «قريب» (06-12-2026) */
   if(OFFER&&OFFER.wk){var w=OFFER.wk,en=LANG==="en";
     b.textContent=w.soon?(en?"🌙 Weekend offer starts "+w.fromE+": "+w.e:"🌙 عرض الويكند يبدأ "+w.from+": "+w.a)
-      :(en?"🌙 Weekend offer: "+w.e+" · until "+w.untilE:"🌙 عرض الويكند: "+w.a+" · لين "+w.until);
+      :(en?"🌙 Weekend offer: "+w.e+" · until "+w.untilE:"🌙 عرض الويكند: "+w.a+" · لحد "+w.until);
     b.classList.remove("hide");return}
   if(OFFER&&!OFFER.active&&OFFER.soon&&OFFER.soon.fee){var so=OFFER.soon;
     b.textContent=LANG==="en"?"🎉 Coming soon: from "+so.fromE+" to "+so.toE+" delivery fee only "+so.fee+" EGP (+ the price of your items)"
@@ -929,7 +929,7 @@ function send(){
       /* عرض الويكند: الخصم اللي انطبق، أو «طلبك الجاي علينا» بعد أول طلب */
       if(r.wk&&(r.wk.w>0||r.wk.next)){var wl=document.createElement("small"),en=LANG==="en";wl.style.cssText="display:block;margin-top:6px;color:#15803d;font-weight:700";
         wl.textContent=r.wk.w>0?(en?"🌙 Weekend offer: "+r.wk.w+" EGP off delivery"+(r.wk.min>0?" (if your bill is "+r.wk.min+" EGP or more)":""):"🌙 عرض الويكند: خصم "+r.wk.w+" جنيه على التوصيل"+(r.wk.min>0?" (لو فاتورتك "+r.wk.min+" جنيه وفوق)":""))
-          :(en?"🎁 Your next order until "+r.wk.untilE+" has free delivery":"🎁 طلبك الجاي لين "+r.wk.until+" توصيله علينا");
+          :(en?"🎁 Your next order until "+r.wk.untilE+" has free delivery":"🎁 طلبك الجاي لحد "+r.wk.until+" توصيله علينا");
         m.appendChild(wl)}
       $("loyc").checked=false;LOYP="";setTimeout(loyGet,2500);
       jset("wp",{name:o.name,phone:o.phone,hood:o.hood,type:o.type});
@@ -1331,7 +1331,7 @@ var open=false;
 function list(){var L=[];try{var O=OFFER;if(O&&O.active&&O.fee)L.push(en()?["🛵","Delivery only "+O.fee+" EGP",O.until?"Until "+O.until:"Any order inside El-Mahalla"]:["🛵","التوصيل "+O.fee+" جنيه بس",O.until?"لحد "+O.until+" · أي طلب داخل المحلة الكبرى":"أي طلب داخل المحلة الكبرى"]);
   else if(O&&O.soon&&O.soon.fee){var so=O.soon;L.push(en()?["🛵","Coming soon: delivery only "+so.fee+" EGP","From "+so.fromE+" to "+so.toE]:["🛵","قريبًا: التوصيل "+so.fee+" جنيه بس","من "+so.from+" لحد "+so.to])}
   /* عرض الويكند (06-12-2026) */
-  if(O&&O.wk){var w=O.wk;L.unshift(en()?["🌙",w.e,w.soon?"Starts "+w.fromE+" until "+w.untilE:"Until "+w.untilE]:["🌙",w.a,w.soon?"يبدأ "+w.from+" لين "+w.until:"لين "+w.until])}}catch(e){}return L}
+  if(O&&O.wk){var w=O.wk;L.unshift(en()?["🌙",w.e,w.soon?"Starts "+w.fromE+" until "+w.untilE:"Until "+w.untilE]:["🌙",w.a,w.soon?"يبدأ "+w.from+" لحد "+w.until:"لحد "+w.until])}}catch(e){}return L}
 function ui(){var L=list(),b=$o("ofbtn");if(!b)return;
   $o("oftx").textContent=en()?"🎁 Our offers":"🎁 عروضنا";
   b.classList.toggle("dim",!L.length);
