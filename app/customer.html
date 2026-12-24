@@ -490,6 +490,7 @@ body.haslb main{padding-bottom:70px}
 <div id="hbox" class="hbox hide"></div>
 <div id="gbox" class="topc hide"><div class="gh" style="font-weight:700"></div><div class="gs mu" style="margin-top:2px"></div><div class="gch"><button type="button" id="gm"></button><button type="button" id="gf"></button></div></div>
 <div id="hfeat" class="hfeat hide"></div>
+<div id="hnew" class="hnew hide"><div class="hnh"><b id="hnt"></b><small id="hns"></small></div><div id="hnl" class="hnl"></div></div>
 <div class="card">
 <h2 data-i="title"></h2><small data-i="only"></small>
 <div id="offer" class="offer hide"></div>
@@ -1677,6 +1678,20 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&
 .uotrust{font-size:12px;color:var(--mu);display:flex;gap:6px}
 .uodsrc{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mu);gap:8px}
 .uorp{background:transparent!important;border:0!important;color:var(--mu)!important;font-size:12px;text-decoration:underline;width:auto!important;padding:2px!important;margin:0!important;box-shadow:none!important}
+/* 🆕 نازل جديد */
+.hnew{margin:0 0 12px}
+.hnh{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px}.hnh b{font-size:17px}.hnh small{color:var(--mu);font-size:12px}
+.hnl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hnl::-webkit-scrollbar{display:none}
+.hnc{flex:0 0 152px;scroll-snap-align:start;position:relative;background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.hni{height:92px;background:#f3e9d6;display:flex;align-items:center;justify-content:center;overflow:hidden}.hni img{width:100%;height:100%;object-fit:cover}
+.hni .hnlg{width:48px;height:48px;border-radius:14px;background:#0e4f4c;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;overflow:hidden}.hni .hnlg img{width:100%;height:100%;object-fit:cover}
+.hnc .uopr{font-size:12px;padding:2px 8px;top:8px;left:8px}
+.hnb{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}
+.hnn{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-width:0}.hnn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnn .uolg{width:20px;height:20px;min-width:20px;border-radius:6px;font-size:11px}
+.hnx{font-size:13px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hnm{font-size:11px;color:var(--mu)}
+.hngo{margin-top:auto!important;width:100%!important;padding:6px!important;font-size:13px!important;border-radius:10px!important}
 </style>
 <script>
 /* ===== «وش الجديد؟ 👀» (ملف Offers.gs): إضافة فقط، مش بتغيّر أي حاجة في الطلب ===== */
@@ -1688,7 +1703,9 @@ var UT={t:["👀 وش الجديد؟","👀 What's new?"],sub:["أحدث عرو�
  none:["ما فيه عروض الحين، ارجع بعدين 🙏","No offers right now, check back later 🙏"],ld:["جارٍ التحميل...","Loading..."],
  note:["حسب إعلان المحل، ويتأكد عند الطلب. لو العرض ما هو موجود بنبلّغك قبل ما تدفع أي شي.","As announced by the store, confirmed when ordering. If it's not available we'll tell you before you pay anything."],
  ofn:["🔥 عرض: ","🔥 Offer: "],ofq:["🔢 العدد: ","🔢 Qty: "],qty:["العدد","Quantity"],ofs:["🏪 المتجر: ","🏪 Store: "],ofd:["📝 التفاصيل: ","📝 Details: "],ofp:["💰 السعر: ","💰 Price: "],ofe:["⏳ ينتهي: ","⏳ Ends: "],nw:["جديد","New"],dt:["تفاصيل العرض","Offer details"],
- viaIg:["📷 المصدر: إنستجرام ","📷 Source: Instagram of "],viaWeb:["🌐 المصدر: الموقع الرسمي","🌐 Source: official website"],lim:["🔥 لفترة محدودة","🔥 Limited time"]};
+ viaIg:["📷 المصدر: إنستجرام ","📷 Source: Instagram of "],viaFb:["📘 المصدر: صفحة فيسبوك ","📘 Source: Facebook page of "],
+ nwt:["🆕 نازل جديد","🆕 Just posted"],nws:["من صفحات المطاعم","From restaurant pages"],nwf:["من صفحتهم","From their page"],nwo:["اطلبه","Order"],
+ nwa0:["اليوم","Today"],nwa1:["أمس","Yesterday"],nwa2:["قبل يومين","2 days ago"],nwan:["قبل {n} أيام","{n} days ago"],nwp:["👀 شوف البوست","👀 See the post"],viaWeb:["🌐 المصدر: الموقع الرسمي","🌐 Source: official website"],lim:["🔥 لفترة محدودة","🔥 Limited time"]};
 var CI={"مطاعم":"🍔 ","كافيهات":"☕ ","حلويات ومخابز":"🍩 ","سوبر ماركت":"🛒 ","إلكترونيات":"📱 ","محلات":"🛍️ ","أخرى":"✨ "};
 function ut(k){return UT[k][LANG==="en"?1:0]}
 var L=null,CAT="",sh=$("uosh"),box=$("uol");
@@ -1696,7 +1713,9 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function lbl(){$("uobt").textContent=ut("t");$("uott").textContent=ut("t");$("uosub").textContent=ut("sub");$("uonote").textContent=ut("note");
   $("uocnt").textContent=L&&L.length?ut("cnt").replace("{n}",L.length):"";
   var n=L&&L.length;$("uon").textContent=ut("nw");$("uon").classList.toggle("hide",!n)}
-function load(cb){try{google.script.run.withSuccessHandler(function(r){L=(r&&r.ok&&r.list)||[];try{if(r&&r.ok)localStorage.setItem("wofc",JSON.stringify({t:Date.now(),l:L}))}catch(eC){}lbl();cb&&cb()}).withFailureHandler(function(){L=L||[];cb&&cb()}).offersList()}catch(e){L=[];cb&&cb()}}
+/* 24-12-2026: «🆕 نازل جديد» (kind=new) بيتفصل عن العروض وبيظهر في شريطه في الرئيسية */
+function sp(a){var N=[],O=[];(a||[]).forEach(function(o){if(o)(o.kind==="new"?N:O).push(o)});try{homeNew(N)}catch(eN){}return O}
+function load(cb){try{google.script.run.withSuccessHandler(function(r){L=sp((r&&r.ok&&r.list)||[]);try{if(r&&r.ok)localStorage.setItem("wofc",JSON.stringify({t:Date.now(),l:r.list||[]}))}catch(eC){}lbl();cb&&cb()}).withFailureHandler(function(){L=L||[];cb&&cb()}).offersList()}catch(e){L=[];cb&&cb()}}
 function ch(o){return (o.store||"؟").replace(/^(مطعم|كافيه|مقهى|أسواق|صيدليات)\s+/,"").charAt(0)}
 function logoEl(o,cls){var lg=el("div",cls||"uolg");if(o.logo){var im=el("img");im.src=o.logo;im.alt="";im.loading="lazy";im.onerror=function(){lg.textContent=ch(o)};lg.appendChild(im)}else lg.textContent=ch(o);return lg}
 function img(src,cls){var im=el("img",cls);im.src=src;im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};return im}
@@ -1712,7 +1731,7 @@ function pick(o,q){
     if(has()){pk.value=o.pick;done=true}}
   if(!done){for(var j=0;j<pk.options.length;j++)if(pk.options[j].value==="x"){pk.value="x";$("pko").value=o.store;break}}
   pk.dispatchEvent(new Event("change"));
-  var it=$("items"),tag=ut("ofn")+o.title;q=Math.max(1,Math.min(10,q||1));
+  var it=$("items"),tag=(o.kind==="new"?"🆕 ":ut("ofn"))+o.title;q=Math.max(1,Math.min(10,q||1));
   var pre=[ut("ofq"),ut("ofs"),ut("ofd"),ut("ofp"),ut("ofe")],cur=it.value?it.value.split("\n"):[],at=cur.indexOf(tag);
   if(at>=0){var en=at+1;while(en<cur.length&&pre.some(function(x){return cur[en].indexOf(x)===0}))en++;cur.splice(at,en-at)}
   var ln=[tag];
@@ -1764,7 +1783,7 @@ function dOpen(o){
   var b=el("div","uodbody");
   var h=el("div","uodh");h.appendChild(logoEl(o));var hn=el("div");hn.appendChild(el("b",null,o.store));hn.appendChild(el("small",null,(CI[o.cat]||"")+(o.cat||"")));h.appendChild(hn);b.appendChild(h);
   b.appendChild(el("div","uodti",o.title));
-  var pr=el("div","uodprice");if(o.price)pr.appendChild(el("span","p",o.price));pr.appendChild(el("span","uoleft",ut("lim")));b.appendChild(pr);
+  var pr=el("div","uodprice");if(o.price)pr.appendChild(el("span","p",o.price));pr.appendChild(el("span","uoleft",o.kind==="new"?ut("nwt"):ut("lim")));b.appendChild(pr);
   if(o.details&&o.details!==o.title){var bx=el("div","uodbox");bx.appendChild(el("span","uodk",ut("dt")));bx.appendChild(document.createTextNode(o.details));b.appendChild(bx)}
   var dd=el("div","uodd");[[ut("from"),fd(o.start)],[ut("to"),fd(o.ends)],[ut("rem"),leftTx(o)]].forEach(function(p){var x=el("div","uodbox");x.appendChild(el("span","uodk",p[0]));x.appendChild(el("b",null,p[1]||"—"));dd.appendChild(x)});b.appendChild(dd);
   var Q=1,qw=el("div","uoqty"),qb=el("div","w"),qm=el("button",null,"➖"),qn=el("span","n","1"),qp=el("button",null,"➕");qm.type=qp.type="button";
@@ -1772,9 +1791,10 @@ function dOpen(o){
   qb.appendChild(qm);qb.appendChild(qn);qb.appendChild(qp);qw.appendChild(el("b",null,ut("qty")));qw.appendChild(qb);b.appendChild(qw);
   var go=el("button","uogo",ut("go"));go.type="button";go.onclick=function(){dClose();pick(o,Q)};b.appendChild(go);
   var tr=el("div","uotrust");tr.appendChild(el("span",null,"✅"));tr.appendChild(el("span",null,ut("note")));b.appendChild(tr);
-  var src=el("div","uodsrc");src.appendChild(el("span",null,o.via==="ig"?ut("viaIg")+o.store:ut("viaWeb")));
+  var src=el("div","uodsrc");src.appendChild(el("span",null,o.via==="ig"?ut("viaIg")+o.store:o.via==="fb"?ut("viaFb")+o.store:ut("viaWeb")));
+  if(o.kind==="new"&&o.src){var pl=el("a","uorp",ut("nwp"));pl.href=o.src;pl.target="_blank";pl.rel="noopener";src.appendChild(pl)}
   var rp=el("button","uorp",ut("rp"));rp.type="button";rp.onclick=function(){rp.disabled=true;try{google.script.run.offerReport(o.id,"customer")}catch(x){}rp.textContent=ut("rpd");
-    L=L.filter(function(x){return x.id!==o.id});setTimeout(function(){dClose();draw();lbl()},1200)};src.appendChild(rp);b.appendChild(src);
+    L=L.filter(function(x){return x.id!==o.id});if(o.kind==="new")homeNew(NW.filter(function(x){return x.id!==o.id}));setTimeout(function(){dClose();draw();lbl()},1200)};src.appendChild(rp);b.appendChild(src);
   DC.appendChild(b);
   DT.classList.add("open");DT.setAttribute("aria-hidden","false");DT.scrollTop=0}
 function open(){var dw=$("cdw");if(dw&&dw.classList.contains("open")){dw.classList.remove("open");dw.setAttribute("aria-hidden","true");var dm=$("cdim");if(dm)dm.classList.add("hide")}
@@ -1782,7 +1802,7 @@ function open(){var dw=$("cdw");if(dw&&dw.classList.contains("open")){dw.classLi
 function close(){dClose();sh.classList.add("hide")}
 $("uob").onclick=open;$("uox").onclick=close;
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(DT.classList.contains("open"))dClose();else if(!sh.classList.contains("hide"))close()});
-var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){lbl();if(!sh.classList.contains("hide"))draw()},100)});
+var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){lbl();try{homeNew(NW)}catch(eN){}if(!sh.classList.contains("hide"))draw()},100)});
 /* العروض المميزة في الصفحة الرئيسية: سلايدر صغير بيتقلب لوحده، والضغط بيفتح تفاصيل العرض */
 var HF=null;
 function homeFeat(A){var h=$("hfeat");if(!h)return;clearInterval(HF);h.textContent="";
@@ -1796,8 +1816,21 @@ function homeFeat(A){var h=$("hfeat");if(!h)return;clearInterval(HF);h.textConte
   var k=0;function mark(){var w=tr.clientWidth||1;k=Math.round(Math.abs(tr.scrollLeft)/w);Array.prototype.forEach.call(dots.children,function(d,j){d.classList.toggle("on",j===k)})}
   tr.addEventListener("scroll",function(){clearTimeout(tr._t);tr._t=setTimeout(mark,80)});
   if(A.length>1)HF=setInterval(function(){if(document.hidden||!h.offsetParent)return;var w=tr.clientWidth,rtl=getComputedStyle(tr).direction==="rtl";k=(k+1)%A.length;tr.scrollTo({left:(rtl?-1:1)*k*w,behavior:"smooth"})},4000)}
+/* «🆕 نازل جديد»: شريط كروت صغيرة بيتسحب بالعرض، والكارت بيفتح التفاصيل («اطلبه» بيكتب الصنف في الطلب) */
+var NW=[];
+function ago(o){var d=String(o.start||"");if(!/^\d{4}-\d\d-\d\d$/.test(d))return "";var n=Math.round((Date.now()-new Date(d+"T12:00:00").getTime())/86400000);if(n<=0)return ut("nwa0");if(n===1)return ut("nwa1");if(n===2)return ut("nwa2");return ut("nwan").replace("{n}",n)}
+function homeNew(A){NW=A||[];var h=$("hnew"),l=$("hnl");if(!h||!l)return;l.textContent="";
+  if(!NW.length){h.classList.add("hide");return}h.classList.remove("hide");
+  $("hnt").textContent=ut("nwt");$("hns").textContent=ut("nws");
+  NW.slice(0,12).forEach(function(o){var c=el("div","hnc"),im=el("div","hni");
+    if(o.img)im.appendChild(img(o.img));else im.appendChild(logoEl(o,"hnlg"));c.appendChild(im);
+    if(o.price)c.appendChild(el("span","uopr",o.price));
+    var bd=el("div","hnb"),nm=el("div","hnn");nm.appendChild(logoEl(o));nm.appendChild(el("span",null,o.store));bd.appendChild(nm);
+    bd.appendChild(el("div","hnx",o.title));bd.appendChild(el("div","hnm",ut("nwf")+(ago(o)?" · "+ago(o):"")));
+    var go=el("button","hngo",ut("nwo"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};bd.appendChild(go);
+    c.appendChild(bd);c.onclick=function(){dOpen(o)};l.appendChild(c)})}
 /* العروض بتظهر على طول من آخر نسخة محفوظة على الجهاز، وبعدها بتتحدث من السيرفر */
-try{var oc=JSON.parse(localStorage.getItem("wofc")||"null");if(oc&&oc.l&&Date.now()-oc.t<12*3600*1000){L=oc.l;feat()}}catch(eC){}
+try{var oc=JSON.parse(localStorage.getItem("wofc")||"null");if(oc&&oc.l&&Date.now()-oc.t<12*3600*1000){L=sp(oc.l);feat()}}catch(eC){}
 lbl();setTimeout(function(){load(function(){lbl();feat()})},300);
 })();
 </script>
