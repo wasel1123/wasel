@@ -399,6 +399,7 @@ html.pk .mdh{background:#9d174d}
 <div class="mlist">
 <button data-go="shf" id="shfb"><span id="shft">🗓 شيفتاتي</span><span id="shfn" class="bdg hide"></span></button>
 <button data-go="heat" id="htb"><span id="htbt">🔥 أماكن الطلبات</span></button>
+<button data-go="perks" id="pkb" class="hide"><span id="pkbt">🎁 مكافآتي</span></button>
 <button data-go="hist"><span data-m="hist"></span></button>
 <button data-go="wal"><span data-m="wal"></span></button>
 <button data-go="chat"><span data-m="chat"></span><span id="mchn" class="bdg hide"></span></button>
@@ -1552,6 +1553,60 @@ $("htb").onclick=openH;$("htx").onclick=closeH;
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("hts").classList.contains("hide"))closeH()});
 var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){labels();draw()},100)});
 labels();
+})();
+</script>
+<div id="pks" class="hide" role="dialog" aria-modal="true"><div class="shw">
+<div class="shh"><button id="pkx" type="button">›</button><b id="pkt">🎁 مكافآتي</b></div>
+<div id="pkc"></div></div></div>
+<style>
+#pks{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto}
+#pks.hide,#pkb.hide{display:none!important}
+#pkc{padding:14px;display:grid;gap:10px}
+.pkcd{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.pkcd b{font-size:16px}.pkcd .shmu{text-align:start}
+.pkbar{height:9px;background:var(--ln);border-radius:5px;margin:9px 0 6px;overflow:hidden}.pkbar i{display:block;height:100%;background:#15803d;border-radius:5px}
+.pkrow{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pkpr{display:flex;gap:6px;margin:8px 0}.pkpr span{flex:1;text-align:center;background:var(--br2);border-radius:10px;padding:7px 2px;font-size:13px;font-weight:700}
+.pkpr span.on{background:#fef3c7;color:#92400e}
+html.dk .pkpr span.on{background:#3a2a0a;color:#fcd34d}
+.pkok{background:#ecfdf3;color:#15803d;border-radius:14px;padding:11px 14px;font-weight:800}
+html.dk .pkok{background:#12291b}
+</style>
+<script>
+/* ===== 🎁 مكافآتي (ملف Perks.gs، 24-12-2026): بدل نت + مكافأة السرعة والالتزام. المحلة بس، وبتقرا بس ===== */
+(function(){
+var PKM=true;
+if(!PKM)return;
+var PK={t:["🎁 مكافآتي","🎁 My rewards"],ld:["بيحمّل...","Loading..."],err:["معرفناش نحمّل، جرّب تاني","Couldn't load, try again"],
+ free:["🕊 شغلك حر","🕊 You choose your hours"],freeD:["اختار ساعاتك بنفسك من «🗓 شيفتاتي»، بس التزم بالشيفت اللي حجزته","Pick your hours in «🗓 My shifts», then stick to the shift you booked"],
+ net:["📶 بدل نت {n} جنيه","📶 {n} EGP internet allowance"],of:["{a} من {b} طلب","{a} of {b} orders"],netL:["فاضلك {n} طلب وتاخد {m} جنيه آخر الشهر","{n} more orders to get {m} EGP at month end"],netOk:["✅ كسبت بدل النت للشهر ده","✅ You earned this month's allowance"],
+ top:["⚡ مكافأة السرعة والالتزام","⚡ Speed & commitment bonus"],topD:["أسرع 3 مناديب في الشهر (من {n} طلب وفوق)","Fastest 3 couriers this month ({n}+ orders)"],p:["الأول","1st","التاني","2nd","التالت","3rd"],
+ avg:["متوسط وقت توصيلك: {n} دقيقة","Your average delivery: {n} min"],rank:["ترتيبك دلوقتي: {a} من {b}","Your rank now: {a} of {b}"],need:["لسه محتاج {n} طلب عشان تدخل المسابقة","{n} more orders to enter"],
+ fine:["✅ مفيش خصومات ولا غرامات","✅ No deductions, no fines"],pay:["{m}: فاضل {n} يوم. المكافآت بتتحسب آخر الشهر وبتتصرف مع التسوية.","{m}: {n} days left. Rewards are counted at month end and paid with your settlement."]};
+function k(x,i){var v=PK[x];return LANG==="en"?v[(i||0)*2+1]||v[1]:v[(i||0)*2]}
+function f(s,o){for(var x in o)s=s.split("{"+x+"}").join(o[x]);return s}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var box=$("pkc");
+function draw(r){box.textContent="";if(!r){box.appendChild(el("div","shmu",k("ld")));return}if(!r.ok){box.appendChild(el("div","shbad",r.msg||k("err")));return}
+  var a=el("div","pkcd");a.appendChild(el("b",null,k("free")));a.appendChild(el("div","shmu",k("freeD")));box.appendChild(a);
+  var b=el("div","pkcd"),hd=el("div","pkrow");hd.appendChild(el("b",null,f(k("net"),{n:r.net})));hd.appendChild(el("small",null,f(k("of"),{a:Math.min(r.d,r.netMin),b:r.netMin})));b.appendChild(hd);
+  var bar=el("div","pkbar"),bi=el("i");bi.style.width=Math.min(100,Math.round(r.d/r.netMin*100))+"%";bar.appendChild(bi);b.appendChild(bar);
+  b.appendChild(el("div","shmu",r.d>=r.netMin?k("netOk"):f(k("netL"),{n:r.netMin-r.d,m:r.net})));box.appendChild(b);
+  var c=el("div","pkcd");c.appendChild(el("b",null,k("top")));c.appendChild(el("div","shmu",f(k("topD"),{n:r.topMin})));
+  var pr=el("div","pkpr");(r.top||[]).forEach(function(v,i){pr.appendChild(el("span",r.rank===i+1?"on":"",k("p",i)+" "+v+(LANG==="en"?" EGP":"ج")))});c.appendChild(pr);
+  if(r.avg)c.appendChild(el("div",null,f(k("avg"),{n:r.avg})));
+  if(r.d>=r.topMin&&r.rank)c.appendChild(el("div",null,f(k("rank"),{a:r.rank,b:r.of})));else c.appendChild(el("div","shmu",f(k("need"),{n:Math.max(1,r.topMin-r.d)})));
+  box.appendChild(c);
+  box.appendChild(el("div","pkok",k("fine")));
+  box.appendChild(el("div","shmu",f(k("pay"),{m:r.month||"",n:Math.max(0,r.left||0)})))}
+function lbl(){$("pkbt").textContent=k("t");$("pkt").textContent=k("t")}
+function openP(){var dw=$("mdw");if(dw&&dw.classList.contains("open"))$("mx").click();lbl();$("pks").classList.remove("hide");draw(null);
+  if(typeof CODE==="undefined"||!CODE)return;google.script.run.withSuccessHandler(function(r){if(r&&r.ok&&r.on===false){closeP();return}draw(r)}).withFailureHandler(function(){draw({ok:false})}).courierPerks(CODE)}
+function closeP(){$("pks").classList.add("hide")}
+$("pkb").classList.remove("hide");$("pkb").onclick=openP;$("pkx").onclick=closeP;
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("pks").classList.contains("hide"))closeP()});
+var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(lbl,100)});
+lbl();
 })();
 </script>
 <script>
