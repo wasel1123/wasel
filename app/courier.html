@@ -384,6 +384,7 @@ html.pk .mdh{background:#9d174d}
 <div id="mstat"></div><div id="mloc"></div>
 <div class="mlist">
 <button data-go="shf" id="shfb"><span id="shft">🗓 شيفتاتي</span><span id="shfn" class="bdg hide"></span></button>
+<button data-go="heat" id="htb"><span id="htbt">🔥 أماكن الطلبات</span></button>
 <button data-go="hist"><span data-m="hist"></span></button>
 <button data-go="wal"><span data-m="wal"></span></button>
 <button data-go="chat"><span data-m="chat"></span><span id="mchn" class="bdg hide"></span></button>
@@ -1403,6 +1404,75 @@ var lc="";setInterval(function(){if(CODE&&CODE!==lc){lc=CODE;D=null;load()}if(!C
 setInterval(function(){if(CODE&&!document.hidden)load()},5*60000);
 var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){marks();if(!$("shs").classList.contains("hide"))draw()},100)});
 marks();
+})();
+</script>
+<div id="hts" class="hide" role="dialog" aria-modal="true"><div class="htw">
+<div class="shh"><button id="htx" type="button">›</button><b id="htt">🔥 أماكن الطلبات</b></div>
+<div id="htmap"></div>
+<div id="htlg"><span id="htl0"></span><i></i><span id="htl1"></span></div>
+<div id="httip"></div></div></div>
+<style>
+#hts{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto}
+#hts.hide{display:none!important}
+.htw{max-width:620px;margin:0 auto;padding-bottom:24px}
+#htmap{height:62vh;min-height:300px;margin:12px;border-radius:16px;overflow:hidden;background:#e9ece6;direction:ltr}
+#htlg{display:flex;align-items:center;gap:8px;margin:0 14px;font-size:12px;color:var(--mu)}
+#htlg i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffe08a,#ff9a3c,#e8382d)}
+[dir=rtl] #htlg i{background:linear-gradient(270deg,#ffe08a,#ff9a3c,#e8382d)}
+#httip{margin:12px;background:#fff4e0;color:#7a4a00;border-radius:14px;padding:11px 12px;font-size:14px;line-height:1.7;white-space:pre-line}
+html.dk #httip{background:#2e2412;color:#e7c27a}
+.htme{width:14px;height:14px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 3px rgba(26,115,232,.3)}
+</style>
+<script>
+/* ===== 🔥 أماكن الطلبات (ملف Heat.gs): خريطة حرارة للمندوب. بتقرا بس ومش بتغيّر أي حاجة في الطلبات =====
+   دلوقتي من أماكن المطاعم، ولما الطلبات تكتر بتبقى من أماكن الاستلام الحقيقية (السيرفر بيقرر). بيوت العملاء مش بتدخل أبدًا. */
+(function(){
+var MHL=false;   /* المحلة: true (MhlMap heat) */
+var HT={t:["🔥 أماكن الطلبات","🔥 Order hotspots"],lo:["هادي","Quiet"],hi:["زحمة","Busy"],ld:["جارٍ التحميل...","Loading..."],
+ err:[MHL?"معرفناش نحمّل الخريطة، جرّب تاني":"ما قدرنا نحمّل الخريطة، جرّب مرة ثانية","Couldn't load the map, try again"],
+ me:[MHL?"انت هنا":"أنت هنا","You are here"],
+ st:[MHL?"🍔 أكتر مكان فيه مطاعم: حوالين «{n}»":"🍔 أكثر مكان فيه مطاعم: حول «{n}»","🍔 Most restaurants are around «{n}»"],
+ od:[MHL?"🔥 أغلب الطلبات دلوقتي من حوالين «{n}»":"🔥 أغلب الطلبات الحين من حول «{n}»","🔥 Most orders now come from around «{n}»"],
+ far:[MHL?"على بعد {d} منك":"يبعد عنك {d}","{d} from you"],
+ pk:[MHL?"⏰ أكتر وقت زحمة: من {a} لـ {b}":"⏰ أكثر وقت زحمة: من {a} إلى {b}","⏰ Busiest time: {a} – {b}"],
+ pk0:[MHL?"⏰ الزحمة غالبًا بالليل من 7 لـ 12، والخميس والجمعة":"⏰ الزحمة غالبًا بالليل من 7 إلى 12، والخميس والجمعة","⏰ Usually busiest at night 7–12, Thursday and Friday"],
+ nt:[MHL?"الخريطة من أماكن المطاعم بس، مش من بيوت العملاء.":"الخريطة من أماكن المطاعم فقط، مو من بيوت العملاء.","Based on restaurant locations only, never customers' homes."],
+ km:[" كم"," km"],m:[" م"," m"]};
+function h(k){return HT[k][LANG==="en"?1:0]}
+var MAP=null,LAY=null,ME=null,DATA=null,LL=null;
+function css(u){if(document.querySelector('link[href="'+u+'"]'))return;var l=document.createElement("link");l.rel="stylesheet";l.href=u;document.head.appendChild(l)}
+function lib(cb){if(window.L&&window.L.map)return cb();css("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+  var s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";s.onload=cb;s.onerror=function(){tip(h("err"))};document.head.appendChild(s)}
+function dist(a,b){var R=6371000,r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.sqrt(x*x+y*y)*R}
+function fmtD(m){return m<1000?(Math.round(m/50)*50)+h("m"):(Math.round(m/100)/10)+h("km")}
+function hr(x){var p=x>=12?(LANG==="en"?"pm":"م"):(LANG==="en"?"am":"ص"),v=x%12||12;return v+p}
+function tip(t){$("httip").textContent=t}
+function hot(P){var best=null,bs=-1;P.forEach(function(p){var s=0;P.forEach(function(q){if(dist(p,q)<700)s+=q[2]});if(s>bs){bs=s;best=p}});return best}
+function draw(){
+  if(!MAP||!DATA)return;if(LAY)LAY.remove();LAY=L.layerGroup().addTo(MAP);
+  var P=DATA.pts||[],mx=1;P.forEach(function(p){if(p[2]>mx)mx=p[2]});
+  P.forEach(function(p){var w=p[2]/mx;
+    L.circle([p[0],p[1]],{radius:420,stroke:false,fillColor:"#ff9a3c",fillOpacity:0.10+0.12*w,interactive:false}).addTo(LAY);
+    L.circle([p[0],p[1]],{radius:170,stroke:false,fillColor:"#e8382d",fillOpacity:0.12+0.25*w,interactive:false}).addTo(LAY)});
+  var b=hot(P),lines=[];
+  if(b){var t=(DATA.mode==="orders"?h("od"):h("st")).replace("{n}",b[3]);if(LL)t+=" · "+h("far").replace("{d}",fmtD(dist(LL,b)));lines.push(t)}
+  lines.push(DATA.peak?h("pk").replace("{a}",hr(DATA.peak[0])).replace("{b}",hr(DATA.peak[1])):h("pk0"));
+  lines.push(h("nt"));tip(lines.join("\n"));
+  if(P.length){var bd=L.latLngBounds(P.map(function(p){return [p[0],p[1]]}));if(LL)bd.extend(LL);MAP.fitBounds(bd.pad(0.08),{maxZoom:15})}}
+function me(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){LL=[p.coords.latitude,p.coords.longitude];
+  if(MAP){if(ME)ME.remove();ME=L.marker(LL,{icon:L.divIcon({className:"",html:'<div class="htme"></div>',iconSize:[20,20],iconAnchor:[10,10]}),title:h("me")}).addTo(MAP).bindTooltip(h("me"))}draw()},function(){},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})}
+function load(){if(typeof CODE==="undefined"||!CODE)return;tip(h("ld"));
+  google.script.run.withSuccessHandler(function(r){if(r&&r.ok){DATA=r;draw()}else tip((r&&r.msg)||h("err"))}).withFailureHandler(function(){tip(h("err"))}).courierHeat(CODE)}
+function labels(){$("htbt").textContent=h("t");$("htt").textContent=h("t");$("htl0").textContent=h("lo");$("htl1").textContent=h("hi")}
+function openH(){var dw=$("mdw");if(dw&&dw.classList.contains("open"))$("mx").click();labels();$("hts").classList.remove("hide");
+  lib(function(){if(!MAP){MAP=L.map("htmap",{zoomControl:true,attributionControl:true}).setView(MHL?[30.97,31.17]:[26.09,43.99],13);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(MAP)}
+    setTimeout(function(){MAP.invalidateSize();draw()},60);load();me()})}
+function closeH(){$("hts").classList.add("hide")}
+$("htb").onclick=openH;$("htx").onclick=closeH;
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("hts").classList.contains("hide"))closeH()});
+var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){labels();draw()},100)});
+labels();
 })();
 </script>
 <script>
