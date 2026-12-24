@@ -492,6 +492,7 @@ body.haslb main{padding-bottom:70px}
 <div id="hfeat" class="hfeat hide"></div>
 <div id="hwk" class="hwk hide"><b id="hwkt"></b><small id="hwks"></small><div id="hwkl"></div></div>
 <div id="hnew" class="hnew hide"><div class="hnh"><b id="hnt"></b><small id="hns"></small></div><div id="hnl" class="hnl"></div></div>
+<button type="button" id="hwn" class="hwn hide"><b id="hwnt"></b><small id="hwns"></small></button>
 <div class="card">
 <h2 data-i="title"></h2><small data-i="only"></small>
 <div id="offer" class="offer hide"></div>
@@ -1700,6 +1701,14 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&
 .hnx{font-size:13px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hnm{font-size:11px;color:var(--mu)}
 .hngo{margin-top:auto!important;width:100%!important;padding:6px!important;font-size:13px!important;border-radius:10px!important}
+/* 25-12-2026 (علي): كروت «نازل جديد» أكبر: صورة + السعر الجديد والقديم متشطب + «وفّر» */
+.hnc{flex-basis:200px}.hni{height:120px}
+.hnsv{position:absolute;top:8px;right:8px;background:#c0392b;color:#fff;border-radius:9px;padding:2px 9px;font-size:12px;font-weight:800;z-index:1}
+.hnp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hnp b{font-size:19px;font-weight:900;color:#15803d}.hnp s{font-size:13px;color:var(--mu)}
+html.dk .hnp b{color:#4ade80}
+.hwn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;padding:12px 14px!important;border-radius:14px!important;background:var(--card,#fff)!important;color:inherit!important;border:1px solid rgba(0,0,0,.08)!important;text-align:start}
+.hwn b{font-size:15px}.hwn small{color:var(--mu);font-size:12px}.hwn.hide{display:none!important}
+.uodprice s.uowas{font-size:15px;color:var(--mu);margin-inline-start:8px}.uodprice .uooff{background:#fdecea;color:#a32d2d;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800;margin-inline-start:8px}
 </style>
 <script>
 /* ===== «وش الجديد؟ 👀» (ملف Offers.gs): إضافة فقط، مش بتغيّر أي حاجة في الطلب ===== */
@@ -1713,14 +1722,16 @@ var UT={t:["👀 وش الجديد؟","👀 What's new?"],sub:["أحدث عرو�
  ofn:["🔥 عرض: ","🔥 Offer: "],ofq:["🔢 العدد: ","🔢 Qty: "],qty:["العدد","Quantity"],ofs:["🏪 المتجر: ","🏪 Store: "],ofd:["📝 التفاصيل: ","📝 Details: "],ofp:["💰 السعر: ","💰 Price: "],ofe:["⏳ ينتهي: ","⏳ Ends: "],nw:["جديد","New"],dt:["تفاصيل العرض","Offer details"],
  viaIg:["📷 المصدر: إنستجرام ","📷 Source: Instagram of "],viaFb:["📘 المصدر: صفحة فيسبوك ","📘 Source: Facebook page of "],
  nwt:["🆕 نازل جديد","🆕 Just posted"],nws:["من صفحات المطاعم","From restaurant pages"],nwf:["من صفحتهم","From their page"],nwo:["اطلبه","Order"],
- nwa0:["اليوم","Today"],nwa1:["أمس","Yesterday"],nwa2:["قبل يومين","2 days ago"],nwan:["قبل {n} أيام","{n} days ago"],nwp:["👀 شوف البوست","👀 See the post"],viaWeb:["🌐 المصدر: الموقع الرسمي","🌐 Source: official website"],lim:["🔥 لفترة محدودة","🔥 Limited time"]};
+ nwa0:["اليوم","Today"],nwa1:["أمس","Yesterday"],nwa2:["قبل يومين","2 days ago"],nwan:["قبل {n} أيام","{n} days ago"],nwp:["👀 شوف البوست","👀 See the post"],viaWeb:["🌐 المصدر: الموقع الرسمي","🌐 Source: official website"],lim:["🔥 لفترة محدودة","🔥 Limited time"],sv:["وفّر {n}","Save {n}"],til:["حتى ","Until "],nwob:["اطلبه بـ {p}","Order for {p}"],off:["خصم {n}٪","{n}% off"]};
 var CI={"مطاعم":"🍔 ","كافيهات":"☕ ","حلويات ومخابز":"🍩 ","سوبر ماركت":"🛒 ","إلكترونيات":"📱 ","محلات":"🛍️ ","أخرى":"✨ "};
 function ut(k){return UT[k][LANG==="en"?1:0]}
 var L=null,CAT="",sh=$("uosh"),box=$("uol");
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function lbl(){$("uobt").textContent=ut("t");$("uott").textContent=ut("t");$("uosub").textContent=ut("sub");$("uonote").textContent=ut("note");
   $("uocnt").textContent=L&&L.length?ut("cnt").replace("{n}",L.length):"";
-  var n=L&&L.length;$("uon").textContent=ut("nw");$("uon").classList.toggle("hide",!n)}
+  var n=L&&L.length;$("uon").textContent=ut("nw");$("uon").classList.toggle("hide",!n);try{hw()}catch(eH){}}
+/* 25-12-2026 (علي): «وش الجديد؟» زرار لوحده في الرئيسية (بيظهر لو فيه عروض بس) */
+function hw(){var b=$("hwn");if(!b)return;var n=L&&L.length;b.classList.toggle("hide",!n);if(!n)return;$("hwnt").textContent=ut("t");$("hwns").textContent=ut("cnt").replace("{n}",n)+" ›"}
 /* 24-12-2026: «🆕 نازل جديد» (kind=new) بيتفصل عن العروض وبيظهر في شريطه في الرئيسية */
 function sp(a){var N=[],O=[];(a||[]).forEach(function(o){if(o)(o.kind==="new"?N:O).push(o)});try{homeNew(N)}catch(eN){}return O}
 function load(cb){try{google.script.run.withSuccessHandler(function(r){L=sp((r&&r.ok&&r.list)||[]);try{if(r&&r.ok)localStorage.setItem("wofc",JSON.stringify({t:Date.now(),l:r.list||[]}))}catch(eC){}lbl();cb&&cb()}).withFailureHandler(function(){L=L||[];cb&&cb()}).offersList()}catch(e){L=[];cb&&cb()}}
@@ -1791,7 +1802,7 @@ function dOpen(o){
   var b=el("div","uodbody");
   var h=el("div","uodh");h.appendChild(logoEl(o));var hn=el("div");hn.appendChild(el("b",null,o.store));hn.appendChild(el("small",null,(CI[o.cat]||"")+(o.cat||"")));h.appendChild(hn);b.appendChild(h);
   b.appendChild(el("div","uodti",o.title));
-  var pr=el("div","uodprice");if(o.price)pr.appendChild(el("span","p",o.price));pr.appendChild(el("span","uoleft",o.kind==="new"?ut("nwt"):ut("lim")));b.appendChild(pr);
+  var pr=el("div","uodprice");if(o.price)pr.appendChild(el("span","p",o.price));if(o.was)pr.appendChild(el("s","uowas",o.was));if(o.off)pr.appendChild(el("span","uooff",ut("off").replace("{n}",o.off)));pr.appendChild(el("span","uoleft",o.kind==="new"?ut("nwt"):ut("lim")));b.appendChild(pr);
   if(o.details&&o.details!==o.title){var bx=el("div","uodbox");bx.appendChild(el("span","uodk",ut("dt")));bx.appendChild(document.createTextNode(o.details));b.appendChild(bx)}
   var dd=el("div","uodd");[[ut("from"),fd(o.start)],[ut("to"),fd(o.ends)],[ut("rem"),leftTx(o)]].forEach(function(p){var x=el("div","uodbox");x.appendChild(el("span","uodk",p[0]));x.appendChild(el("b",null,p[1]||"—"));dd.appendChild(x)});b.appendChild(dd);
   var Q=1,qw=el("div","uoqty"),qb=el("div","w"),qm=el("button",null,"➖"),qn=el("span","n","1"),qp=el("button",null,"➕");qm.type=qp.type="button";
@@ -1843,10 +1854,12 @@ function homeNew(A){NW=A||[];var h=$("hnew"),l=$("hnl");if(!h||!l)return;l.textC
   $("hnt").textContent=ut("nwt");$("hns").textContent=ut("nws");
   NW.slice(0,12).forEach(function(o){var c=el("div","hnc"),im=el("div","hni");
     if(o.img)im.appendChild(img(o.img));else im.appendChild(logoEl(o,"hnlg"));c.appendChild(im);
-    if(o.price)c.appendChild(el("span","uopr",o.price));
+    if(o.save)c.appendChild(el("span","hnsv",ut("sv").replace("{n}",o.save)));else if(o.price&&!o.amt)c.appendChild(el("span","uopr",o.price));
     var bd=el("div","hnb"),nm=el("div","hnn");nm.appendChild(logoEl(o));nm.appendChild(el("span",null,o.store));bd.appendChild(nm);
-    bd.appendChild(el("div","hnx",o.title));bd.appendChild(el("div","hnm",ut("nwf")+(ago(o)?" · "+ago(o):"")));
-    var go=el("button","hngo",ut("nwo"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};bd.appendChild(go);
+    bd.appendChild(el("div","hnx",o.title));
+    if(o.amt){var pp=el("div","hnp");pp.appendChild(el("b",null,o.price));if(o.was)pp.appendChild(el("s",null,o.was));bd.appendChild(pp)}
+    bd.appendChild(el("div","hnm",o.ends?ut("til")+fd(o.ends):ut("nwf")+(ago(o)?" · "+ago(o):"")));
+    var go=el("button","hngo",o.amt?ut("nwob").replace("{p}",o.price):ut("nwo"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};bd.appendChild(go);
     c.appendChild(bd);c.onclick=function(){dOpen(o)};l.appendChild(c)})}
 /* العروض بتظهر على طول من آخر نسخة محفوظة على الجهاز، وبعدها بتتحدث من السيرفر */
 try{var oc=JSON.parse(localStorage.getItem("wofc")||"null");if(oc&&oc.l&&Date.now()-oc.t<12*3600*1000){L=sp(oc.l);feat()}}catch(eC){}
@@ -2601,7 +2614,8 @@ body.wfocus.wstep1 #hfeat:not(.hide){display:block!important}
 body.wfocus.wstep1 #offer:not(.hide){display:block!important}
 /* 25-12-2026 (علي): «نازل جديد» و«عروض توصيل واصل» يظهروا في الخطوة الأولى بس، ولما العميل يختار يختفوا */
 .hwk.hide,.hnew.hide{display:none!important}
-body.wfocus #hnew,body.wfocus #hwk{display:none!important}
+body.wfocus #hnew,body.wfocus #hwk,body.wfocus #hwn{display:none!important}
+body.wfocus.wstep1 #hwn:not(.hide){display:flex!important}
 body.wfocus.wstep1 #hnew:not(.hide){display:block!important}
 body.wfocus.wstep1 #hwk:not(.hide){display:grid!important}
 </style>
