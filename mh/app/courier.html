@@ -1380,6 +1380,18 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&isOpen())cl
 #shsOk{background:#15803d!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:11px!important;font-weight:800;margin:4px 0 0!important;width:100%!important}
 #shban{margin:10px 12px 0;background:#fff4e0;color:#a35d00;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer}
 html.dk #shban{background:#2e2412;color:#e7a94a}
+.shlb{font-size:14px;margin-top:4px}
+.shchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.shchips button,.shhrs button{margin:0!important;border-radius:10px!important;border:1px solid var(--ln)!important;background:var(--card)!important;color:var(--tx)!important;box-shadow:none!important;padding:8px 10px!important;font-size:14px;white-space:nowrap;width:auto!important;flex:none}
+.shhrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.shhrs button{width:100%!important;padding:8px 2px!important}
+.shhrs button.hot{border-color:#f59e0b!important;background:#fff7e6!important}
+html.dk .shhrs button.hot{background:#2e2412!important}
+.shchips button.on,.shhrs button.on{background:var(--br)!important;color:#fff!important;border-color:var(--br)!important}
+.shcx{background:transparent!important;color:#dc2626!important;border:1px solid #dc2626!important;border-radius:10px!important;padding:6px 12px!important;margin:0!important;width:auto!important;box-shadow:none!important;font-size:13px}
+.shlv{color:#15803d;font-weight:800}
+.shbdg{background:#ecfdf3;color:#15803d;border-radius:12px;padding:10px 12px;font-weight:800;text-align:center}
+html.dk .shbdg{background:#12291b}
 </style>
 <script>
 /* ===== 🗓 شيفتاتي (ملف Shifts.gs): المندوب يختار شيفتاته من التطبيق. إضافة بس، مش بتغيّر أي حاجة في الطلبات ===== */
@@ -1393,7 +1405,7 @@ var ST={t:["🗓 شيفتاتي","🗓 My shifts"],cur:["الأسبوع ده","T
 function s(k){return ST[k][LANG==="en"?1:0]}
 var D=null,TAB="cur",SEL={},SC=null,box=$("shc");
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function need(){return !!(D&&D.cur&&!D.cur.mine.length)}
+function need(){return !!(D&&D.cur&&!D.cur.mine.length&&!(D.flex&&D.flex.length))}
 function marks(){var n=need();$("shdot").classList.toggle("hide",!n);$("shfn").textContent=s("pill");$("shfn").classList.toggle("hide",!n);
   $("shban").textContent=s("need");$("shban").classList.toggle("hide",!n||!CODE||$("app").classList.contains("hide"));$("shft").textContent=s("t");$("shtt").textContent=s("t")}
 function load(cb){if(!CODE)return;var c=CODE;google.script.run.withSuccessHandler(function(r){if(c!==CODE)return;if(r&&r.ok){D=r;marks();soon()}cb&&cb()}).withFailureHandler(function(){cb&&cb()}).courierShifts(c)}
@@ -1401,7 +1413,9 @@ function wk(){return TAB==="nxt"&&D&&D.next?D.next:(D?D.cur:null)}
 function draw(){
   box.textContent="";
   if(!D){box.appendChild(el("div","shmu",s("ld")));return}
-  if(D.next){var tb=el("div","shtabs");[["cur",s("cur")],["nxt",s("nxt")]].forEach(function(x){var b=el("button",TAB===x[0]?"on":"",x[1]);b.type="button";b.onclick=function(){TAB=x[0];SEL=sel0();draw()};tb.appendChild(b)});box.appendChild(tb)}
+  var tb=el("div","shtabs"),tl=[["cur",s("cur")]];if(D.next)tl.push(["nxt",s("nxt")]);if(D.days)tl.push(["flx",FX("tab")]);
+  if(tl.length>1){tl.forEach(function(x){var b=el("button",TAB===x[0]?"on":"",x[1]);b.type="button";b.onclick=function(){TAB=x[0];SEL=sel0();msg.textContent="";draw()};tb.appendChild(b)});box.appendChild(tb)}
+  if(TAB==="flx"&&D.days){flex();return}
   var w=wk();box.appendChild(el("div","shmu",s("wk")+w.from+s("to")+w.to+"\n"+s("rep")));
   D.list.forEach(function(o){var c=el("div","shopt"+(SEL[o.k]?" on":""));var l=el("span");l.appendChild(el("b",null,o.n));l.appendChild(el("small",null,o.t));c.appendChild(l);c.appendChild(el("span","shck",SEL[o.k]?"✓":""));
     c.onclick=function(){if(SEL[o.k])delete SEL[o.k];else SEL[o.k]=1;msg.textContent="";draw()};box.appendChild(c)});
@@ -1410,6 +1424,49 @@ function draw(){
   box.appendChild(msg);
   if(!D.next)box.appendChild(el("div","shmu",s("nxtSoon")))}
 var msg=el("div","shok");
+/* ⏱ الشيفت الحر (Shifts.gs: courierFlexSave / courierFlexCancel): النهارده + ساعة البداية + 2 أو 4 أو 6 ساعات */
+var FXM=true;
+var FXT={tab:["⏱ شيفت حر","⏱ Free shift"],
+ hd:["اختر يوم الشيفت وساعة البداية وكم ساعة، والتزم فيها.\n🔥 = وقت زحمة وطلبات أكثر","Pick the day, start hour and length, then stick to it.\n🔥 = busy time, more orders","اختار يوم الشيفت وساعة البداية وكام ساعة، والتزم بيهم.\n🔥 = وقت زحمة وطلبات أكتر"],
+ day:["يوم الشيفت","Day"],from:["يبدأ الساعة","Starts at"],len:["كم ساعة؟","How long?","كام ساعة؟"],hr:[" ساعات"," hours"],two:["ساعتين","2 hours"],add:["✅ سجّل الشيفت","✅ Book this shift"],
+ pickH:["اختر ساعة البداية","Pick a start hour","اختار ساعة البداية"],
+ okA:["✅ انسجل الشيفت، وبنذكّرك قبله بنص ساعة","✅ Booked. You will get a reminder 30 min before","✅ اتسجل الشيفت، وهنفكّرك قبله بنص ساعة"],
+ okC:["✅ انلغى الشيفت","✅ Shift cancelled","✅ اتلغى الشيفت"],
+ mine:["شيفتاتك الحرة","Your free shifts"],none:["للحين ما سجلت شيفت حر","No free shifts yet","لسه ما سجلتش شيفت حر"],cx:["إلغاء","Cancel"],noCx:["الإلغاء قبلها بساعتين بس","Cancel only 2h before"],live:["🟢 شغال","🟢 On now"],
+ rule:["ما فيه غرامات. لو ما تقدر، ألغِ قبلها بساعتين على الأقل.","No fines. If you can not make it, cancel at least 2 hours before.","مفيش غرامات. لو مش هتقدر، الغي قبلها بساعتين على الأقل."],
+ badge:["🏅 مندوب ملتزم: حضرت كل شيفتاتك آخر أسبوعين","🏅 Committed courier: you showed up for all your shifts in the last 2 weeks"],
+ nh:["ما فيه ساعات متاحة، اختر يوم ثاني","No hours left, pick another day","مفيش ساعات متاحة، اختار يوم تاني"]};
+function FX(k){var v=FXT[k];return LANG==="en"?v[1]:(FXM&&v[2]?v[2]:v[0])}
+var FD=0,FA=-1,FL=4;
+function fh(h){h=((h%24)+24)%24;return (h%12||12)+(LANG==="en"?(h<12?"am":"pm"):(h<12?"ص":"م"))}
+function fl(n){return n===2?FX("two"):n+FX("hr")}
+function flex(){
+  if(D.badge)box.appendChild(el("div","shbdg",FX("badge")));
+  box.appendChild(el("div","shmu",FX("hd")));
+  var dy=D.days[FD]||D.days[0];
+  box.appendChild(el("b","shlb",FX("day")));var dr=el("div","shchips");
+  D.days.forEach(function(x,i){var b=el("button",i===FD?"on":"",x.dn);b.type="button";b.onclick=function(){FD=i;FA=-1;msg.textContent="";draw()};dr.appendChild(b)});box.appendChild(dr);
+  box.appendChild(el("b","shlb",FX("from")));var hg=el("div","shhrs"),any=0;
+  for(var h=0;h<24;h++){if(FD===0&&h<=D.nowH)continue;any=1;(function(h){var hot=dy.hot.indexOf(h)>=0,b=el("button",(h===FA?"on ":"")+(hot?"hot":""),(hot?"🔥":"")+fh(h));b.type="button";b.onclick=function(){FA=h;msg.textContent="";draw()};hg.appendChild(b)})(h)}
+  box.appendChild(any?hg:el("div","shmu",FX("nh")));
+  box.appendChild(el("b","shlb",FX("len")));var lr=el("div","shchips");
+  (D.lens||[2,4,6]).forEach(function(n){var b=el("button",n===FL?"on":"",fl(n));b.type="button";b.onclick=function(){FL=n;draw()};lr.appendChild(b)});box.appendChild(lr);
+  var sv=el("button","shsave",FA>=0?FX("add")+" · "+dy.dn+" "+fh(FA)+"–"+fh(FA+FL):FX("pickH"));sv.type="button";sv.disabled=FA<0;sv.style.opacity=FA<0?".55":"1";
+  sv.onclick=function(){var c=CODE;msg.className="shok";msg.textContent=s("saving");sv.disabled=true;
+    google.script.run.withSuccessHandler(function(r){if(r&&r.ok){fxUp(r);FA=-1;msg.className="shok";msg.textContent=FX("okA");marks();draw()}else{msg.className="shbad";msg.textContent=(r&&r.msg)||s("err");sv.disabled=false}})
+    .withFailureHandler(function(){msg.className="shbad";msg.textContent=s("err");sv.disabled=false}).courierFlexSave(c,dy.d,FA,FL)};
+  box.appendChild(sv);box.appendChild(msg);
+  box.appendChild(el("b","shlb",FX("mine")));
+  if(!D.flex||!D.flex.length)box.appendChild(el("div","shmu",FX("none")));
+  (D.flex||[]).forEach(function(f){var c=el("div","shopt"),l=el("span");l.appendChild(el("b",null,(f.peak?"🔥 ":"")+f.dn));l.appendChild(el("small",null,fh(f.a)+"–"+fh(f.a+f.h)+" · "+fl(f.h)));c.appendChild(l);
+    if(f.live)c.appendChild(el("small","shlv",FX("live")));
+    else if(f.cancel){var x=el("button","shcx",FX("cx"));x.type="button";x.onclick=function(ev){ev.stopPropagation();var cc=CODE;x.disabled=true;
+      google.script.run.withSuccessHandler(function(r){if(r&&r.ok){fxUp(r);msg.className="shok";msg.textContent=FX("okC");marks();draw()}else{msg.className="shbad";msg.textContent=(r&&r.msg)||s("err");x.disabled=false}})
+      .withFailureHandler(function(){msg.className="shbad";msg.textContent=s("err");x.disabled=false}).courierFlexCancel(cc,f.id)};c.appendChild(x)}
+    else c.appendChild(el("small","shmu",FX("noCx")));
+    box.appendChild(c)});
+  box.appendChild(el("div","shmu",FX("rule")))}
+function fxUp(r){["flex","days","nowH","lens","badge"].forEach(function(k){if(r[k]!==undefined)D[k]=r[k]})}
 function sel0(){var w=wk(),o={};(w?w.mine:[]).forEach(function(k){o[k]=1});return o}
 function save(){var w=wk(),keys=Object.keys(SEL),c=CODE;msg.className="shok";msg.textContent=s("saving");
   google.script.run.withSuccessHandler(function(r){if(r&&r.ok){if(TAB==="nxt"&&D.next)D.next=r.info;else D.cur=r.info;SEL=sel0();msg.className="shok";msg.textContent=keys.length?s("ok"):s("none");marks();draw()}else{msg.className="shbad";msg.textContent=(r&&r.msg)||s("err")}})
