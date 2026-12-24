@@ -1838,7 +1838,8 @@ function homeFeat(A){var h=$("hfeat");if(!h)return;clearInterval(HF);h.textConte
 /* «🆕 نازل جديد»: شريط كروت صغيرة بيتسحب بالعرض، والكارت بيفتح التفاصيل («اطلبه» بيكتب الصنف في الطلب) */
 var NW=[];
 /* 24-12-2026 (علي): كارت «عروض توصيل واصل» — مواعيد عروض التوصيل الجاية من تبويب «عروض الويكند» (getOffer ← wkl) */
-function homeWk(){var h=$("hwk"),l=$("hwkl");if(!h||!l)return;var A=(OFFER&&OFFER.wkl)||[],en=LANG==="en";l.textContent="";
+/* 25-12-2026 (علي): الكارت بيظهر وقت العرض بس (مش الجدول كله) */
+function homeWk(){var h=$("hwk"),l=$("hwkl");if(!h||!l)return;var A=((OFFER&&OFFER.wkl)||[]).filter(function(x){return x&&x.on}),en=LANG==="en";l.textContent="";
   if(!A.length){h.classList.add("hide");return}
   $("hwkt").textContent=en?"🛵 Wasel delivery offers":"🛵 عروض توصيل واصل";
   $("hwks").textContent=en?"Automatic on your order, no code needed":"تنطبق تلقائيًا على طلبك، بدون كود";
@@ -2093,6 +2094,7 @@ try{var ob=new MutationObserver(function(){if(!busy)setTimeout(run,0)});
 .wzb{display:flex;gap:6px;margin:12px 0 2px}.wzb i{flex:1;height:5px;border-radius:5px;background:var(--ln)}.wzb i.on{background:var(--br)}
 .wzt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 0}
 .wzt b{font-family:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:18px}.wzt small{white-space:nowrap}
+.wzt .wzbk{width:auto!important;margin:0!important;padding:5px 12px!important;font-size:13px!important;font-weight:800;border-radius:10px!important;background:var(--br2)!important;color:var(--br)!important;border:0!important;align-self:center;white-space:nowrap}.wzt .wzbk+b{flex:1}
 .wzs{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--br2);font-size:13.5px;display:flex;gap:8px;align-items:center}
 .wzs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wzs button{width:auto;margin:0;padding:4px 10px;font-size:13px}
 .wzn{display:flex;gap:8px;margin-top:16px;align-items:center}.wzn .wzx{flex:1;margin:0}.wzn .wzk{width:auto;margin:0;flex:none}
@@ -2733,9 +2735,14 @@ function relabel(){if(busy)return;busy=true;try{var n=step(),b=wzh.querySelector
   var st=(en()?"Step {n} of 4":"خطوة {n} من 4").replace("{n}",n);if(s&&s.textContent!==st)s.textContent=st;
   if(bb){while(bb.children.length<4)bb.appendChild(document.createElement("i"));for(var i=0;i<4;i++){var c=i<n?"on":"";if(bb.children[i].className!==c)bb.children[i].className=c}}
   var sm=wzh.querySelector(".wzs");if(sm&&n<=2&&!sm.classList.contains("hide"))sm.classList.add("hide");
-  document.body.classList.toggle("wstep1",n===1)}catch(e){}busy=false}   // عروض المطاعم بتظهر في الخطوة الأولى بس
+  document.body.classList.toggle("wstep1",n===1);try{wbkUp()}catch(eB){}}catch(e){}busy=false}   // عروض المطاعم بتظهر في الخطوة الأولى بس
 try{new MutationObserver(relabel).observe(wzh,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class"]})}catch(e){}
 [document.getElementById("wz2"),document.getElementById("wz3"),w1].forEach(function(d){if(d)try{new MutationObserver(relabel).observe(d,{attributes:true,attributeFilter:["class"]})}catch(e){}});
+/* 25-12-2026 (علي): زرار «رجوع» واضح جنب العنوان في خطوة «اختر المكان» بيرجّع للأقسام */
+var wbk=document.createElement("button");wbk.type="button";wbk.className="wzbk hide";wbk.onclick=function(){setSub("cat")};
+try{var wzt=wzh.querySelector(".wzt");wzt.insertBefore(wbk,wzt.firstChild)}catch(eW){}
+function wbkUp(){var on=step()===2;if(wbk.classList.contains("hide")===on)wbk.classList.toggle("hide",!on);var tx=en()?"‹ Back":"› رجوع";if(wbk.textContent!==tx)wbk.textContent=tx}
+try{wbkUp()}catch(eW){}
 /* «رجوع» من خطوة الطلب بيرجّع لقايمة الأماكن، و«تعديل» بيرجّع للمكان */
 /* بعد ما الطلب يتبعت: نرجع للأقسام */
 var _j=window.jset;if(typeof _j==="function")window.jset=function(k){var r=_j.apply(this,arguments);if(k==="wlo")setTimeout(function(){self();setSub("cat")},400);return r};
