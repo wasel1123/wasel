@@ -1350,6 +1350,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&isOpen())cl
 .shck{width:26px;height:26px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;font-weight:800;flex:none}
 .shopt.on{border-color:var(--br);background:var(--br2)}
 .shopt.on .shck{background:var(--br);border-color:var(--br);color:#fff}
+.shopt .shrt{display:flex;align-items:center;gap:8px}.shopt small.shlf{display:inline;color:#b45309;font-weight:700;font-size:12.5px}
+.shopt.full{opacity:.6;cursor:not-allowed;background:var(--ln)}.shopt.full small.shlf{color:#dc2626}
+.shhrs button.full{opacity:.5;text-decoration:line-through;cursor:not-allowed}
 .shall{text-align:center;border:2px dashed var(--br)!important;color:var(--br)!important;background:transparent!important;border-radius:14px!important;padding:10px!important;font-weight:800;margin:0!important;box-shadow:none!important;width:100%!important}
 .shsave{background:var(--br)!important;color:#fff!important;border-radius:14px!important;padding:13px!important;font-weight:800;margin:0!important;width:100%!important;border:0!important}
 .shok{text-align:center;color:#15803d;font-weight:700;min-height:22px}
@@ -1396,9 +1399,11 @@ function draw(){
   if(tl.length>1){tl.forEach(function(x){var b=el("button",TAB===x[0]?"on":"",x[1]);b.type="button";b.onclick=function(){TAB=x[0];SEL=sel0();msg.textContent="";draw()};tb.appendChild(b)});box.appendChild(tb)}
   if(TAB==="flx"&&D.days){flex();return}
   var w=wk();box.appendChild(el("div","shmu",s("wk")+w.from+s("to")+w.to+"\n"+s("rep")));
-  D.list.forEach(function(o){var c=el("div","shopt"+(SEL[o.k]?" on":""));var l=el("span");l.appendChild(el("b",null,o.n));l.appendChild(el("small",null,o.t));c.appendChild(l);c.appendChild(el("span","shck",SEL[o.k]?"✓":""));
-    c.onclick=function(){if(SEL[o.k])delete SEL[o.k];else SEL[o.k]=1;msg.textContent="";draw()};box.appendChild(c)});
-  var al=el("button","shall",s("all"));al.type="button";al.onclick=function(){D.list.forEach(function(o){SEL[o.k]=1});draw()};box.appendChild(al);
+  D.list.forEach(function(o){var lf=w.left?w.left[o.k]:null,had=(w.mine||[]).indexOf(o.k)>=0,fu=lf!=null&&lf<=0&&!had;
+    var c=el("div","shopt"+(SEL[o.k]?" on":"")+(fu?" full":""));var l=el("span");l.appendChild(el("b",null,o.n));l.appendChild(el("small",null,o.t));c.appendChild(l);
+    var rt=el("span","shrt");if(lf!=null&&!had)rt.appendChild(el("small","shlf",fu?NW("full").split("{n}").join(w.cap||3):lf===1?NW("one"):lf===2?NW("two"):NW("left").replace("{n}",lf)));rt.appendChild(el("span","shck",SEL[o.k]?"✓":fu?"🔒":""));c.appendChild(rt);
+    c.onclick=function(){if(fu){msg.className="shbad";msg.textContent=NW("fullM");box.appendChild(msg);return}if(SEL[o.k])delete SEL[o.k];else SEL[o.k]=1;msg.textContent="";draw()};box.appendChild(c)});
+  var al=el("button","shall",s("all"));al.type="button";al.onclick=function(){D.list.forEach(function(o){var lf=w.left?w.left[o.k]:null;if(lf==null||lf>0||(w.mine||[]).indexOf(o.k)>=0)SEL[o.k]=1});draw()};box.appendChild(al);
   var sv=el("button","shsave",s("save"));sv.type="button";sv.onclick=save;box.appendChild(sv);
   box.appendChild(msg);
   if(!D.next)box.appendChild(el("div","shmu",s("nxtSoon")))}
@@ -1416,6 +1421,11 @@ var FXT={tab:["⏱ شيفت حر","⏱ Free shift"],
  badge:["🏅 مندوب ملتزم: حضرت كل شيفتاتك آخر أسبوعين","🏅 Committed courier: you showed up for all your shifts in the last 2 weeks"],
  nh:["ما فيه ساعات متاحة، اختر يوم ثاني","No hours left, pick another day","مفيش ساعات متاحة، اختار يوم تاني"]};
 function FX(k){var v=FXT[k];return LANG==="en"?v[1]:(FXM&&v[2]?v[2]:v[0])}
+/* 🔒 كل شيفت ليه عدد محدود (SH_CAP في Shifts.gs)، ولما يكمل بيتقفل (26-12-2026) */
+var NWT={one:["باقي مكان واحد","1 spot left","فاضل مكان واحد"],two:["باقي مكانين","2 spots left","فاضل مكانين"],left:["باقي {n} أماكن","{n} spots left","فاضل {n} أماكن"],
+ full:["مكتمل {n} من {n}","Full {n}/{n}","مكتمل {n} من {n}"],fullM:["🔒 هذا الشيفت مكتمل، اختر شيفت ثاني","🔒 This shift is full, pick another","🔒 الشيفت ده مكتمل، اختار شيفت تاني"],
+ hFull:["🔒 هذي الساعة مكتملة، اختر ساعة ثانية","🔒 This hour is full, pick another","🔒 الساعة دي مكتملة، اختار ساعة تانية"]};
+function NW(k){var v=NWT[k];return LANG==="en"?v[1]:(FXM&&v[2]?v[2]:v[0])}
 var FD=0,FA=-1,FL=4;
 function fh(h){h=((h%24)+24)%24;return (h%12||12)+(LANG==="en"?(h<12?"am":"pm"):(h<12?"ص":"م"))}
 function fl(n){return n===2?FX("two"):n+FX("hr")}
@@ -1426,13 +1436,13 @@ function flex(){
   box.appendChild(el("b","shlb",FX("day")));var dr=el("div","shchips");
   D.days.forEach(function(x,i){var b=el("button",i===FD?"on":"",x.dn);b.type="button";b.onclick=function(){FD=i;FA=-1;msg.textContent="";draw()};dr.appendChild(b)});box.appendChild(dr);
   box.appendChild(el("b","shlb",FX("from")));var hg=el("div","shhrs"),any=0;
-  for(var h=0;h<24;h++){if(FD===0&&h<=D.nowH)continue;any=1;(function(h){var hot=dy.hot.indexOf(h)>=0,b=el("button",(h===FA?"on ":"")+(hot?"hot":""),(hot?"🔥":"")+fh(h));b.type="button";b.onclick=function(){FA=h;msg.textContent="";draw()};hg.appendChild(b)})(h)}
+  for(var h=0;h<24;h++){if(FD===0&&h<=D.nowH)continue;any=1;(function(h){var hot=dy.hot.indexOf(h)>=0,fu=(dy.full||[]).indexOf(h)>=0,b=el("button",(h===FA?"on ":"")+(hot?"hot":"")+(fu?" full":""),(fu?"🔒":hot?"🔥":"")+fh(h));b.type="button";b.onclick=function(){if(fu){msg.className="shbad";msg.textContent=NW("hFull");return}FA=h;msg.textContent="";draw()};hg.appendChild(b)})(h)}
   box.appendChild(any?hg:el("div","shmu",FX("nh")));
   box.appendChild(el("b","shlb",FX("len")));var lr=el("div","shchips");
   (D.lens||[2,4,6]).forEach(function(n){var b=el("button",n===FL?"on":"",fl(n));b.type="button";b.onclick=function(){FL=n;draw()};lr.appendChild(b)});box.appendChild(lr);
   var sv=el("button","shsave",FA>=0?FX("add")+" · "+dy.dn+" "+fh(FA)+"–"+fh(FA+FL):FX("pickH"));sv.type="button";sv.disabled=FA<0;sv.style.opacity=FA<0?".55":"1";
   sv.onclick=function(){var c=CODE;msg.className="shok";msg.textContent=s("saving");sv.disabled=true;
-    google.script.run.withSuccessHandler(function(r){if(r&&r.ok){fxUp(r);FA=-1;msg.className="shok";msg.textContent=FX("okA");marks();draw()}else{msg.className="shbad";msg.textContent=(r&&r.msg)||s("err");sv.disabled=false}})
+    google.script.run.withSuccessHandler(function(r){if(r&&r.ok){fxUp(r);FA=-1;msg.className="shok";msg.textContent=FX("okA");marks();draw()}else{if(r&&r.days){fxUp(r);draw()}msg.className="shbad";msg.textContent=(r&&r.msg)||s("err");sv.disabled=false}})
     .withFailureHandler(function(){msg.className="shbad";msg.textContent=s("err");sv.disabled=false}).courierFlexSave(c,dy.d,FA,FL)};
   box.appendChild(sv);box.appendChild(msg);
   box.appendChild(el("b","shlb",FX("mine")));
@@ -1448,7 +1458,7 @@ function flex(){
 function fxUp(r){["flex","days","nowH","lens","badge"].forEach(function(k){if(r[k]!==undefined)D[k]=r[k]})}
 function sel0(){var w=wk(),o={};(w?w.mine:[]).forEach(function(k){o[k]=1});return o}
 function save(){var w=wk(),keys=Object.keys(SEL),c=CODE;msg.className="shok";msg.textContent=s("saving");
-  google.script.run.withSuccessHandler(function(r){if(r&&r.ok){if(TAB==="nxt"&&D.next)D.next=r.info;else D.cur=r.info;SEL=sel0();msg.className="shok";msg.textContent=keys.length?s("ok"):s("none");marks();draw()}else{msg.className="shbad";msg.textContent=(r&&r.msg)||s("err")}})
+  google.script.run.withSuccessHandler(function(r){if(r&&r.ok){if(TAB==="nxt"&&D.next)D.next=r.info;else D.cur=r.info;SEL=sel0();msg.className="shok";msg.textContent=keys.length?s("ok"):s("none");marks();draw()}else{if(r&&r.info){if(TAB==="nxt"&&D.next)D.next=r.info;else D.cur=r.info;SEL=sel0();draw()}msg.className="shbad";msg.textContent=(r&&r.msg)||s("err")}})
   .withFailureHandler(function(){msg.className="shbad";msg.textContent=s("err")}).courierShiftsSave(c,w.week,keys)}
 function openS(){var dw=$("mdw");if(dw&&dw.classList.contains("open")){$("mx").click()}TAB="cur";msg.textContent="";$("shs").classList.remove("hide");SEL=sel0();draw();load(function(){SEL=sel0();draw()})}
 function closeS(){$("shs").classList.add("hide")}
