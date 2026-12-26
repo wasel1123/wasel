@@ -1868,14 +1868,14 @@ lbl();setTimeout(function(){load(function(){lbl();feat()})},300);
 })();
 </script>
 <script>
-/* ===== فودافون كاش (ملف VfCash.gs): الاختيار بيظهر بس لو رقم محفظة واصل متحط ===== */
+/* ===== إنستاباي (ملف VfCash.gs): الاختيار بيظهر بس لو رقم إنستاباي بتاع واصل متحط ===== */
 (function(){
-  var VFT=["📱 فودافون كاش: لما المندوب يوصلك، هيظهرلك في صفحة التتبع رقم محفظة واصل والمبلغ بالظبط. حوّل وارفع صورة التحويل، والمندوب هيسلّمك الطلب.","📱 Vodafone Cash: when the courier arrives, the tracking page shows Wasel's wallet number and the exact amount. Transfer, upload the screenshot, and the courier hands you the order."];
-  function ui(){var p=document.getElementById("pay"),w=/فودافون/.test(p.value),n=document.getElementById("vfn"),c=document.getElementById("cashn");
+  var VFT=["📱 إنستاباي: لما المندوب يوصلك، هيظهرلك في صفحة التتبع رقم إنستاباي بتاع واصل والمبلغ بالظبط. حوّل وارفع صورة التحويل، والمندوب هيسلّمك الطلب.","📱 InstaPay: when the courier arrives, the tracking page shows Wasel's InstaPay number and the exact amount. Transfer, upload the screenshot, and the courier hands you the order."];
+  function ui(){var p=document.getElementById("pay"),w=/فودافون|إنستاباي/.test(p.value),n=document.getElementById("vfn"),c=document.getElementById("cashn");
     n.textContent=VFT[(typeof LANG!=="undefined"&&LANG==="en")?1:0];n.classList.toggle("hide",!w);if(c)c.classList.toggle("hide",w)}
   try{google.script.run.withSuccessHandler(function(c){if(!c||!c.on)return;var p=document.getElementById("pay");
-    if([].some.call(p.options,function(o){return /فودافون/.test(o.value)}))return;
-    var o=document.createElement("option");o.value="فودافون كاش - VODAFONE CASH";o.textContent="📱 فودافون كاش - Vodafone Cash";p.appendChild(o);
+    if([].some.call(p.options,function(o){return /فودافون|إنستاباي/.test(o.value)}))return;
+    var o=document.createElement("option");o.value="إنستاباي - INSTAPAY";o.textContent="📱 إنستاباي - InstaPay";p.appendChild(o);
     p.addEventListener("change",ui);ui()}).withFailureHandler(function(){}).vfConfig()}catch(e){}
 })();
 </script>
