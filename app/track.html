@@ -993,4 +993,11 @@ var _rd=window.render;if(typeof _rd==="function")window.render=render=function(r
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&LAST&&LAST.code==="atdest")poll(true)});
 })();
 </script>
+<script>
+/* 27-12-2026 (علي): رسالة فوق + رنّة واهتزاز مع كل مرحلة في الطلب والصفحة مفتوحة. «على بابك» ليها رنّتها العالية لوحدها */
+(function(){var PV=null,TX={accepted:["🛵 المندوب قبل طلبك","🛵 The courier accepted your order"],arrived:["🏪 المندوب وصل المطعم","🏪 The courier reached the store"],invoiced:["🧾 فاتورة طلبك جاهزة","🧾 Your bill is ready"],picked:["📦 المندوب استلم طلبك","📦 The courier picked up your order"],ontheway:["🛵 طلبك في الطريق","🛵 Your order is on the way"],delivered:["✅ تم توصيل طلبك","✅ Your order was delivered"]};
+function toast(m){var d=document.createElement("div");d.textContent=m;d.setAttribute("role","status");d.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#15803d;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:16px;max-width:90%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},6000)}
+var _r=window.render;if(typeof _r==="function")window.render=function(r){var x=_r.apply(this,arguments);try{var c=String((r&&r.code)||"");if(PV!==null&&c&&c!==PV&&TX[c]){var en=typeof LANG!=="undefined"&&LANG==="en";toast(TX[c][en?1:0]);if(window.waselRing)waselRing()}if(c)PV=c}catch(e){}return x};
+})();
+</script>
 </body></html>
