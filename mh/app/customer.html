@@ -718,6 +718,8 @@ function showOffer(){
   var b=$("offer");
   /* عرض الويكند (من تبويب «عروض الويكند»): بيظهر لوحده وقت العرض، وقبله بيوم إعلان «قريب» (06-12-2026) */
   if(OFFER&&OFFER.wk){var w=OFFER.wk,en=LANG==="en";
+    /* 27-12-2026 (علي): العرض الشغال ظاهر في كارت «عروض توصيل واصل» فوق، فما يتكررش هنا */
+    if(!w.soon){var hk=$("hwk");if(hk&&!hk.classList.contains("hide")){b.classList.add("hide");return}}
     b.textContent=w.soon?(en?"🌙 Weekend offer starts "+w.fromE+": "+w.e:"🌙 عرض الويكند يبدأ "+w.from+": "+w.a)
       :(en?"🌙 Weekend offer: "+w.e+" · until "+w.untilE:"🌙 عرض الويكند: "+w.a+" · لحد "+w.until);
     b.classList.remove("hide");return}
@@ -2943,6 +2945,34 @@ ob.onclick=function(){var i=-1;for(var k=0;k<pk.options.length;k++)if(pk.options
 box.appendChild(ob);obTx();new MutationObserver(obTx).observe(pk,{childList:true});
 var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){obTx();ui()},150)});
 ui();
+})();
+</script>
+<script>
+/* 27-12-2026 (علي): إعلان أول فتحة للعميل الجديد (المحلة بس، وقت عرض «التاني علينا»). بيظهر مرة واحدة بس، ومش بيظهر لعميل طلب قبل كده */
+(function(){var FOP=true;
+if(!FOP)return;
+var IMG="https://wasel1123.github.io/wasel/mh/i/c_ad_first2.jpg",PLAY="https://play.google.com/store/apps/details?id=com.wasel1123.app",n=0;
+function seen(){try{return !!(localStorage.getItem("wfop1")||localStorage.getItem("wp"))}catch(e){return true}}
+function show(){
+  var w=window.OFFER&&OFFER.wk;if(!w||w.soon||w.k!=="التاني علينا")return;
+  var pre=new Image();pre.onload=function(){if(!seen())build()};pre.src=IMG}   /* الصورة لازم تحمّل الأول */
+function build(){
+  try{localStorage.setItem("wfop1","1")}catch(e){}
+  var app=!!window.WaselApp,en=typeof LANG!=="undefined"&&LANG==="en";
+  var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
+  var c=document.createElement("div");c.style.cssText="position:relative;width:100%;max-width:420px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)";
+  var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label",en?"Close":"قفل");x.style.cssText="position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;padding:0!important;z-index:2";
+  var im=document.createElement("img");im.src=IMG;im.alt=en?"Your first order is on you, the second is on us":"الطلب الأول عليك، والتاني علينا";im.style.cssText="display:block;width:100%;height:auto;cursor:pointer";
+  var bx=document.createElement("div");bx.style.cssText="display:flex;gap:8px;padding:10px";
+  function btn(t,bg,fg,fn){var b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="flex:1;border:0;border-radius:12px;padding:12px 8px!important;font-weight:800;font-size:15px;background:"+bg+";color:"+fg;b.onclick=fn;return b}
+  function close(){o.remove()}
+  function dl(){try{window.open(PLAY,"_blank")}catch(e){location.href=PLAY}close()}
+  bx.appendChild(btn(en?"🛵 Order now":"🛵 اطلب دلوقتي","#0e4f4c","#fff",close));
+  if(!app)bx.appendChild(btn(en?"📲 Get the app":"📲 حمّل التطبيق","#f2b544","#1b1200",dl));
+  im.onclick=app?close:dl;x.onclick=close;o.onclick=function(e){if(e.target===o)close()};
+  c.appendChild(x);c.appendChild(im);c.appendChild(bx);o.appendChild(c);document.body.appendChild(o)}
+if(seen())return;
+var t=setInterval(function(){n++;if(window.OFFER||n>40){clearInterval(t);if(window.OFFER&&!seen())show()}},500);
 })();
 </script>
 </body></html>
