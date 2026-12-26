@@ -627,19 +627,19 @@ $("rgo").onclick=function(){
     if(x&&x.ok){$("rmsg2").textContent="";check(true)}else $("rmsg2").textContent=tm(x&&x.msg)||t("noSend")})
   .withFailureHandler(function(){$("rgo").disabled=false;$("rmsg2").textContent=t("noConn")}).trackRate(cur.no,cur.p4,sv.s1,sv.s2,$("rc").value,sv.s3)};
 function line(p,k,v,cls){var d=document.createElement("div");if(cls)d.className=cls;var a=document.createElement("span"),b=document.createElement("span");a.textContent=k;b.textContent=v;d.appendChild(a);d.appendChild(b);p.appendChild(d)}
-/* ===== فودافون كاش (ملف VfCash.gs): رقم محفظة واصل + رفع صورة التحويل ===== */
+/* ===== إنستاباي (ملف VfCash.gs): رقم إنستاباي بتاع واصل + رفع صورة التحويل ===== */
 var VFM="",VFBUSY=false,VFIN=null;
 function vfCard(b,r){
   var en=LANG==="en",w=r.wallet,cur_=en?" EGP":" جنيه";
-  var c=document.createElement("div");c.style.cssText="margin-top:10px;border:2px solid #e60000;border-radius:14px;padding:12px;text-align:center";
-  var h=document.createElement("div");h.style.cssText="font-weight:800;color:#e60000";h.textContent=en?"📱 Pay with Vodafone Cash":"📱 الدفع بفودافون كاش";c.appendChild(h);
+  var c=document.createElement("div");c.style.cssText="margin-top:10px;border:2px solid #5b2a86;border-radius:14px;padding:12px;text-align:center";
+  var h=document.createElement("div");h.style.cssText="font-weight:800;color:#5b2a86";h.textContent=en?"📱 Pay with InstaPay":"📱 الدفع بإنستاباي";c.appendChild(h);
   var a=document.createElement("div");a.style.cssText="font-size:26px;font-weight:900;margin:4px 0";a.textContent=r.total+cur_;c.appendChild(a);
   if(!w.can){var n0=document.createElement("div");n0.style.cssText="color:var(--mu);font-size:13px";n0.textContent=en?"Wallet number and payment show here once the courier picks up your order.":"رقم المحفظة وطريقة الدفع هيظهروا هنا لما المندوب يستلم طلبك.";c.appendChild(n0);b.appendChild(c);return}
-  var l=document.createElement("div");l.style.cssText="color:var(--mu);font-size:13px";l.textContent=en?"Transfer to Wasel's wallet:":"حوّل على محفظة واصل:";c.appendChild(l);
+  var l=document.createElement("div");l.style.cssText="color:var(--mu);font-size:13px";l.textContent=en?"Send via InstaPay to:":"حوّل إنستاباي على الرقم ده:";c.appendChild(l);
   var n=document.createElement("div");n.dir="ltr";n.style.cssText="font-size:22px;font-weight:900;letter-spacing:1px;margin:2px 0";n.textContent=w.num;c.appendChild(n);
   var cp=document.createElement("button");cp.type="button";cp.textContent=en?"📋 Copy number":"📋 انسخ الرقم";cp.onclick=function(){try{navigator.clipboard.writeText(w.num);cp.textContent=en?"✅ Copied":"✅ اتنسخ"}catch(e){}};c.appendChild(cp);
   if(w.proof){var ok=document.createElement("div");ok.style.cssText="font-weight:800;color:var(--ok);margin-top:8px";ok.textContent=en?"✅ Transfer screenshot uploaded. Show the courier the success message.":"✅ رفعت صورة التحويل. ورّي المندوب رسالة التحويل وخد طلبك.";c.appendChild(ok)}
-  else{var up=document.createElement("button");up.type="button";up.style.cssText="background:#e60000;color:#fff;margin-top:8px";up.textContent=VFBUSY?(en?"Uploading...":"جارٍ الرفع..."):(en?"📸 I transferred: upload the screenshot":"📸 حوّلت: ارفع صورة التحويل");up.disabled=VFBUSY;
+  else{var up=document.createElement("button");up.type="button";up.style.cssText="background:#5b2a86;color:#fff;margin-top:8px";up.textContent=VFBUSY?(en?"Uploading...":"جارٍ الرفع..."):(en?"📸 I transferred: upload the screenshot":"📸 حوّلت: ارفع صورة التحويل");up.disabled=VFBUSY;
     up.onclick=function(){if(!VFIN){VFIN=document.createElement("input");VFIN.type="file";VFIN.accept="image/*";VFIN.style.display="none";document.body.appendChild(VFIN);
         VFIN.onchange=function(){var f=VFIN.files&&VFIN.files[0];if(!f)return;var fr=new FileReader();
           fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
@@ -652,8 +652,8 @@ function vfCard(b,r){
   b.appendChild(c)}
 function showBill(r){
   var b=$("bill");b.innerHTML="";
-  if(!r.bill&&r.walletPre){b.classList.remove("hide");var en=LANG==="en",c=document.createElement("div");c.style.cssText="border:2px solid #e60000;border-radius:14px;padding:12px;text-align:center";
-    var h=document.createElement("div");h.style.cssText="font-weight:800;color:#e60000;font-size:17px";h.textContent=en?"📱 You will pay with Vodafone Cash":"📱 هتدفع بفودافون كاش";c.appendChild(h);
+  if(!r.bill&&r.walletPre){b.classList.remove("hide");var en=LANG==="en",c=document.createElement("div");c.style.cssText="border:2px solid #5b2a86;border-radius:14px;padding:12px;text-align:center";
+    var h=document.createElement("div");h.style.cssText="font-weight:800;color:#5b2a86;font-size:17px";h.textContent=en?"📱 You will pay with InstaPay":"📱 هتدفع بإنستاباي";c.appendChild(h);
     var m=document.createElement("div");m.style.cssText="color:var(--mu);font-size:14px;margin-top:4px";m.textContent=en?"The wallet number and the exact amount will show here as soon as the courier buys your order.":"رقم المحفظة والمبلغ بالظبط هيظهروا هنا أول ما المندوب يشتري طلبك.";c.appendChild(m);
     b.appendChild(c);return}
   if(!r.bill){b.classList.add("hide");return}
@@ -735,7 +735,7 @@ try{google.script.url.getLocation(function(l){var g=l&&l.parameter&&l.parameter.
 </script><script>
 /* كود التسليم: بيظهر للعميل من قبول المندوب لحد التسليم */
 (function(){var _r=window.render;if(typeof _r!=="function")return;
-window.render=function(r){var x=_r.apply(this,arguments);try{var b=document.getElementById("pinbox");if(r&&r.pin){document.getElementById("pinv").textContent=r.pin;b.classList.remove("hide")}else b.classList.add("hide");var gd=document.getElementById("gdeC");if(r&&r.pin&&r.code==="atdest"){var en=LANG==="en",cash=!r.wallet&&/كاش|cash/i.test(r.pay||"")&&!/فودافون|vodafone/i.test(r.pay||"")&&r.total>0;gd.textContent=r.wallet?(en?"📌 Transfer with Vodafone Cash and upload the screenshot, give the courier the delivery code, then receive your order":"📌 حوّل فودافون كاش وارفع صورة التحويل، وادّي المندوب كود التسليم، واستلم طلبك"):cash?(en?"📌 Give the courier the amount ("+r.total+" EGP) and the delivery code, then receive your order":"📌 ادّي المندوب الفلوس ("+r.total+" جنيه) وكود التسليم، واستلم طلبك"):(en?"📌 Give the courier the delivery code and receive your order":"📌 ادّي المندوب كود التسليم واستلم طلبك");gd.classList.remove("hide")}else gd.classList.add("hide")}catch(e){}return x}})();
+window.render=function(r){var x=_r.apply(this,arguments);try{var b=document.getElementById("pinbox");if(r&&r.pin){document.getElementById("pinv").textContent=r.pin;b.classList.remove("hide")}else b.classList.add("hide");var gd=document.getElementById("gdeC");if(r&&r.pin&&r.code==="atdest"){var en=LANG==="en",cash=!r.wallet&&/كاش|cash/i.test(r.pay||"")&&!/فودافون|vodafone|إنستاباي|instapay/i.test(r.pay||"")&&r.total>0;gd.textContent=r.wallet?(en?"📌 Transfer with InstaPay and upload the screenshot, give the courier the delivery code, then receive your order":"📌 حوّل إنستاباي وارفع صورة التحويل، وادّي المندوب كود التسليم، واستلم طلبك"):cash?(en?"📌 Give the courier the amount ("+r.total+" EGP) and the delivery code, then receive your order":"📌 ادّي المندوب الفلوس ("+r.total+" جنيه) وكود التسليم، واستلم طلبك"):(en?"📌 Give the courier the delivery code and receive your order":"📌 ادّي المندوب كود التسليم واستلم طلبك");gd.classList.remove("hide")}else gd.classList.add("hide")}catch(e){}return x}})();
 </script><script>
 /* ساعة التوصيل + صورة الباب + إخفاء خانات البحث بعد ما الطلب يفتح */
 (function(){
