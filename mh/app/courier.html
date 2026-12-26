@@ -1566,7 +1566,7 @@ labels();
 .pkcd b{font-size:16px}.pkcd .shmu{text-align:start}
 .pkbar{height:9px;background:var(--ln);border-radius:5px;margin:9px 0 6px;overflow:hidden}.pkbar i{display:block;height:100%;background:#15803d;border-radius:5px}
 .pkrow{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.pkpr{display:flex;gap:6px;margin:8px 0}.pkpr span{flex:1;text-align:center;background:var(--br2);border-radius:10px;padding:7px 2px;font-size:13px;font-weight:700}
+.pkpr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pkpr span{flex:1 1 28%;text-align:center;background:var(--br2);border-radius:10px;padding:7px 2px;font-size:13px;font-weight:700}
 .pkpr span.on{background:#fef3c7;color:#92400e}
 html.dk .pkpr span.on{background:#3a2a0a;color:#fcd34d}
 .pkok{background:#ecfdf3;color:#15803d;border-radius:14px;padding:11px 14px;font-weight:800}
@@ -1580,7 +1580,7 @@ if(!PKM)return;
 var PK={t:["🎁 مكافآتي","🎁 My rewards"],ld:["بيحمّل...","Loading..."],err:["معرفناش نحمّل، جرّب تاني","Couldn't load, try again"],
  free:["🕊 شغلك حر","🕊 You choose your hours"],freeD:["اختار ساعاتك بنفسك من «🗓 شيفتاتي»، بس التزم بالشيفت اللي حجزته","Pick your hours in «🗓 My shifts», then stick to the shift you booked"],
  net:["📶 بدل نت {n} جنيه","📶 {n} EGP internet allowance"],of:["{a} من {b} طلب","{a} of {b} orders"],netL:["فاضلك {n} طلب وتاخد {m} جنيه آخر الشهر","{n} more orders to get {m} EGP at month end"],netOk:["✅ كسبت بدل النت للشهر ده","✅ You earned this month's allowance"],
- top:["⚡ مكافأة السرعة والالتزام","⚡ Speed & commitment bonus"],topD:["أسرع 3 مناديب في الشهر (من {n} طلب وفوق)","Fastest 3 couriers this month ({n}+ orders)"],p:["الأول","1st","التاني","2nd","التالت","3rd"],
+ top:["⚡ مكافأة السرعة والالتزام","⚡ Speed & commitment bonus"],topD:["أسرع 5 مناديب في الشهر (من {n} طلب وفوق)","Fastest 5 couriers this month ({n}+ orders)"],p:["الأول","1st","التاني","2nd","التالت","3rd","الرابع","4th","الخامس","5th"],
  avg:["متوسط وقت توصيلك: {n} دقيقة","Your average delivery: {n} min"],rank:["ترتيبك دلوقتي: {a} من {b}","Your rank now: {a} of {b}"],need:["لسه محتاج {n} طلب عشان تدخل المسابقة","{n} more orders to enter"],
  fine:["✅ مفيش خصومات ولا غرامات","✅ No deductions, no fines"],pay:["{m}: فاضل {n} يوم. المكافآت بتتحسب آخر الشهر وبتتصرف مع التسوية.","{m}: {n} days left. Rewards are counted at month end and paid with your settlement."]};
 function k(x,i){var v=PK[x];return LANG==="en"?v[(i||0)*2+1]||v[1]:v[(i||0)*2]}
