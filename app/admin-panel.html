@@ -343,7 +343,7 @@ function tabs(){
   var nb=D.chat.filter(function(m){return m.blocked&&m.t>=D.now-86400000}).length;
   var T=[["ov","نظرة عامة",att],["fd","🗺 الميدان",0],["an","📈 التحليل والأرباح",0],["du","🧾 مستحقات المناديب",0],["wl","💼 المحفظة",0],["or","الطلبات",0],["co","المناديب",0],["ch","المحادثات",nb],["in","الرسائل",pendingIn()],["rg","طلبات المناديب",REG?REG.pending:0],["rs","المطاعم",RST?RST.pending:0],["st","المتاجر",0],["of","العروض 🔥",OFL&&OFL.list?OFL.list.filter(function(x){return x.st==="مقترح"}).length:0],["pa","التسويات",0],["ac","المحاسبة",0],["pl","📘 دراسة المشروع",0]];
   var n=$("tabs");n.textContent="";
-  T.forEach(function(t){var b=el("button",TAB===t[0]?"on":"",t[1]);if(t[2]){b.appendChild(el("span","n",String(t[2])))}b.onclick=function(){TAB=t[0];render();if(t[0]==="ac")loadAcc();if(t[0]==="st")loadSt();if(t[0]==="of")loadOf()};n.appendChild(b)})}
+  T.forEach(function(t){var b=el("button",TAB===t[0]?"on":"",t[1]);b.dataset.k=t[0];if(t[2]){b.appendChild(el("span","n",String(t[2])))}b.onclick=function(){TAB=t[0];render();if(t[0]==="ac")loadAcc();if(t[0]==="st")loadSt();if(t[0]==="of")loadOf()};n.appendChild(b)})}
 function render(){
   if(!D)return;
   checkSound();
@@ -1346,6 +1346,37 @@ var _render=window.render;window.render=function(){if(TAB!=="vs")return _render.
 function ago(ms){if(!ms)return["مفيش لسه",""];var m=Math.floor((Date.now()-ms)/60000);if(m<3)return["فاتح دلوقتي 🟢","ok"];if(m<60)return["من "+m+" دقيقة",""];var h=Math.floor(m/60);if(h<24)return["من "+h+" ساعة",""];var d=Math.floor(h/24);return["من "+d+" يوم",d>=3?"bad":""]}
 var _vCo=window.vCo;window.vCo=function(p){_vCo.apply(this,arguments);try{p.querySelectorAll(".cc").forEach(function(cd){var h3=cd.querySelector("h3"),sp=h3&&h3.querySelector("span");if(!sp)return;
   var pr=presOf(sp.textContent.replace(/^🏍\s*/,"").trim());if(!pr||!pr.active)return;var a=ago(pr.seen),d=el("div","mu");d.appendChild(document.createTextNode("👀 آخر ظهور: "));d.appendChild(el("b",a[1],a[0]));h3.parentNode.insertBefore(d,h3.nextSibling)})}catch(e){}};
+})();
+</script>
+<style>
+#mgrb{display:none;font-size:12px;font-weight:800;background:#eef2ff;color:#3730a3;border-radius:99px;padding:3px 10px}
+body.mgr #mgrb{display:inline-block}body.mgr .hubl{display:none!important}
+body.mgr .cc .bal,body.mgr .cc .tools,body.mgr .mgx{display:none!important}
+</style>
+<script>
+/* ===== 👤 مسئول المدينة (Managers.gs): يشوف الطلبات والمناديب والقبول والعروض بس، من غير فلوس ولا رموز ===== */
+(function(){
+var OKT={ov:1,fd:1,or:1,co:1,ch:1,in:1,rg:1,rs:1,st:1,of:1};
+var HIDE={"رمز الدخول":1,"أجوره":1,"إكراميات":1,"ربح التطبيق":1,"ربح النهارده":1,"أثر على رصيد المندوب":1};
+window.MGR="";
+function ui(){document.body.classList.toggle("mgr",!!MGR);
+  var b=document.getElementById("mgrb");if(!b){var hd=document.querySelector("header");if(hd){b=document.createElement("span");b.id="mgrb";hd.insertBefore(b,hd.firstChild.nextSibling)}}
+  if(b)b.textContent=MGR?"👤 "+MGR+" · مسئول":""}
+function scrub(root){if(!MGR||!root||!root.querySelectorAll)return;
+  root.querySelectorAll("span").forEach(function(s){if(!HIDE[s.textContent.trim()])return;
+    var k=s.parentNode;if(k&&k.classList&&k.classList.contains("kpi")){k.classList.add("mgx");return}
+    s.classList.add("mgx");if(s.nextElementSibling)s.nextElementSibling.classList.add("mgx")});
+  root.querySelectorAll("details.adx,.tools>button").forEach(function(x){if(x.tagName==="DETAILS"||/مندوب جديد/.test(x.textContent))x.classList.add("mgx")})}
+var _call=window.call;
+window.call=function(fn,args,ok,fail){
+  if(fn==="adminLogin"&&ok){var o=ok;ok=function(r){MGR=(r&&r.ok&&r.mgr)||"";ui();o(r)}}
+  return _call.call(this,fn,args,ok,fail)};
+var _lo=window.logout;window.logout=function(){MGR="";ui();return _lo.apply(this,arguments)};
+var _tb=window.tabs;
+window.tabs=function(){if(MGR&&!OKT[TAB])TAB="ov";_tb.apply(this,arguments);
+  if(!MGR)return;var n=document.getElementById("tabs");if(!n)return;
+  n.querySelectorAll("button").forEach(function(b){if(!OKT[b.dataset.k||""])b.remove()})};
+var SQ=0;new MutationObserver(function(){if(!MGR||SQ)return;SQ=1;setTimeout(function(){SQ=0;scrub(document.body)},0)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
