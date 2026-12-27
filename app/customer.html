@@ -2549,7 +2549,8 @@ window.mRender=function(rest){var x=_m.apply(this,arguments);try{if(!PART[rest]&
 (function(){var _m=window.mRender;if(typeof _m!=="function")return;
 window.mRender=function(){var x=_m.apply(this,arguments);try{if(NOAPX){var p=document.querySelector("#mbody .mnp");if(p){
   p.textContent=LANG==="en"?"✅ These are the restaurant's menu prices. You pay exactly what's on the invoice, with no markup from Wasel.":"✅ دي أسعار منيو المطعم. بتدفع اللي في الفاتورة بالظبط، ومن غير أي زيادة من واصل.";
-  p.style.cssText="background:#eaf6ef;border:1px solid #bfe3cc;color:#14532d"}}}catch(e){}return x}})();
+  p.style.cssText="background:#eaf6ef;border:1px solid #bfe3cc;color:#14532d"}
+  var mn=document.querySelector('.mnote[data-i="menuNote"]');if(mn)mn.textContent=LANG==="en"?"Prices are from the restaurant's menu; we go by the restaurant's invoice, and delivery is added to it.":"الأسعار من منيو المطعم، وبنمشي على فاتورة المطعم، والتوصيل بيتضاف عليها."}}catch(e){}return x}})();
 </script>
 <style>
 /* ===== صفحة العميل أخف: نوع الطلب أزرار صغيرة، والبحث جوّا خانة اختيار المطعم ===== */
