@@ -531,6 +531,7 @@ body.haslb main{padding-bottom:70px}
 <label data-i="dm"></label><select id="dm"></select>
 <div id="here"><button id="loc" class="sec" type="button" data-i="locBtn"></button></div>
 <div id="dlbox" class="hide"><input id="dl" type="url" inputmode="url" data-ph="dlp"><small data-i="dlh"></small></div>
+<div id="adtbox" class="hide"><textarea id="adtx" rows="3" maxlength="200" style="margin-top:8px"></textarea><div id="adtn" style="margin-top:8px;background:#fff7e6;border:1px solid #f2d48a;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#7a5200;line-height:1.6"></div></div>
 <div id="lst" class="mu"></div>
 <label data-i="dt"></label><input id="dt" maxlength="200" data-ph="dtp">
 <label data-i="door"></label><button type="button" id="doorb" class="sec" style="margin-top:4px"></button><input id="doorf" type="file" accept="image/*" class="hide"><small id="doors"></small>
@@ -674,11 +675,18 @@ function catsUi(){
   var mk=function(k,label){var b=document.createElement("button");b.type="button";b.textContent=label;b.className=CATF===k?"on":"";
     b.onclick=function(){CATF=k;fill("pk",R,1);catsUi();$("pk").dispatchEvent(new Event("change"))};box.appendChild(b)};
   mk("",t("catAll"));ks.forEach(function(c){mk(c[0],LANG==="en"?c[2]:c[1])})}
+/* 27-12-2026 (علي): «✍️ هكتب العنوان بالكلام» — لو العميل مش قادر يحدد مكانه، يكتب الشارع وأقرب علامة، والسعر تقريبي ويتأكد في الشات */
+var ADT=false;   /* المحلة: true (MhlMap adt) */
+function adtOn(){return ADT&&$("dm").value==="txt"}
+function adtFail(){$("dm").value="txt";locUi();feeUpd();var l=$("lst");l.className="mu bad";l.textContent=LANG==="en"?"We couldn't detect your location. Type your address in words 👇":"مقدرناش نحدد مكانك. اكتب عنوانك بالكلام 👇";try{setTimeout(function(){$("adtx").focus()},50)}catch(e){}}
 function fillDm(){var s=$("dm"),i=s.selectedIndex;s.innerHTML="";
-  [["here",t("dmHere")],["other",t("dmOther")]].forEach(function(v){var o=document.createElement("option");o.value=v[0];o.textContent=v[1];s.appendChild(o)});
+  [["here",t("dmHere")],["other",t("dmOther")]].concat(ADT?[["txt",LANG==="en"?"✍️ I'll type the address":"✍️ هكتب العنوان بالكلام"]]:[]).forEach(function(v){var o=document.createElement("option");o.value=v[0];o.textContent=v[1];s.appendChild(o)});
   if(i>0)s.selectedIndex=i}
-function locUi(){var h=$("dm").value==="here";
-  $("here").classList.toggle("hide",!h);$("dlbox").classList.toggle("hide",h);
+function locUi(){var h=$("dm").value==="here",tx=adtOn();
+  $("here").classList.toggle("hide",!h);$("dlbox").classList.toggle("hide",h||tx);
+  var ab=$("adtbox");if(ab){ab.classList.toggle("hide",!tx);if(tx){var en0=LANG==="en",fb0=OFFER&&OFFER.fbFee;
+    $("adtx").placeholder=en0?"e.g. Street name, building 5, 3rd floor, next to the pharmacy":"مثال: اسم الشارع، عمارة 5 الدور التالت، جنب الصيدلية";
+    $("adtn").textContent=en0?"💡 Approximate delivery fee"+(fb0?" about "+fb0+" SAR":"")+". The courier confirms it with you in the chat before leaving. For an exact price, choose «My current location».":"💡 سعر التوصيل التقريبي"+(fb0?" حوالي "+fb0+" ريال":"")+"، والمندوب هيأكده معاك في الشات قبل ما يتحرك. ولو عاوز سعر مظبوط، اختار «موقعي الحالي»."}}
   var l=$("lst");
   if(h&&COORD){l.className="mu ok";l.textContent=t("locOk")+(LOCACC>200?t("locAcc"):"")}
   else if(!h){l.textContent="";l.className="mu"}}
@@ -687,7 +695,7 @@ function locate(cb){
   if(!navigator.geolocation){COORD=null;l.className="mu bad";l.textContent=t("locFail");cb&&cb(false);return}
   navigator.geolocation.getCurrentPosition(function(p){
     COORD=p.coords.latitude.toFixed(6)+","+p.coords.longitude.toFixed(6);LOCACC=p.coords.accuracy||0;locUi();feeUpd();if(farC([p.coords.latitude,p.coords.longitude])){l.className="mu bad";l.textContent=t("outA")}cb&&cb(true)},
-  function(){COORD=null;l.className="mu bad";l.textContent=t("locFail");cb&&cb(false)},
+  function(){COORD=null;l.className="mu bad";l.textContent=t("locFail");if(ADT&&!cb)adtFail();cb&&cb(false)},
   {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 var FQ=0,FT=0;
 function pickName(){var v=$("pk").value;return v==="x"?$("pko").value:v}
@@ -698,6 +706,7 @@ var SHORTL=/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\//i;   // 
 function feeUpd(){
   var b=$("feebox");if(!OFFER||!OFFER.pricing){b.classList.add("hide");return}
   b.classList.remove("hide");clearTimeout(FT);
+  if(adtOn()){++FQ;var fb1=OFFER.fbFee;b.textContent=LANG==="en"?"💵 Approximate delivery fee"+(fb1?": "+fb1+" SAR":""):"💵 سعر التوصيل التقريبي"+(fb1?": "+fb1+" ريال":"");return}
   var link=feeCoord();
   if(!link){b.textContent=t("feeNeed");return}
   b.textContent=t("feeWait");var id=++FQ;
@@ -895,6 +904,7 @@ $("go").onclick=function(){
     $("go").disabled=true;
     locate(function(ok){$("go").disabled=false;
       if(ok)$("go").onclick();
+      else if(ADT){adtFail();$("msg").style.color="#dc2626";$("msg").textContent=LANG==="en"?"Type your address in words, then send again":"اكتب عنوانك بالكلام فوق، وبعدين ابعت الطلب تاني"}
       else{$("dm").value="other";locUi();$("lst").className="mu bad";$("lst").textContent=t("locFail");$("msg").style.color="#dc2626";$("msg").textContent=t("locNeed")}});
     return}
   send()};
@@ -921,16 +931,20 @@ function send(){
   try{if(window.waselSrc)o.src=waselSrc()}catch(eSr){}
   o.lk=LK;o.redeem=!!(LOYI&&LOYI.can&&$("loyc").checked);
   var m=$("msg");m.style.color="";
-  var dc=coordOf(o.dlink);
-  if(!dc&&SHORTL.test(String(o.dlink||"").trim())&&!send.rs){   // رابط قصير: نجيب إحداثياته من السيرفر ونكمل الإرسال
+  /* ✍️ العنوان بالكلام: من غير لينك، والسعر تقريبي (السيرفر بيقبله بـ addrTxt) */
+  if(adtOn()){var ax=($("adtx").value||"").trim();
+    if(ax.length<6){m.style.color="#dc2626";m.textContent=LANG==="en"?"Please type your address (street and nearest landmark)":"اكتب عنوانك: الشارع وأقرب علامة مميزة";try{$("adtx").focus()}catch(e){}return}
+    o.dlink="";o.addrTxt=true;o.dtext=ax+(o.dtext?" | "+o.dtext:"")}
+  var dc=o.addrTxt?null:coordOf(o.dlink);
+  if(!o.addrTxt&&!dc&&SHORTL.test(String(o.dlink||"").trim())&&!send.rs){   // رابط قصير: نجيب إحداثياته من السيرفر ونكمل الإرسال
     m.textContent=t("sending");$("go").disabled=true;
     google.script.run.withSuccessHandler(function(r){$("go").disabled=false;
       if(r&&r.dlink){$("dl").value=r.dlink;send.rs=1;try{send()}finally{send.rs=0}}
       else{m.style.color="#dc2626";m.textContent=t("locNeed2")}})
     .withFailureHandler(function(){$("go").disabled=false;m.style.color="#dc2626";m.textContent=t("locNeed2")})
     .quoteFee({dlink:o.dlink});return}
-  if(!dc){m.style.color="#dc2626";m.textContent=t("locNeed2");return}
-  if(farC(dc)){m.style.color="#b45309";m.textContent=t("outA");return}
+  if(!dc&&!o.addrTxt){m.style.color="#dc2626";m.textContent=t("locNeed2");return}
+  if(dc&&farC(dc)){m.style.color="#b45309";m.textContent=t("outA");return}
   m.textContent=t("sending");$("go").disabled=true;
   google.script.run.withSuccessHandler(function(r){
     $("go").disabled=false;
@@ -2926,7 +2940,9 @@ fixSel();draw();tabs();
 </script>
 <style>
 /* ===== 23-12-2026 (علي): خطوة «اختر المكان» من غير قايمة طويلة. القايمة بتظهر لما العميل يكتب أو يدوس نوع ===== */
-.card.v2pick:not(.v2x):not(.v2show) #wz1 #pkBox .pkl{display:none!important}
+/* 27-12-2026 (علي): القايمة كانت بتبان فاضية. دلوقتي أول 6 أماكن بس (والباقي بالبحث أو النوع) */
+.card.v2pick:not(.v2x):not(.v2show) #wz1 #pkBox .pkl > .pkr:nth-child(n+7):not(.on){display:none!important}
+.card.v2pick:not(.v2x):not(.v2show) #wz1 #pkBox .pkl[data-h]::before{content:attr(data-h);display:block;font-weight:800;font-size:14px;color:var(--br,#0e4f4c);margin:8px 4px 4px}
 #v2own{display:none;width:auto!important;margin:10px auto 0!important;padding:6px 4px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--br)!important;font-size:13.5px!important;font-weight:700;text-decoration:underline;cursor:pointer}
 .card.v2pick:not(.v2x):not(.v2show) #v2own{display:block}
 </style>
@@ -2937,7 +2953,9 @@ if(!card||!w1||!pk||!box)return;
 var ASK=false;
 /* القايمة قصيرة (6 أماكن أو أقل)؟ نعرضها على طول */
 function few(){var n=0;for(var i=0;i<pk.options.length;i++)if(pk.options[i].value!=="x")n++;return n<=6}
-function ui(){card.classList.toggle("v2show",ASK||!!(s&&s.value.trim())||few())}
+function ui(){card.classList.toggle("v2show",ASK||!!(s&&s.value.trim())||few());
+  try{var pl=box.querySelector(".pkl"),tl=w1.querySelector(".wtile.on"),fd=!tl||/🍔/.test(tl.textContent),en=typeof LANG!=="undefined"&&LANG==="en";
+    if(pl)pl.setAttribute("data-h",en?(fd?"⭐ Popular restaurants":"⭐ Popular places"):(fd?"⭐ مطاعم مشهورة":"⭐ أماكن مشهورة"))}catch(e){}}
 if(s)s.addEventListener("input",ui);
 if(cats)cats.addEventListener("click",function(e){if(e.target.closest("button")){ASK=true;setTimeout(ui,0)}});
 /* قسم جديد أو مكان اتختار: نرجع للبحث بس */
@@ -3017,6 +3035,8 @@ function draw(){var b=document.getElementById("hasr"),a=window.OFFER&&OFFER.asr,
   b.classList.remove("hide");
   if(!TM)TM=setInterval(function(){if(!document.hidden)draw()},1000)}
 window.asrUi=draw;
+/* 27-12-2026 (علي): كارت «اطلب توصيل» أول حاجة في الصفحة (بعد شريط العصرية)، والعروض تحته */
+try{var g0=document.getElementById("go"),cd=g0&&g0.closest(".card"),hs=document.getElementById("hasr");if(cd&&hs&&hs.parentNode===cd.parentNode)hs.parentNode.insertBefore(cd,hs.nextSibling)}catch(eM){}
 var h=document.getElementById("hasr");if(h){h.onclick=function(){var c=document.querySelector("main .card");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})};h.onkeydown=function(e){if(e.key==="Enter")h.onclick()}}
 try{if(window.OFFER)draw()}catch(e){}
 })();
