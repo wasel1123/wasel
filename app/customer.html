@@ -708,7 +708,7 @@ var SHORTL=/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\//i;   // 
 function feeUpd(){
   var b=$("feebox");if(!OFFER||!OFFER.pricing){b.classList.add("hide");return}
   b.classList.remove("hide");clearTimeout(FT);
-  if(adtOn()){++FQ;var fb1=OFFER.fbFee;b.textContent=LANG==="en"?"💵 Delivery fee"+(fb1?": "+fb1+" SAR (first 3 km)":""):"💵 سعر التوصيل"+(fb1?": "+fb1+" ريال (لأول 3 كم)":"");return}
+  if(adtOn()){++FQ;var fb1=OFFER.fbFee;b.textContent=LANG==="en"?"💵 Delivery fee"+(fb1?": "+fb1+" SAR (first 3 km)":""):"💵 سعر التوصيل"+(fb1?": "+fb1+" ريال (لأول 3 كم)":"");if(fb1&&OFFER.wk&&!OFFER.wk.soon)b.textContent=LANG==="en"?"💵 Delivery fee: "+fb1+" SAR 🎁 + the running offer":"💵 سعر التوصيل: "+fb1+" ريال 🎁 + العرض الشغال";return}
   var link=feeCoord();
   if(!link){b.textContent=t("feeNeed");return}
   b.textContent=t("feeWait");var id=++FQ;
