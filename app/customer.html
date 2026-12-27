@@ -914,6 +914,7 @@ function send(){
   if(SEC2){var s2=$("pk2").value;o.second={pickup:s2==="x"?$("pko2").value:s2,pickupLink:$("pkl2").value,items:$("items2").value}}
   var rc=$("refc").value.trim().toUpperCase();if(rc)o.ref=rc;
   if($("schc").checked){var sc=schVal();if(!sc){var mm1=$("msg");mm1.style.color="#dc2626";mm1.textContent=t("schBad");return}o.sched=sc}
+  try{if(window.waselSrc)o.src=waselSrc()}catch(eSr){}
   o.lk=LK;o.redeem=!!(LOYI&&LOYI.can&&$("loyc").checked);
   var m=$("msg");m.style.color="";
   var dc=coordOf(o.dlink);
@@ -2752,6 +2753,19 @@ var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",functio
 self();drawMore();setSub("cat");try{window.scrollTo(0,0)}catch(e){}
 })();
 
+</script>
+<script>
+/* ===== 📣 مصدر الطلب (28-12-2026، علي): أول مكان جه منه العميل، من اللينك (?s=fb / ?s=tt / ?s=qr-kira ...) أو فيسبوك/تيك توك لوحدهم. بيتبعت مع الطلب بس ===== */
+(function(){
+function cl(x){return String(x||"").toLowerCase().replace(/[^a-z0-9\-]/g,"").slice(0,30)}
+var s="";
+try{var q=new URLSearchParams(location.search);s=cl(q.get("s")||q.get("src")||q.get("utm_source"));
+ if(!s&&q.get("fbclid"))s="fb";if(!s&&(q.get("ttclid")||q.get("tt")))s="tt";
+ if(!s){var rf=String(document.referrer||"");if(/facebook\.|fb\.|messenger\./i.test(rf))s="fb";else if(/instagram\./i.test(rf))s="ig";else if(/tiktok\./i.test(rf))s="tt";else if(/whatsapp\.|wa\.me/i.test(rf))s="wa"}
+ if(!s&&/WaselApp/i.test(navigator.userAgent))s="app"}catch(e){}
+try{if(s&&!localStorage.getItem("wsrc"))localStorage.setItem("wsrc",s)}catch(e){}
+window.waselSrc=function(){try{return localStorage.getItem("wsrc")||s||""}catch(e){return s||""}};
+})();
 </script>
 <script>
 /* ===== 📊 عداد الزيارات (13-12-2026): أرقام بس للإدارة. رقم عشوائي للجهاز، من غير اسم ولا رقم ولا موقع ===== */
