@@ -686,7 +686,9 @@ function locUi(){var h=$("dm").value==="here",tx=adtOn();
   $("here").classList.toggle("hide",!h);$("dlbox").classList.toggle("hide",h||tx);
   var ab=$("adtbox");if(ab){ab.classList.toggle("hide",!tx);if(tx){var en0=LANG==="en",fb0=OFFER&&OFFER.fbFee;
     $("adtx").placeholder=en0?"e.g. Street name, building 5, 3rd floor, next to the pharmacy":"مثال: اسم الشارع، عمارة 5 الدور التالت، جنب الصيدلية";
-    $("adtn").textContent=en0?"💡 Delivery fee"+(fb0?" "+fb0+" SAR":"")+" for the first 3 km. If you're farther, the courier confirms the price with you in the chat before leaving.":"💡 سعر التوصيل"+(fb0?" "+fb0+" ريال":"")+" لأول 3 كم. ولو مكانك أبعد، المندوب هيأكد السعر معاك في الشات قبل ما يتحرك."}}
+    $("adtn").textContent=en0?"💡 Delivery fee"+(fb0?" "+fb0+" SAR":"")+" for the first 3 km. If you're farther, the courier confirms the price with you in the chat before leaving.":"💡 سعر التوصيل"+(fb0?" "+fb0+" ريال":"")+" لأول 3 كم. ولو مكانك أبعد، المندوب هيأكد السعر معاك في الشات قبل ما يتحرك.";
+    /* عرض شغال (زي «التاني علينا»): السعر ثابت والعرض بيتخصم لوحده، من غير كلام عن زيادة */
+    if(OFFER&&OFFER.wk&&!OFFER.wk.soon)$("adtn").textContent=en0?"💡 Delivery fee"+(fb0?" "+fb0+" SAR":"")+", and the running offer is applied automatically when you send. The courier will confirm your place in the chat.":"💡 سعر التوصيل"+(fb0?" "+fb0+" ريال":"")+"، والعرض الشغال بيتخصم لوحده لما تبعت الطلب 🎁. المندوب هيتأكد من مكانك في الشات."}}
   var l=$("lst");
   if(h&&COORD){l.className="mu ok";l.textContent=t("locOk")+(LOCACC>200?t("locAcc"):"")}
   else if(!h){l.textContent="";l.className="mu"}}
