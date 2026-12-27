@@ -36,7 +36,12 @@
   function stKey(s){s=String(s);var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ("0000000"+h.toString(16)).slice(-8)}
   function stFile(fn,args){args=args||[];if(fn==="storeList"&&!args.length)return "stores";if(fn==="getMenu"&&args.length===1){var a=String(args[0]||"");return a?"m/"+stKey(a):"rests"}return ""}
   function stOff(){try{return localStorage.getItem("wnost")==="1"}catch(e){return false}}
+  /* 🖼 27-12-2026: صور درايف (العروض واللوجوهات) من نسختها على GitHub (mh/data/d/)، ولو لسه مترفعتش ترجع لدرايف لوحدها */
+  var DRV_RE = /https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]{20,})(?:&|\\u0026)sz=w\d+/g;
+  function ghImg(r){try{if(!r||typeof r!=="object")return r;var s=JSON.stringify(r);if(s.indexOf("drive.google.com/thumbnail")<0)return r;return JSON.parse(s.replace(DRV_RE,function(m,id){return ST_B+"d/"+id+".jpg"}))}catch(e){return r}}
+  try{document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;var m=/\/mh\/data\/d\/([\w-]+)\.jpg/.exec(t.src||"");if(m&&!t.getAttribute("data-gf")){t.setAttribute("data-gf","1");t.src="https://drive.google.com/thumbnail?id="+m[1]+"&sz=w640"}},true)}catch(e){}
   function call(fn, args, ok, bad, uo) {
+    if (ok) { var okG = ok; ok = function (r, u) { okG(ghImg(r), u); }; }
     if (fn === "offersList" && ok) { var ok0 = ok; ok = function (r, u) { try { (r && r.list || []).forEach(function (o) { if (o && o.img) o.img = String(o.img).replace("sz=w1000", "sz=w640"); }); } catch (e) {} ok0(r, u); }; }
     var sf = stOff() ? "" : stFile(fn, args);
     if (sf && window.fetch) {
