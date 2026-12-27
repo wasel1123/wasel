@@ -489,6 +489,7 @@ body.haslb main{padding-bottom:70px}
 <div id="ofbox" class="topc hide"><div id="ofh" style="font-weight:700;margin-bottom:8px"></div><div id="ofl"></div></div>
 <div id="hbox" class="hbox hide"></div>
 <div id="gbox" class="topc hide"><div class="gh" style="font-weight:700"></div><div class="gs mu" style="margin-top:2px"></div><div class="gch"><button type="button" id="gm"></button><button type="button" id="gf"></button></div></div>
+<div id="hasr" class="asr hide" role="button" tabindex="0"></div>
 <div id="hfeat" class="hfeat hide"></div>
 <div id="hwk" class="hwk hide"><b id="hwkt"></b><small id="hwks"></small><div id="hwkl"></div></div>
 <div id="hnew" class="hnew hide"><div class="hnh"><b id="hnt"></b><small id="hns"></small></div><div id="hnl" class="hnl"></div></div>
@@ -707,7 +708,9 @@ function feeUpd(){
       if(!r||!r.ok||!r.active||r.needLoc){b.textContent=t("feeNeed");return}
       b.textContent=t("feeLbl")+r.fee+t("feeCur")+(r.km>=0?t("feeKm")+r.km+(LANG==="en"?" km)":" كم)"):"")+(r.km<0?" — "+t("feeApprox"):"");
       /* عرض الويكند بسعر ثابت/أقصى: نوضّح السعر بعد الخصم */
-      var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" EGP":" ← مع عرض الويكند: "+wc+" جنيه"
+      var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" EGP":" ← مع عرض الويكند: "+wc+" جنيه";
+      /* ☕ عصرية واصل (27-12-2026): السعر بعد خصمها وقت الساعة */
+      var as=OFFER&&OFFER.asr,nw=Date.now();if(as&&as.off>0&&nw>=as.s&&nw<as.e&&r.fee>0){var af=Math.max(0,r.fee-Math.min(r.fee,as.off));if(!(wc>0&&wc<=af))b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+af+" EGP":" ← ☕ مع عصرية واصل: "+af+" جنيه"}
     }).withFailureHandler(function(){if(id===FQ)b.textContent=t("feeApprox")})
     .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link})},500)}
 $("dm").onchange=function(){locUi();feeUpd()};
@@ -715,6 +718,7 @@ $("dm").onchange=function(){locUi();feeUpd()};
 $("loc").onclick=function(){locate()};
 function showOffer(){
   try{homeWk()}catch(eW){}
+  try{if(window.asrUi)asrUi()}catch(eA){}
   var b=$("offer");
   /* عرض الويكند (من تبويب «عروض الويكند»): بيظهر لوحده وقت العرض، وقبله بيوم إعلان «قريب» (06-12-2026) */
   if(OFFER&&OFFER.wk){var w=OFFER.wk,en=LANG==="en";
@@ -934,7 +938,7 @@ function send(){
       var ln=document.createElement("small");ln.style.display="block";ln.textContent=r.free?t("loyFree"):t("loyNote");m.appendChild(ln);
       /* عرض الويكند: الخصم اللي انطبق، أو «طلبك الجاي علينا» بعد أول طلب */
       if(r.wk&&(r.wk.w>0||r.wk.next)){var wl=document.createElement("small"),en=LANG==="en";wl.style.cssText="display:block;margin-top:6px;color:#15803d;font-weight:700";
-        wl.textContent=r.wk.w>0?(en?"🌙 Weekend offer: "+r.wk.w+" EGP off delivery"+(r.wk.min>0?" (if your bill is "+r.wk.min+" EGP or more)":""):"🌙 عرض الويكند: خصم "+r.wk.w+" جنيه على التوصيل"+(r.wk.min>0?" (لو فاتورتك "+r.wk.min+" جنيه وفوق)":""))
+        wl.textContent=r.wk.w>0&&r.wk.k==="عصرية"?(en?"☕ Wasel afternoon: "+r.wk.w+" EGP off delivery":"☕ عصرية واصل: خصم "+r.wk.w+" جنيه على التوصيل"):r.wk.w>0?(en?"🌙 Weekend offer: "+r.wk.w+" EGP off delivery"+(r.wk.min>0?" (if your bill is "+r.wk.min+" EGP or more)":""):"🌙 عرض الويكند: خصم "+r.wk.w+" جنيه على التوصيل"+(r.wk.min>0?" (لو فاتورتك "+r.wk.min+" جنيه وفوق)":""))
           :(en?"🎁 Your next order until "+r.wk.untilE+" has free delivery":"🎁 طلبك الجاي لحد "+r.wk.until+" توصيله علينا");
         m.appendChild(wl)}
       $("loyc").checked=false;LOYP="";setTimeout(loyGet,2500);
@@ -2987,6 +2991,46 @@ function build(){
   c.appendChild(x);c.appendChild(im);c.appendChild(bx);o.appendChild(c);document.body.appendChild(o)}
 if(seen())return;
 var t=setInterval(function(){n++;if(window.OFFER||n>40){clearInterval(t);if(window.OFFER&&!seen())show()}},500);
+})();
+</script>
+<style>
+/* ☕ عصرية واصل (27-12-2026) */
+.asr{margin:10px 0 12px;border-radius:18px;padding:11px 12px;background:linear-gradient(135deg,#0e4f4c,#13695f);color:#fff;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(14,79,76,.25);cursor:pointer}
+.asr.hide{display:none}
+.asr .cup{font-size:26px;line-height:1;background:rgba(255,255,255,.12);border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}
+.asr .tx{flex:1;min-width:0}
+.asr .t1{font-weight:800;font-size:15px}
+.asr .t2{font-size:13px;opacity:.92;margin-top:3px;white-space:nowrap}
+.asr .t2 b{color:#ffd1e3;font-size:15px}
+.asr .t2 s{opacity:.7}
+.asr .cd{flex:none;background:#f06292;color:#fff;border-radius:12px;padding:6px 9px;text-align:center;font-weight:800;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}
+.asr .cd small{display:block;font-size:10px;font-weight:600}
+.asr.soon{background:#fff;color:#0e4f4c;border:2px dashed #f06292;box-shadow:none}
+.asr.soon .cup{background:#fde4ee}
+.asr.soon .t2 b{color:#d81b60}
+.asr.soon .cd{background:#0e4f4c}
+</style>
+<script>
+/* ☕ عصرية واصل (27-12-2026، علي): شريط فوق في الصفحة. قبل الساعة «النهارده من 4 لـ 5»، ووقتها عداد «فاضل»، وبعدها بيختفي.
+   الصفوف من تبويب «عروض الويكند» (نوع «عصرية»)، والخصم بيتحسب في السيرفر (WeekendPromo.gs) */
+(function(){var TM=0;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function hr(ms){var h=new Date(ms).getHours()%12;return h||12}
+function draw(){var b=document.getElementById("hasr"),a=window.OFFER&&OFFER.asr,now=Date.now(),en=typeof LANG!=="undefined"&&LANG==="en";
+  if(!b)return;
+  if(!a||!(a.off>0)||now>=a.e){b.classList.add("hide");b.textContent="";clearInterval(TM);TM=0;return}
+  var on=now>=a.s,old=Number(a.v)+Number(a.off);b.textContent="";b.className="asr"+(on?"":" soon");
+  var cup=el("div","cup","☕"),tx=el("div","tx"),t1=el("div","t1",on?(en?"Wasel afternoon is on":"عصرية واصل شغالة"):(en?"Wasel afternoon today":"عصرية واصل النهارده")),t2=el("div","t2"),cd=el("div","cd");
+  t2.appendChild(document.createTextNode(en?"Delivery ":"التوصيل بـ "));t2.appendChild(el("b",null,a.v+(en?" EGP":" جنيه")));
+  if(on){t2.appendChild(document.createTextNode(en?" instead of ":" بدل "));t2.appendChild(el("s",null,String(old)))}else t2.appendChild(document.createTextNode(en?" only":" بس"));
+  if(on){var left=Math.max(0,Math.floor((a.e-now)/1000)),m=Math.floor(left/60),s=left%60;cd.appendChild(document.createTextNode((m<10?"0":"")+m+":"+(s<10?"0":"")+s));cd.appendChild(el("small",null,en?"left":"فاضل"))}
+  else{cd.appendChild(document.createTextNode(hr(a.s)+"–"+hr(a.e)));cd.appendChild(el("small",null,en?(new Date(a.s).getHours()<12?"am":"pm"):(new Date(a.s).getHours()<15?"الظهر":new Date(a.s).getHours()<18?"العصر":"المسا")))}
+  tx.appendChild(t1);tx.appendChild(t2);b.appendChild(cup);b.appendChild(tx);b.appendChild(cd);
+  b.classList.remove("hide");
+  if(!TM)TM=setInterval(function(){if(!document.hidden)draw()},1000)}
+window.asrUi=draw;
+var h=document.getElementById("hasr");if(h){h.onclick=function(){var c=document.querySelector("main .card");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})};h.onkeydown=function(e){if(e.key==="Enter")h.onclick()}}
+try{if(window.OFFER)draw()}catch(e){}
 })();
 </script>
 </body></html>
