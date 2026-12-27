@@ -3038,7 +3038,9 @@ function draw(){var b=document.getElementById("hasr"),a=window.OFFER&&OFFER.asr,
   if(!TM)TM=setInterval(function(){if(!document.hidden)draw()},1000)}
 window.asrUi=draw;
 /* 27-12-2026 (علي): كارت «اطلب توصيل» أول حاجة في الصفحة (بعد شريط العصرية)، والعروض تحته */
-try{var g0=document.getElementById("go"),cd=g0&&g0.closest(".card"),hs=document.getElementById("hasr");if(cd&&hs&&hs.parentNode===cd.parentNode)hs.parentNode.insertBefore(cd,hs.nextSibling)}catch(eM){}
+try{var g0=document.getElementById("go"),cd=g0&&g0.closest(".card"),hs=document.getElementById("hasr");if(cd&&hs&&hs.parentNode===cd.parentNode){hs.parentNode.insertBefore(cd,hs.nextSibling);
+  /* عرض واصل الشغال («🛵 عروض توصيل واصل») يفضل أول حاجة فوق كارت الطلب (علي 27-12) */
+  var hk=document.getElementById("hwk");if(hk&&hk.parentNode===cd.parentNode)cd.parentNode.insertBefore(hk,cd)}}catch(eM){}
 var h=document.getElementById("hasr");if(h){h.onclick=function(){var c=document.querySelector("main .card");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})};h.onkeydown=function(e){if(e.key==="Enter")h.onclick()}}
 try{if(window.OFFER)draw()}catch(e){}
 })();
