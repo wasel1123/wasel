@@ -677,6 +677,8 @@ function catsUi(){
   mk("",t("catAll"));ks.forEach(function(c){mk(c[0],LANG==="en"?c[2]:c[1])})}
 /* 27-12-2026 (علي): «✍️ هكتب العنوان بالكلام» — لو العميل مش قادر يحدد مكانه، يكتب الشارع وأقرب علامة، والسعر تقريبي ويتأكد في الشات */
 var ADT=true;
+/* 27-12-2026 (علي): المنيو من غير كلمة «تقريبي» ولا علامة ~، وملاحظة خضرا بتطمّن العميل */
+var NOAPX=true;
 function adtOn(){return ADT&&$("dm").value==="txt"}
 function adtFail(){$("dm").value="txt";locUi();feeUpd();var l=$("lst");l.className="mu bad";l.textContent=LANG==="en"?"We couldn't detect your location. Type your address in words 👇":"مقدرناش نحدد مكانك. اكتب عنوانك بالكلام 👇";try{setTimeout(function(){$("adtx").focus()},50)}catch(e){}}
 function fillDm(){var s=$("dm"),i=s.selectedIndex;s.innerHTML="";
@@ -1135,7 +1137,7 @@ function mRender(rest,data){
         if(it.meal[1])tx.appendChild(mEl("small","mu",it.meal[1]))}
       it.v.forEach(function(v,vi){
         var k=iid+"_"+vi,line=mEl("div","mv");
-        var l=mEl("div","");if(v[0])l.appendChild(mEl("span","mu",v[0]+"  "));var pr=mEl("b",real?"":"ap",(real?"":"~ ")+v[1]+t("menuSar"));l.appendChild(pr);if(v[2]>v[1]){l.appendChild(mEl("s","",v[2]+t("menuSar")));l.appendChild(mEl("span","hot","🔥 "+(LANG==="en"?"Offer":"عرض")))}line.appendChild(l);
+        var l=mEl("div","");if(v[0])l.appendChild(mEl("span","mu",v[0]+"  "));var pr=mEl("b",real?"":"ap",(real||NOAPX?"":"~ ")+v[1]+t("menuSar"));l.appendChild(pr);if(v[2]>v[1]){l.appendChild(mEl("s","",v[2]+t("menuSar")));l.appendChild(mEl("span","hot","🔥 "+(LANG==="en"?"Offer":"عرض")))}line.appendChild(l);
         var q=mEl("div","mq"),mi=mEl("button","","−"),pl=mEl("button","","+"),cn=mEl("span","","0");
         function ml(){return MM[iid]&&it.meal?1:0}
         function nm(){return it.n+(v[0]?" - "+v[0]:"")+(ml()?t("mealTag"):"")}
@@ -1948,7 +1950,7 @@ function rowHtml(o,isCur){var v=o.value,mn=false,cl=false;try{mn=MR.indexOf(v)>=
   var sub=v==="x"?(en()?"Type the place name below":"اكتب اسم المكان تحت"):catTxt(v);
   try{var gt=v!=="x"&&window.gTx?gTx(v):"";if(gt)sub+=" · "+gt}catch(e){}
   var rl=false;try{rl=!!REALM[v]}catch(e){}
-  var tag=cl?'<span class="pkm2 cl">'+(en()?"Closed":"قافل")+'</span>':mn&&rl?'<span class="pkm2 ok">✓ '+(en()?"Real price":"سعر المطعم")+'</span>':mn?'<span class="pkm2">📋 '+(en()?"Menu · approx.":"منيو · تقريبي")+'</span>':"";
+  var tag=cl?'<span class="pkm2 cl">'+(en()?"Closed":"قافل")+'</span>':mn&&rl?'<span class="pkm2 ok">✓ '+(en()?"Real price":"سعر المطعم")+'</span>':mn?'<span class="pkm2">📋 '+(NOAPX?(en()?"Menu":"منيو"):(en()?"Menu · approx.":"منيو · تقريبي"))+'</span>':"";
   return logo(v)+'<span class="pkt"><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></span>'+tag+
     (isCur?'<span class="pkv">'+(en()?"Change":"تغيير")+' <i>▾</i></span>':"")}
 function draw(){if(busy)return;busy=true;
@@ -2011,7 +2013,7 @@ function rcptEl(txt,o){o=o||{};var P=rcptParse(txt);if(!P.lines.length)return nu
     r.appendChild(n);
     if(l.price){var p=document.createElement("span");p.className="rcp";p.textContent=l.price+cur;r.appendChild(p)}
     c.appendChild(r)});
-  if(P.total){var f=document.createElement("div");f.className="rcf";var a=document.createElement("span");a.textContent=en?"Estimated total":"الإجمالي التقريبي";var b=document.createElement("b");b.textContent=P.total+cur;f.appendChild(a);f.appendChild(b);c.appendChild(f)}
+  if(P.total){var f=document.createElement("div");f.className="rcf";var a=document.createElement("span");a.textContent=NOAPX?(en?"Total":"الإجمالي"):(en?"Estimated total":"الإجمالي التقريبي");var b=document.createElement("b");b.textContent=P.total+cur;f.appendChild(a);f.appendChild(b);c.appendChild(f)}
   if(o.foot){var ft=document.createElement("div");ft.className="rcft";ft.textContent=o.foot;c.appendChild(ft)}
   return c}
 
@@ -2555,6 +2557,11 @@ var n=0,iv=setInterval(function(){var was=MULTI;multiOk();if(was!==MULTI&&card.c
 (function(){var _m=window.mRender;if(typeof _m!=="function")return;
 window.mRender=function(rest){var x=_m.apply(this,arguments);try{if(!PART[rest]&&!(arguments[1]&&arguments[1].real)){var b=document.getElementById("mbody"),p=document.createElement("p");p.className="mnp";
   p.textContent=LANG==="en"?"ℹ️ This restaurant isn't a Wasel partner. Prices are from its menu and may differ slightly; the courier pays the real price on the invoice.":"ℹ️ المطعم ده مش شريك لواصل. الأسعار من منيو المطعم وممكن تختلف شوية، والمندوب بيدفع السعر الحقيقي اللي في الفاتورة.";b.insertBefore(p,b.firstChild)}}catch(e){}return x}})();
+/* 27-12-2026 (علي): في المحلة الملاحظة خضرا ومطمّنة بدل «مش شريك… ممكن تختلف» */
+(function(){var _m=window.mRender;if(typeof _m!=="function")return;
+window.mRender=function(){var x=_m.apply(this,arguments);try{if(NOAPX){var p=document.querySelector("#mbody .mnp");if(p){
+  p.textContent=LANG==="en"?"✅ These are the restaurant's menu prices. You pay exactly what's on the invoice, with no markup from Wasel.":"✅ دي أسعار منيو المطعم. بتدفع اللي في الفاتورة بالظبط، ومن غير أي زيادة من واصل.";
+  p.style.cssText="background:#eaf6ef;border:1px solid #bfe3cc;color:#14532d"}}}catch(e){}return x}})();
 </script>
 <style>
 /* ===== صفحة العميل أخف: نوع الطلب أزرار صغيرة، والبحث جوّا خانة اختيار المطعم ===== */
