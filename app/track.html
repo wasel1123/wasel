@@ -5,7 +5,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <title>واصل - تابع طلبي</title>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <script>/* وضع العرض: فاتح افتراضيًا، والعميل يختار الغامق بزر ☀️/🌙 ويُحفظ على جهازه، ومع كل تغيير زر «تراجع» */
 (function(){var d=document.documentElement;try{if(localStorage.getItem("wth")==="dark")d.classList.add("dk");if(localStorage.getItem("wgd")==="f")d.classList.add("pk")}catch(e){}
@@ -245,6 +245,25 @@ header #lang{padding:6px 10px!important;margin:0 3px!important}
 <div class="chatL" id="cl"></div><div class="qr" id="qr"></div>
 <div class="chatR"><input id="ci" maxlength="300" data-ph="chatPh"><button id="cs" data-i="chatSend"></button></div><div class="mu" id="cerr" style="color:#dc2626"></div></div>
 </aside>
+<style>
+/* 28-12-2026 (علي): الكيبورد كان بيغطي خانة الكتابة: وهو بيكتب، الخانة بتطلع فوق الرسايل */
+#dw.typ .pane{display:flex;flex-direction:column}
+#dw.typ .pane .chatR{order:-1;margin:0 0 8px;padding-bottom:0}
+#dw.typ .pane .chatL{min-height:60px}
+</style>
+<script>
+(function(){
+var dw=document.getElementById("dw");if(!dw)return;var vv=window.visualViewport;
+function fit(){if(!vv)return;var kb=window.innerHeight-vv.height-vv.offsetTop;
+  if(dw.classList.contains("typ")&&kb>80){dw.style.top=vv.offsetTop+"px";dw.style.bottom="auto";dw.style.height=vv.height+"px"}
+  else{dw.style.top="";dw.style.bottom="";dw.style.height=""}}
+function low(){[].forEach.call(dw.querySelectorAll(".chatL"),function(l){try{l.scrollTop=l.scrollHeight}catch(e){}})}
+["ci","si"].forEach(function(id){var i=document.getElementById(id);if(!i)return;
+  i.addEventListener("focus",function(){dw.classList.add("typ");setTimeout(function(){fit();low();try{i.scrollIntoView({block:"nearest"})}catch(e){}},250)});
+  i.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==document.getElementById("ci")&&document.activeElement!==document.getElementById("si")){dw.classList.remove("typ");fit()}},200)})});
+if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+})();
+</script>
 <script>
 var LANG="ar";try{LANG=localStorage.getItem("wl")||"ar"}catch(e){}
 var T={
