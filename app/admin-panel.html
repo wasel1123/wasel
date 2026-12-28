@@ -244,7 +244,9 @@ function load(force){
   loading=true;
   call("adminData",[CODE],function(r){loading=false;
     if(!r||!r.ok){logout(r&&r.msg);return}
-    D=r;setStat("آخر تحديث "+tm(D.now)+":"+("0"+new Date(D.now).getSeconds()).slice(-2));render();loadInbox();loadReg();loadPres();loadRst();loadTimes()},
+    D=r;setStat("آخر تحديث "+tm(D.now)+":"+("0"+new Date(D.now).getSeconds()).slice(-2));render();
+    /* 28-12-2026 (علي): الصفحة كانت بطيئة: 6 طلبات للسيرفر كل 15 ثانية. الطلبات والرسايل ومواقع المناديب كل 15 ثانية، والتسجيلات والزوار والمطاعم كل دقيقة (أو لما تدوس تحديث) */
+    loadInbox();loadTimes();var xn=Date.now();if(force||!window.LDX||xn-window.LDX>=55000){window.LDX=xn;loadReg();loadPres();loadRst()}},
   function(){loading=false;setStat("تعذر التحديث، تأكد من الإنترنت",1)})}
 /* ⏱ ساعة التوصيل لكل طلب شغال + آخر موقع وصل من المندوب (ملف Timing.gs) */
 var TMS=null;
