@@ -722,10 +722,12 @@ function feeUpd(){
       b.textContent=t("feeLbl")+r.fee+t("feeCur")+(r.km>=0?t("feeKm")+r.km+(LANG==="en"?" km)":" كم)"):"")+(r.km<0?" — "+t("feeApprox"):"");
       /* عرض الويكند بسعر ثابت/أقصى: نوضّح السعر بعد الخصم */
       var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" EGP":" ← مع عرض الويكند: "+wc+" جنيه";
+      /* 28-12-2026: أول طلب للعميل */
+      if(r.first>0&&!(wc>0&&wc<=r.first)){wc=r.first;b.textContent+=LANG==="en"?" → your first order: "+r.first+" EGP 🎉":" ← طلبك الأول: "+r.first+" جنيه 🎉"}
       /* ☕ عصرية واصل (27-12-2026): السعر بعد خصمها وقت الساعة */
       var as=OFFER&&OFFER.asr,nw=Date.now();if(as&&as.off>0&&nw>=as.s&&nw<as.e&&r.fee>0){var af=Math.max(0,r.fee-Math.min(r.fee,as.off));if(!(wc>0&&wc<=af))b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+af+" EGP":" ← ☕ مع عصرية واصل: "+af+" جنيه"}
     }).withFailureHandler(function(){if(id===FQ)b.textContent=t("feeApprox")})
-    .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link})},500)}
+    .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link,phone:$("phone").value})},500)}
 $("dm").onchange=function(){locUi();feeUpd()};
 ["pk","pko","pkl","hood","dl"].forEach(function(i){$(i).addEventListener("change",feeUpd)});
 $("loc").onclick=function(){locate()};
