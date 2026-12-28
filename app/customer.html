@@ -2809,7 +2809,9 @@ var go=document.getElementById("go");if(go)go.addEventListener("click",function(
 var at=0,last="";
 function tx(k){try{return typeof t==="function"?String(t(k)):""}catch(e){return ""}}
 function ctx(k,m){var g=function(i){var e=document.getElementById(i);return e?String(e.value||""):""};var pk=g("pk");
-  return {k:k,m:String(m||"").slice(0,200),d:g("dm"),s:pk==="x"?g("pko").slice(0,60):pk,g:(typeof COORD!=="undefined"&&!!COORD)||/-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(g("dl")),a:/WaselApp/i.test(navigator.userAgent)}}
+  var c=null;try{c=(g("dm")==="here"&&typeof COORD!=="undefined"&&COORD)?coordOf(String(COORD)):coordOf(g("dl"))}catch(e){}
+  var km=0;try{if(c&&typeof SVC_C!=="undefined"){var r=Math.PI/180,a=Math.sin((c[0]-SVC_C[0])*r/2),b=Math.sin((c[1]-SVC_C[1])*r/2);km=Math.round(12742*Math.asin(Math.sqrt(a*a+Math.cos(c[0]*r)*Math.cos(SVC_C[0]*r)*b*b))*10)/10}}catch(e){}
+  return {k:k,m:String(m||"").slice(0,200),d:g("dm"),s:pk==="x"?g("pko").slice(0,60):pk,g:!!c,km:km,a:/WaselApp/i.test(navigator.userAgent)}}
 function err(k,m){if(!m||m===last)return;last=m;try{localStorage.setItem("werr",String(Date.now()))}catch(e){}
   try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).visitHit(dev,"err",ctx(k,m))}catch(e){}}
 function fix(){var w=0;try{w=+localStorage.getItem("werr")||0;localStorage.removeItem("werr")}catch(e){}
