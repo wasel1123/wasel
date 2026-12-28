@@ -2835,9 +2835,20 @@ if(mg&&window.MutationObserver)new MutationObserver(function(){
   var s=String(mg.firstChild&&mg.firstChild.nodeType===3?mg.firstChild.nodeValue:mg.textContent||"").trim();if(!s)return;
   var snd=tx("sending"),got=tx("got");
   if(snd&&s===snd)return;
-  if(got&&s.indexOf(got)===0){at=0;fix();return}
+  if(got&&s.indexOf(got)===0){at=0;done=true;fix();return}
   err(s===tx("fail")?"net":"msg",s)}).observe(mg,{childList:true,characterData:true,subtree:true});
 window.addEventListener("error",function(e){if(at&&Date.now()-at<15000)err("js",(e&&e.message)||"خطأ في الصفحة")});
+/* 🟡 28-12-2026 (علي): العميل كتب طلبه وقفل/ساب الصفحة من غير ما يبعته ← تنبيه (السيرفر بيستنى 3 دقايق لو رجع) */
+var done=false,lp=false;
+function beacon(st,info){var body=JSON.stringify({fn:"visitHit",args:[dev,st,info||{}]}),api=window.WASEL_API;
+  try{if(api&&navigator.sendBeacon&&navigator.sendBeacon(api,new Blob([body],{type:"text/plain;charset=utf-8"})))return}catch(e){}
+  try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).visitHit(dev,st,info||{})}catch(e){}}
+function gone(){var it=document.getElementById("items"),iv=it?String(it.value||"").trim():"";
+  if(done||lp||!(iv||shown("wz3")))return;if(at&&Date.now()-at<20000)return;
+  var g=function(i){var e=document.getElementById(i);return e?String(e.value||""):""},pk=g("pk");lp=true;
+  beacon("left",{s:pk==="x"?g("pko").slice(0,60):pk,st:shown("wz3")?4:3,it:iv.slice(0,80),er:last,a:/WaselApp/i.test(navigator.userAgent)})}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")gone();else if(lp){lp=false;beacon("back")}});
+window.addEventListener("pagehide",gone);
 })();
 </script>
 <style>
