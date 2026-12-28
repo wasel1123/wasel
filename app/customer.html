@@ -1627,7 +1627,9 @@ function apply(){
   TGRP=(i===0&&TGX)?TGX:(MAP[i]||null);CATF="";
   try{fill("pk",R,1);catsUi()}catch(e){}
   var onlyOther=pk.options.length===1&&pk.options[0].value==="x";
-  if(i===2||onlyOther){pk.value="x";pko.classList.remove("hide");pk.dispatchEvent(new Event("change"));try{pko.focus()}catch(e){}}
+  /* 28-12-2026: «سلم واستلم» (1) زي «أخرى» (2): خانة المكان تظهر وزرار التالي، ومايتختارش أول متجر في الخلفية */
+  pko.placeholder=i===1?(LANG==="en"?"Pick up from where? Type the place name":"من وين نستلم؟ اكتب اسم المكان"):t("pko");   /* PKO1_TXT */
+  if(i===1||i===2||onlyOther){pk.value="x";pko.classList.remove("hide");pk.dispatchEvent(new Event("change"));try{pko.focus()}catch(e){}}
   else{if(pk.value==="x"&&!pko.value.trim()&&pk.options.length>1){pk.selectedIndex=0;pk.dispatchEvent(new Event("change"))}}
   try{feeUpd()}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".wtile");if(b)setTimeout(apply,0)});
