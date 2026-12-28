@@ -1895,12 +1895,13 @@ lbl();setTimeout(function(){load(function(){lbl();feat()})},300);
 <script>
 /* ===== إنستاباي (ملف VfCash.gs): الاختيار بيظهر بس لو رقم إنستاباي بتاع واصل متحط ===== */
 (function(){
-  var VFT=["📱 إنستاباي: لما المندوب يوصلك، هيظهرلك في صفحة التتبع رقم إنستاباي بتاع واصل والمبلغ بالظبط. حوّل وارفع صورة التحويل، والمندوب هيسلّمك الطلب.","📱 InstaPay: when the courier arrives, the tracking page shows Wasel's InstaPay number and the exact amount. Transfer, upload the screenshot, and the courier hands you the order."];
-  function ui(){var p=document.getElementById("pay"),w=/فودافون|إنستاباي/.test(p.value),n=document.getElementById("vfn"),c=document.getElementById("cashn");
-    n.textContent=VFT[(typeof LANG!=="undefined"&&LANG==="en")?1:0];n.classList.toggle("hide",!w);if(c)c.classList.toggle("hide",w)}
-  try{google.script.run.withSuccessHandler(function(c){if(!c||!c.on)return;var p=document.getElementById("pay");
-    if([].some.call(p.options,function(o){return /فودافون|إنستاباي/.test(o.value)}))return;
-    var o=document.createElement("option");o.value="إنستاباي - INSTAPAY";o.textContent="📱 إنستاباي - InstaPay";p.appendChild(o);
+  var VFT=["📱 إنستاباي: لما المندوب يوصلك، هيظهرلك في صفحة التتبع رقم إنستاباي بتاع واصل والمبلغ بالظبط. حوّل وارفع صورة التحويل، والمندوب هيسلّمك الطلب.","📱 InstaPay: when the courier arrives, the tracking page shows Wasel's InstaPay number and the exact amount. Transfer, upload the screenshot, and the courier hands you the order."],VCT=["📱 فودافون كاش: لما المندوب يوصلك، هيظهرلك في صفحة التتبع رقم فودافون كاش بتاع واصل والمبلغ بالظبط. حوّل وارفع صورة التحويل، والمندوب هيسلّمك الطلب.","📱 Vodafone Cash: when the courier arrives, the tracking page shows Wasel's Vodafone Cash number and the exact amount. Transfer, upload the screenshot, and the courier hands you the order."];
+  function ui(){var p=document.getElementById("pay"),v=/فودافون/.test(p.value),w=v||/إنستاباي/.test(p.value),n=document.getElementById("vfn"),c=document.getElementById("cashn");
+    n.textContent=(v?VCT:VFT)[(typeof LANG!=="undefined"&&LANG==="en")?1:0];n.classList.toggle("hide",!w);if(c)c.classList.toggle("hide",w)}
+  try{google.script.run.withSuccessHandler(function(c){if(!c||!(c.on||c.vc))return;var p=document.getElementById("pay");
+    function add(v,tx){if([].some.call(p.options,function(o){return o.value===v}))return;var o=document.createElement("option");o.value=v;o.textContent=tx;p.appendChild(o)}
+    if(c.on)add("إنستاباي - INSTAPAY","📱 إنستاباي - InstaPay");
+    if(c.vc)add("فودافون كاش - VODAFONE CASH","📱 فودافون كاش - Vodafone Cash");
     p.addEventListener("change",ui);ui()}).withFailureHandler(function(){}).vfConfig()}catch(e){}
 })();
 </script>
