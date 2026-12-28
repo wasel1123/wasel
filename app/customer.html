@@ -2805,6 +2805,25 @@ function shown(id){var e=document.getElementById(id);return !!(e&&!e.classList.c
 setTimeout(function(){hit("open")},2000);
 var iv=setInterval(function(){if(shown("wz2"))hit("place");if(shown("wz3"))hit("items");if(sent.place&&sent.items)clearInterval(iv)},1500);
 var go=document.getElementById("go");if(go)go.addEventListener("click",function(){hit("last")},true);
+/* ⚠️ 28-12-2026 (علي): لو العميل داس «إرسال الطلب» وظهرله خطأ أو الصفحة وقفت، الإدارة بيوصلها تنبيه بالسبب (من غير اسم ولا رقم) */
+var at=0,last="";
+function tx(k){try{return typeof t==="function"?String(t(k)):""}catch(e){return ""}}
+function ctx(k,m){var g=function(i){var e=document.getElementById(i);return e?String(e.value||""):""};var pk=g("pk");
+  return {k:k,m:String(m||"").slice(0,200),d:g("dm"),s:pk==="x"?g("pko").slice(0,60):pk,g:(typeof COORD!=="undefined"&&!!COORD)||/-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(g("dl")),a:/WaselApp/i.test(navigator.userAgent)}}
+function err(k,m){if(!m||m===last)return;last=m;try{localStorage.setItem("werr",String(Date.now()))}catch(e){}
+  try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).visitHit(dev,"err",ctx(k,m))}catch(e){}}
+function fix(){var w=0;try{w=+localStorage.getItem("werr")||0;localStorage.removeItem("werr")}catch(e){}
+  if(w&&Date.now()-w<7200000){try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).visitHit(dev,"fix")}catch(e){}}}
+if(go)go.addEventListener("click",function(){at=Date.now();last=""},true);
+var mg=document.getElementById("msg");
+if(mg&&window.MutationObserver)new MutationObserver(function(){
+  if(!at||Date.now()-at>90000)return;
+  var s=String(mg.firstChild&&mg.firstChild.nodeType===3?mg.firstChild.nodeValue:mg.textContent||"").trim();if(!s)return;
+  var snd=tx("sending"),got=tx("got");
+  if(snd&&s===snd)return;
+  if(got&&s.indexOf(got)===0){at=0;fix();return}
+  err(s===tx("fail")?"net":"msg",s)}).observe(mg,{childList:true,characterData:true,subtree:true});
+window.addEventListener("error",function(e){if(at&&Date.now()-at<15000)err("js",(e&&e.message)||"خطأ في الصفحة")});
 })();
 </script>
 <style>
