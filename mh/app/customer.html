@@ -1794,7 +1794,9 @@ function pick(o,q){
   if(at>=0)Array.prototype.splice.apply(cur,[at,0].concat(ln));else cur=cur.concat(ln);
   it.value=cur.join("\n");
   it.rows=Math.max(it.rows||3,Math.min(12,cur.length+1));
-  setTimeout(function(){pk.scrollIntoView({behavior:"smooth",block:"center"})},150)}
+  /* 28-12-2026 (علي): بعد ما العرض يتحط، يروح لخطوة «طلبك إيه؟» على طول بدل ما يفضل في الخطوة الأولى */
+  setTimeout(function(){try{var w1=$("wz1"),nx=document.querySelector('#wz1 .wzn [data-k="nx"]');if(w1&&nx&&!w1.classList.contains("hide"))nx.click()}catch(eN){}
+    setTimeout(function(){try{it.scrollIntoView({behavior:"smooth",block:"center"})}catch(eS){}},250)},150)}
 function chips(){var c=$("uoch");c.textContent="";if(!L||!L.length){c.classList.add("hide");return}
   var have={};L.forEach(function(o){have[o.cat||"أخرى"]=1});var cats=Object.keys(have);
   if(cats.length<2){c.classList.add("hide");CAT="";return}c.classList.remove("hide");
