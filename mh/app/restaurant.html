@@ -355,7 +355,7 @@ function render(r){
   if(!r||!r.ok){logout(A(r&&r.msg));return}
   LAST=r;SKEW=(r.now||Date.now())-Date.now();
   $("login").classList.add("hide");$("app").classList.remove("hide");$("out").classList.remove("hide");$("snd").classList.remove("hide");sndBtn();hint();
-  $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;
+  $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;window.RLOGO=r.logo||"";try{window.wLogo&&wLogo()}catch(eL){}
   checkNew(r);
   var st=$("stat");st.textContent="";var g=el("div","stats");
   [[A("بانتظار ردك"),waiting(r).length],[A("قيد التجهيز"),(r.active||[]).filter(function(o){return o.rst==="مقبول"}).length],[A("سُلّمت اليوم"),r.doneToday||0]].forEach(function(x){var b=el("div");b.appendChild(el("b",null,String(x[1])));b.appendChild(el("span",null,x[0]));g.appendChild(b)});
@@ -566,7 +566,7 @@ var _lo=logout;window.logout=logout=function(m){OFONLY=false;document.body.class
 window.ofTry=function(code,r0){call("restOfferLogin",[code],function(r){if(!(r&&r.ok)){_lo(A((r&&r.msg)||(r0&&r0.msg)));return}
  OFONLY=true;CODE=code;try{localStorage.setItem("rc",code)}catch(e){}$("lmsg").textContent="";$("code").value="";clearInterval(timer);
  document.body.classList.add("ofonly");$("login").classList.add("hide");$("app").classList.remove("hide");$("out").classList.remove("hide");
- $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;tab("f")},function(){_lo(A("تعذر الاتصال"))})};
+ $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;window.RLOGO=r.logo||"";try{window.wLogo&&wLogo()}catch(eL){}tab("f")},function(){_lo(A("تعذر الاتصال"))})};
 function clr(){OFIMG="";$("ofPv").textContent=A("📷 اختر صورة العرض");$("ofT").value="";$("ofD").value="";$("ofE").value="";$("ofS").value=""}
 $("ofPv").onclick=function(){$("ofFile").click()};
 $("ofFile").onchange=function(){var fl=this.files&&this.files[0];this.value="";if(!fl)return;say("⏳ "+A("جاري تجهيز الصورة..."));
@@ -619,8 +619,14 @@ css+='.tabs{display:none!important}body:not(.sec-o):not(.sec-loc) #locCard{displ
 'body.ofonly #sdr .it:not([data-k="f"]):not(.out){display:none}body.ofonly #sbS{display:none}';
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 /* الشريط اللي فوق + القايمة */
-var bar=document.createElement("div");bar.id="sbar";bar.innerHTML='<button type="button" id="sbBtn" aria-label="menu">☰</button><div id="sbT"></div><div id="sbS"></div>';
+var bar=document.createElement("div");bar.id="sbar";bar.innerHTML='<button type="button" id="sbBtn" aria-label="menu">☰</button><span id="sbL"></span><div id="sbN"><b id="sbNm"></b><div id="sbT"></div></div><div id="sbS"></div>';
 var app=$("app");app.insertBefore(bar,app.firstChild);
+/* 29-12-2026 (علي): لوجو المطعم واسمه في الشريط اللي فوق، والقسم تحت الاسم. من غير لوجو: أول حرف في دايرة خضرا */
+(function(){var c=document.createElement("style");c.textContent='#sbL{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:2px solid #f2b632;background:var(--br);color:#fff;display:none;align-items:center;justify-content:center;font-weight:800;font-size:18px;overflow:hidden}#sbL img{width:100%;height:100%;object-fit:cover;background:#fff}#sbN{flex:1;min-width:0;line-height:1.25}#sbNm{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbNm:empty{display:none}#sbNm:not(:empty)+#sbT{font-size:12px;font-weight:700;color:var(--mu)}';document.head.appendChild(c)})();
+window.wLogo=function(){var nm=($("who").textContent||"").trim(),L=$("sbL");$("sbNm").textContent=nm;L.textContent="";if(!nm){L.style.display="none";return}L.style.display="flex";
+ var u=window.RLOGO||"";function ini(){L.textContent="";L.appendChild(document.createTextNode(nm.charAt(0)))}
+ if(/^https:\/\//.test(u)){var im=document.createElement("img");im.alt="";im.onerror=ini;im.src=u;L.appendChild(im)}else ini()};
+try{wLogo()}catch(e){}
 var dim=document.createElement("div");dim.id="sdim";document.body.appendChild(dim);
 var dr=document.createElement("nav");dr.id="sdr";document.body.appendChild(dr);
 function draw(){dr.textContent="";dr.appendChild(el("div","nm",$("who").textContent||A("القايمة")));
@@ -645,7 +651,7 @@ try{new MutationObserver(stat).observe($("opT"),{childList:true,characterData:tr
 var NW=0;
 function badge(){var b=$("sbBtn"),old=b.querySelector(".sbadge");if(old)b.removeChild(old);if(NW)b.appendChild(el("span","sbadge",String(NW)));if(dr.className==="on")draw()}
 var _r=window.render;if(typeof _r==="function")window.render=render=function(r){var x=_r.apply(this,arguments);try{NW=(r&&r.ok)?waiting(r).length:0;badge();if(!$("sbS").textContent&&!document.body.classList.contains("ofonly")&&!MENU&&CODE){loadMenu()}}catch(e){}return x};
-var _lo=window.logout;window.logout=logout=function(m){shut();NW=0;try{badge()}catch(e){}EDITFROM="";$("sbS").textContent="";_lo(m);setSec("o")};
+var _lo=window.logout;window.logout=logout=function(m){shut();NW=0;try{badge()}catch(e){}EDITFROM="";$("sbS").textContent="";_lo(m);window.RLOGO="";try{$("who").textContent="";wLogo()}catch(e){}setSec("o")};
 try{var _sl=setLang;window.setLang=setLang=function(g){_sl(g);setSec(SEC);if(dr.className==="on")draw()}}catch(e){}
 setSec("o");
 })();
