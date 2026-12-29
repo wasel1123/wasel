@@ -251,7 +251,7 @@ main label:not(.chk):not(.lr):not(.mu):not(:has(input)){display:inline-block;wid
 html.dk main label:not(.chk):not(.lr):not(.mu):not(:has(input)){color:#06201d!important;text-shadow:none}
 button:active{transform:scale(.97)}
 @keyframes wrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-main>*{animation:wrise .45s ease both}
+main>*{animation:wrise .45s ease backwards}
 main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(n+4){animation-delay:.18s}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
 
@@ -471,7 +471,7 @@ locWait:["⏳ بنحدد مكانك...","⏳ Getting your location..."],locSlow:
 locReqT:["مشاركة الموقع إلزامية لاستقبال الطلبات: تظهر لك الطلبات وتقدر تقبلها بعد ما موقعك يوصل للإدارة.","Location sharing is required to receive orders: orders appear and you can accept them once your location reaches admin."],locNeed:["📍 شغّل مشاركة الموقع علشان تظهرلك الطلبات","📍 Turn on location sharing to see available orders"],
 walB:["💰 محفظتي","💰 My wallet"],walT:["💰 محفظتي","💰 My wallet"],walPos:["أجرتك من الطلبات اللي اتحوّلت (الفلوس عند التطبيق)","Your fees from transfer orders (money held by the app)"],walNeg:["فلوس مطلوب تسلّمها من الطلبات الكاش","Amounts to hand over from cash orders"],walSet:["تسويات مع الإدارة","Settlements with admin"],walEq:["رصيدك الآن","Your balance now"],
 walNote:["في الطلب الكاش: المبلغ كله معك وتحتفظ بأجرك، والمبلغ المطلوب تسليمه بيتحسب في رصيدك. في الحوالة: المبلغ يصل للتطبيق ويُضاف أجرك لرصيدك.","Cash order: you hold all the money and keep your fee; the amount to hand over is counted in your balance. Transfer order: the app receives the money and your fee is added to your balance."],
-walAcc:["🏦 بيانات حسابك لتحويل مستحقاتك","🏦 Your account for payouts"],walHolder:["اسم صاحب الحساب (كما في البنك)","Account holder name (as in the bank)"],walHolderP:["مثال: أحمد محمد علي","e.g. Ahmed Mohammed Ali"],walIban:["الآيبان (IBAN)","IBAN"],walStc:["رقم إنستاباي (اختياري)","InstaPay number (optional)"],walKeep:["سيبه فاضي علشان يفضل القديم","Leave empty to keep the saved one"],
+walAcc:["🏦 بيانات حسابك لتحويل مستحقاتك","🏦 Your account for payouts"],walHolder:["اسم صاحب الحساب (كما في البنك)","Account holder name (as in the bank)"],walHolderP:["مثال: أحمد محمد علي","e.g. Ahmed Mohammed Ali"],walIban:["الآيبان البنكي (اختياري)","Bank IBAN (optional)"],walStc:["رقم إنستاباي (اختياري)","InstaPay number (optional)"],walKeep:["سيبه فاضي علشان يفضل القديم","Leave empty to keep the saved one"],
 walSave:["حفظ بيانات الحساب","Save account details"],walEdit:["تعديل بيانات الحساب","Edit account details"],walSaved:["✓ بيانات حسابك اتحفظت","✓ Your account details were saved"],walPriv:["بياناتك بتتستخدم بس علشان نحوّلك فلوسك، ومحدش بيشوفها غير الإدارة. مش بنعرض الرقم كله هنا.","Your details are used only to pay you and are visible to admin only. The full number is never shown here."],
 walList:["آخر الحركات","Recent activity"],walNone:["مفيش حركات لسه","No activity yet"],walNoPay:["الفلوس متاخدتش: من غير أجر","Money not received: no fee"],walCashN:["كاش: الفلوس معاك وأجرتك بتاعتك","Cash: you hold the money and keep your fee"],walTrN:["حوالة: المبلغ عند التطبيق ويُضاف أجرك لرصيدك","Transfer: the app holds the money and your fee is added to your balance"],walSettle:["تسوية مع الإدارة","Settlement with admin"],walIn:["سلّمت فلوس للإدارة","You handed money to admin"],walOut:["استلمت فلوس من التطبيق","You received money from the app"]
 };
@@ -925,7 +925,7 @@ function showWal(w){
     if(!x[1])return;var r=el("div","row");r.appendChild(el("b",null,x[0]));var sp=el("span",null,x[1]);sp.style.direction="ltr";sp.style.display="inline-block";r.appendChild(sp);ac.appendChild(r)})}
   var form=el("div",a.has&&!WALF?"hide":"");
   var h=field(form,t("walHolder"),"text",a.holder||"",t("walHolderP"));h.maxLength=60;
-  var ib=field(form,t("walIban"),"text","",a.has?t("walKeep"):"SA00 0000 0000 0000 0000 0000");ib.style.direction="ltr";ib.autocomplete="off";ib.maxLength=40;
+  var ib=field(form,t("walIban"),"text","",a.has?t("walKeep"):"EG00 0000 0000 0000 0000 0000 0000 0");ib.style.direction="ltr";ib.autocomplete="off";ib.maxLength=40;
   var st=field(form,t("walStc"),"tel","",a.has?t("walKeep"):"01xxxxxxxxx");st.style.direction="ltr";st.autocomplete="off";st.maxLength=14;
   var msg=el("div","sub");
   form.appendChild(btn(t("walSave"),"",function(x){walSave(h.value,ib.value,st.value,x,msg)}));
