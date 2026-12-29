@@ -961,7 +961,7 @@ function send(){
       var ln=document.createElement("small");ln.style.display="block";ln.textContent=r.free?t("loyFree"):t("loyNote");m.appendChild(ln);
       /* عرض الويكند: الخصم اللي انطبق، أو «طلبك الجاي علينا» بعد أول طلب */
       if(r.wk&&(r.wk.w>0||r.wk.next)){var wl=document.createElement("small"),en=LANG==="en";wl.style.cssText="display:block;margin-top:6px;color:#15803d;font-weight:700";
-        wl.textContent=r.wk.w>0&&r.wk.k==="عصرية"?(en?"☕ Wasel afternoon: "+r.wk.w+" SAR off delivery":"☕ عصرية واصل: خصم "+r.wk.w+" ريال على التوصيل"):r.wk.w>0?(en?"🌙 Weekend offer: "+r.wk.w+" SAR off delivery"+(r.wk.min>0?" (if your bill is "+r.wk.min+" SAR or more)":""):"🌙 عرض الويكند: خصم "+r.wk.w+" ريال على التوصيل"+(r.wk.min>0?" (لو فاتورتك "+r.wk.min+" ريال وفوق)":""))
+        wl.textContent=r.wk.w>0&&r.wk.k==="عصرية"?(en?"☕ Wasel afternoon: "+r.wk.w+" SAR off delivery":"☕ عصرية واصل: خصم "+r.wk.w+" ريال على التوصيل"):r.wk.w>0&&r.wk.k==="أول طلب"?(en?"🎉 First-order offer: "+r.wk.w+" SAR off delivery":"🎉 عرض أول طلب: خصم "+r.wk.w+" ريال على التوصيل"):r.wk.w>0?(en?"🌙 Weekend offer: "+r.wk.w+" SAR off delivery"+(r.wk.min>0?" (if your bill is "+r.wk.min+" SAR or more)":""):"🌙 عرض الويكند: خصم "+r.wk.w+" ريال على التوصيل"+(r.wk.min>0?" (لو فاتورتك "+r.wk.min+" ريال وفوق)":""))
           :(en?"🎁 Your next order until "+r.wk.untilE+" has free delivery":"🎁 طلبك الجاي لين "+r.wk.until+" توصيله علينا");
         m.appendChild(wl)}
       $("loyc").checked=false;LOYP="";setTimeout(loyGet,2500);
