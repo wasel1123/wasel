@@ -355,7 +355,7 @@ function render(r){
   if(!r||!r.ok){logout(A(r&&r.msg));return}
   LAST=r;SKEW=(r.now||Date.now())-Date.now();
   $("login").classList.add("hide");$("app").classList.remove("hide");$("out").classList.remove("hide");$("snd").classList.remove("hide");sndBtn();hint();
-  $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;window.RLOGO=r.logo||"";try{window.wLogo&&wLogo()}catch(eL){}
+  $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;if(r.logo)window.RLOGO=r.logo;try{window.wLogo&&wLogo()}catch(eL){}
   checkNew(r);
   var st=$("stat");st.textContent="";var g=el("div","stats");
   [[A("بانتظار ردك"),waiting(r).length],[A("قيد التجهيز"),(r.active||[]).filter(function(o){return o.rst==="مقبول"}).length],[A("سُلّمت اليوم"),r.doneToday||0]].forEach(function(x){var b=el("div");b.appendChild(el("b",null,String(x[1])));b.appendChild(el("span",null,x[0]));g.appendChild(b)});
@@ -479,7 +479,7 @@ function logout(m){
 function start(code){
   CODE=code;
   call("restaurantLogin",[code],function(r){
-    if(r&&r.ok){try{localStorage.setItem("rc",code)}catch(e){}$("lmsg").textContent="";$("code").value="";load();clearInterval(timer);timer=setInterval(load,8000)}
+    if(r&&r.ok){window.RLOGO=r.logo||"";try{localStorage.setItem("rc",code)}catch(e){}$("lmsg").textContent="";$("code").value="";load();clearInterval(timer);timer=setInterval(load,8000)}
     else if(typeof ofTry==="function")ofTry(code,r);else logout(A(r&&r.msg))},function(){logout(A("تعذر الاتصال"))})}
 $("in").onclick=function(){var c=$("code").value.trim();if(c)start(c)};
 $("code").onkeydown=function(e){if(e.key==="Enter")$("in").onclick()};
@@ -566,7 +566,7 @@ var _lo=logout;window.logout=logout=function(m){OFONLY=false;document.body.class
 window.ofTry=function(code,r0){call("restOfferLogin",[code],function(r){if(!(r&&r.ok)){_lo(A((r&&r.msg)||(r0&&r0.msg)));return}
  OFONLY=true;CODE=code;try{localStorage.setItem("rc",code)}catch(e){}$("lmsg").textContent="";$("code").value="";clearInterval(timer);
  document.body.classList.add("ofonly");$("login").classList.add("hide");$("app").classList.remove("hide");$("out").classList.remove("hide");
- $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;window.RLOGO=r.logo||"";try{window.wLogo&&wLogo()}catch(eL){}tab("f")},function(){_lo(A("تعذر الاتصال"))})};
+ $("who").textContent=r.name;$("rn").textContent=A("واصل | ")+r.name;if(r.logo)window.RLOGO=r.logo;try{window.wLogo&&wLogo()}catch(eL){}tab("f")},function(){_lo(A("تعذر الاتصال"))})};
 function clr(){OFIMG="";$("ofPv").textContent=A("📷 اختر صورة العرض");$("ofT").value="";$("ofD").value="";$("ofE").value="";$("ofS").value=""}
 $("ofPv").onclick=function(){$("ofFile").click()};
 $("ofFile").onchange=function(){var fl=this.files&&this.files[0];this.value="";if(!fl)return;say("⏳ "+A("جاري تجهيز الصورة..."));
