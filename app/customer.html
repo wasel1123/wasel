@@ -552,6 +552,7 @@ function wNewSpl(sp){
 <div id="hasr" class="asr hide" role="button" tabindex="0"></div>
 <div id="hfeat" class="hfeat hide"></div>
 <div id="hwk" class="hwk hide"><b id="hwkt"></b><small id="hwks"></small><div id="hwkl"></div></div>
+<div id="hdeal" class="hdeal hide"><div class="hnh"><b id="hdt"></b><button type="button" id="hda"></button></div><div id="hdl" class="hnl"></div></div>
 <div id="hnew" class="hnew hide"><div class="hnh"><b id="hnt"></b><small id="hns"></small></div><div id="hnl" class="hnl"></div></div>
 <button type="button" id="hwn" class="hwn hide"><b id="hwnt"></b><small id="hwns"></small></button>
 <div class="card">
@@ -1803,6 +1804,15 @@ html.dk .hnp b{color:#4ade80}
 .hwn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;padding:12px 14px!important;border-radius:14px!important;background:var(--card,#fff)!important;color:inherit!important;border:1px solid rgba(0,0,0,.08)!important;text-align:start}
 .hwn b{font-size:15px}.hwn small{color:var(--mu);font-size:12px}.hwn.hide{display:none!important}
 .uodprice s.uowas{font-size:15px;color:var(--mu);margin-inline-start:8px}.uodprice .uooff{background:#fdecea;color:#a32d2d;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800;margin-inline-start:8px}
+/* 29-12-2026 (علي): شريط «بوكسات وعروض المطاعم» */
+.hdeal{margin:0 0 12px}.hdeal .hnh button{margin:0 0 0 0!important;margin-inline-start:auto!important;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:6px 4px!important;color:var(--br)!important;font-size:14px;font-weight:800}
+html.dk .hdeal .hnh button{color:#5eead4!important}
+.dlh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#0e4f4c;color:#fff;position:sticky;top:0;z-index:2}.dlh b{font-size:18px}.dlh .uodback{position:static;flex:none}
+.dll{padding:12px;display:grid;gap:8px}
+.dlr{display:flex;gap:10px;align-items:center;background:var(--card,#fff);border:1px solid var(--ln);border-radius:14px;padding:8px;cursor:pointer;text-align:start}
+.dlr .im{flex:0 0 74px;height:74px;border-radius:10px;overflow:hidden;background:#f3e9d6}.dlr .im img{width:100%;height:100%;object-fit:cover;display:block}
+.dlr .tx{flex:1;min-width:0;display:grid;gap:2px}.dlr small{color:var(--mu);font-size:12px}.dlr .ti{font-size:14px;font-weight:700;line-height:1.4}.dlr .pr{color:#15803d;font-size:16px;font-weight:900}html.dk .dlr .pr{color:#4ade80}
+.dlr .hngo{width:auto!important;margin:0!important;flex:none;padding:8px 14px!important}
 </style>
 <script>
 /* ===== «وش الجديد؟ 👀» (ملف Offers.gs): إضافة فقط، مش بتغيّر أي حاجة في الطلب ===== */
@@ -1828,7 +1838,7 @@ function lbl(){$("uobt").textContent=ut("t");$("uott").textContent=ut("t");$("uo
 function hw(){var b=$("hwn");if(!b)return;var n=L&&L.length;b.classList.toggle("hide",!n);if(!n)return;$("hwnt").textContent=ut("t");$("hwns").textContent=ut("cnt").replace("{n}",n)+" ›"}
 /* 24-12-2026: «🆕 نازل جديد» (kind=new) بيتفصل عن العروض وبيظهر في شريطه في الرئيسية */
 function sp(a){var N=[],O=[];(a||[]).forEach(function(o){if(o)(o.kind==="new"?N:O).push(o)});try{homeNew(N)}catch(eN){}return O}
-function load(cb){try{google.script.run.withSuccessHandler(function(r){L=sp((r&&r.ok&&r.list)||[]);try{if(r&&r.ok)localStorage.setItem("wofc",JSON.stringify({t:Date.now(),l:r.list||[]}))}catch(eC){}lbl();cb&&cb()}).withFailureHandler(function(){L=L||[];cb&&cb()}).offersList()}catch(e){L=[];cb&&cb()}}
+function load(cb){try{google.script.run.withSuccessHandler(function(r){L=sp((r&&r.ok&&r.list)||[]);try{if(r&&r.ok)localStorage.setItem("wofc",JSON.stringify({t:Date.now(),l:r.list||[],d:r.deals||[]}))}catch(eC){}try{if(r&&r.ok)homeDeals(r.deals)}catch(eD){}lbl();cb&&cb()}).withFailureHandler(function(){L=L||[];cb&&cb()}).offersList()}catch(e){L=[];cb&&cb()}}
 function ch(o){return (o.store||"؟").replace(/^(مطعم|كافيه|مقهى|أسواق|صيدليات)\s+/,"").charAt(0)}
 function logoEl(o,cls){var lg=el("div",cls||"uolg");if(o.logo){var im=el("img");im.src=o.logo;im.alt="";im.loading="lazy";im.onerror=function(){lg.textContent=ch(o)};lg.appendChild(im)}else lg.textContent=ch(o);return lg}
 function img(src,cls){var im=el("img",cls);im.src=src;im.alt="";im.loading="lazy";im.onerror=function(){im.remove()};return im}
@@ -1913,7 +1923,7 @@ function open(){var dw=$("cdw");if(dw&&dw.classList.contains("open")){dw.classLi
 function close(){dClose();sh.classList.add("hide")}
 $("uob").onclick=open;$("uox").onclick=close;
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(DT.classList.contains("open"))dClose();else if(!sh.classList.contains("hide"))close()});
-var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){lbl();try{homeNew(NW)}catch(eN){}if(!sh.classList.contains("hide"))draw()},100)});
+var lb=$("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){lbl();try{homeNew(NW);dDraw()}catch(eN){}if(!sh.classList.contains("hide"))draw()},100)});
 /* العروض المميزة في الصفحة الرئيسية: سلايدر صغير بيتقلب لوحده، والضغط بيفتح تفاصيل العرض */
 var HF=null;
 function homeFeat(A){var h=$("hfeat");if(!h)return;clearInterval(HF);h.textContent="";
@@ -1954,8 +1964,43 @@ function homeNew(A){NW=A||[];var h=$("hnew"),l=$("hnl");if(!h||!l)return;l.textC
     bd.appendChild(el("div","hnm",o.ends?ut("til")+fd(o.ends):ut("nwf")+(ago(o)?" · "+ago(o):"")));
     var go=el("button","hngo",o.amt?ut("nwob").replace("{p}",o.price):ut("nwo"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};bd.appendChild(go);
     c.appendChild(bd);c.onclick=function(){dOpen(o)};l.appendChild(c)})}
+/* 29-12-2026 (علي): «بوكسات وعروض المطاعم» من المنيو (offersList ← deals، تبويب «عروض المنيو»). بيظهر بس اللي سعره متأكد وله صورة حقيقية */
+var DL=[],DIM={},DQ=0;
+var DX={t:["🔥 بوكسات وعروض المطاعم","🔥 Restaurant boxes and deals"],all:["الكل ‹","All ›"],h:["عروض المطاعم","Restaurant deals"],n:["السعر من منيو المطعم، ورسوم التوصيل بتتحسب بعد ما تحدد مكانك.","Price is from the restaurant's menu. Delivery is added once you set your location."],o:["اطلبه","Order"]};
+function dx(k){return DX[k][LANG==="en"?1:0]}
+function dKey(o){return o.r+"|"+o.s+"|"+o.b}
+function dPr(o){return o.p+t("menuSar")}
+function dReady(){return DL.filter(function(o){return o.i||DIM[dKey(o)]}).map(function(o){return {store:o.r,pick:o.pick,title:o.n,price:dPr(o),img:o.i||DIM[dKey(o)]}})}
+function homeDeals(A){DL=Array.isArray(A)?A:[];var q=++DQ,need={};dDraw();
+  DL.forEach(function(o){if(!o.i&&!DIM[dKey(o)])need[o.r]=1});
+  Object.keys(need).forEach(function(r){try{google.script.run.withSuccessHandler(function(m){if(!m||!m.ok)return;
+    (m.sections||[]).forEach(function(s){(s.items||[]).forEach(function(it){if(it.img&&it.img.charAt(0)!=="@")DIM[r+"|"+s.sec+"|"+it.n]=it.img})});if(q===DQ)dDraw()}).withFailureHandler(function(){}).getMenu(r)}catch(e){}})}
+/* كل يوم المطاعم بتتبدل، ومن كل مطعم عرض واحد في الشريط */
+function dDay(){return Math.floor((Date.now()+2*3600*1000)/864e5)}
+function dStrip(){var by={},ks=[],d=dDay();dReady().forEach(function(o){if(!by[o.store]){by[o.store]=[];ks.push(o.store)}by[o.store].push(o)});ks.sort();
+  var k=ks.length?d%ks.length:0;return ks.slice(k).concat(ks.slice(0,k)).map(function(s){return by[s][d%by[s].length]})}
+function dDraw(){var h=$("hdeal"),l=$("hdl");if(!h||!l)return;var A=dStrip();l.textContent="";h.classList.toggle("hide",!A.length);if(!A.length)return;
+  $("hdt").textContent=dx("t");var al=$("hda");al.textContent=dx("all");al.onclick=dAll;
+  A.slice(0,12).forEach(function(o){var c=el("div","hnc"),im=el("div","hni");im.appendChild(img(o.img));c.appendChild(im);
+    var bd=el("div","hnb"),nm=el("div","hnn");nm.appendChild(el("span",null,o.store));bd.appendChild(nm);bd.appendChild(el("div","hnx",o.title));
+    var pp=el("div","hnp");pp.appendChild(el("b",null,o.price));bd.appendChild(pp);
+    var go=el("button","hngo",dx("o"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};bd.appendChild(go);
+    c.appendChild(bd);c.onclick=function(){dOne(o)};l.appendChild(c)})}
+function dShow(){DT.classList.add("open");DT.setAttribute("aria-hidden","false");DT.scrollTop=0}
+function dAll(){DC.textContent="";var hd=el("div","dlh"),bk=el("button","uodback","›");bk.type="button";bk.onclick=dClose;hd.appendChild(bk);hd.appendChild(el("b",null,dx("h")));DC.appendChild(hd);
+  var l=el("div","dll");dReady().forEach(function(o){var r=el("div","dlr"),im=el("div","im"),tx=el("div","tx");im.appendChild(img(o.img));r.appendChild(im);
+    tx.appendChild(el("small",null,o.store));tx.appendChild(el("div","ti",o.title));tx.appendChild(el("div","pr",o.price));r.appendChild(tx);
+    var go=el("button","hngo",dx("o"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};r.appendChild(go);r.onclick=function(){dOne(o,1)};l.appendChild(r)});
+  DC.appendChild(l);dShow()}
+function dOne(o,back){DC.textContent="";var top=el("div","uodimg");top.appendChild(img(o.img));var bk=el("button","uodback","›");bk.type="button";bk.onclick=back?dAll:dClose;top.appendChild(bk);DC.appendChild(top);
+  var b=el("div","uodbody");b.appendChild(el("div","uodk",o.store));b.appendChild(el("div","uodti",o.title));
+  var pr=el("div","uodprice");pr.appendChild(el("span","p",o.price));b.appendChild(pr);b.appendChild(el("div","uodk",dx("n")));
+  var Q=1,qw=el("div","uoqty"),qb=el("div","w"),qm=el("button",null,"➖"),qn=el("span","n","1"),qp=el("button",null,"➕");qm.type=qp.type="button";
+  function qs(){qn.textContent=Q;qm.disabled=Q<=1;qp.disabled=Q>=10}qm.onclick=function(){if(Q>1){Q--;qs()}};qp.onclick=function(){if(Q<10){Q++;qs()}};qs();
+  qb.appendChild(qm);qb.appendChild(qn);qb.appendChild(qp);qw.appendChild(el("b",null,ut("qty")));qw.appendChild(qb);b.appendChild(qw);
+  var go=el("button","uogo",ut("go"));go.type="button";go.onclick=function(){pick(o,Q)};b.appendChild(go);DC.appendChild(b);dShow()}
 /* العروض بتظهر على طول من آخر نسخة محفوظة على الجهاز، وبعدها بتتحدث من السيرفر */
-try{var oc=JSON.parse(localStorage.getItem("wofc")||"null");if(oc&&oc.l&&Date.now()-oc.t<12*3600*1000){L=sp(oc.l);feat()}}catch(eC){}
+try{var oc=JSON.parse(localStorage.getItem("wofc")||"null");if(oc&&oc.l&&Date.now()-oc.t<12*3600*1000){L=sp(oc.l);feat();homeDeals(oc.d)}}catch(eC){}
 lbl();setTimeout(function(){load(function(){lbl();feat()})},300);
 })();
 </script>
@@ -2743,7 +2788,9 @@ body.wfocus.wstep1 #hfeat:not(.hide){display:block!important}
 /* لافتة العرض (عرض الويكند / آخر الشهر) تظهر في الخطوة الأولى بس (06-12-2026) */
 body.wfocus.wstep1 #offer:not(.hide){display:block!important}
 /* 25-12-2026 (علي): «نازل جديد» و«عروض توصيل واصل» يظهروا في الخطوة الأولى بس، ولما العميل يختار يختفوا */
-.hwk.hide,.hnew.hide{display:none!important}
+.hwk.hide,.hnew.hide,.hdeal.hide{display:none!important}
+body.wfocus #hdeal{display:none!important}
+body.wfocus.wstep1 #hdeal:not(.hide){display:block!important}
 body.wfocus #hnew,body.wfocus #hwk,body.wfocus #hwn{display:none!important}
 body.wfocus.wstep1 #hwn:not(.hide){display:flex!important}
 body.wfocus.wstep1 #hnew:not(.hide){display:block!important}
