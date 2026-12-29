@@ -629,7 +629,7 @@ var N=[["حي الملك فهد","Al Malik Fahd"],["حي الملك خالد","A
 function $(i){return document.getElementById(i)}
 // رابط صفحة التتبّع داخل التطبيق المغلِّف (يبقى العميل داخل واصل ولا يخرج لصفحة جوجل الخام)
 var WRAP="https://wasel1123.github.io/wasel/";
-function trackUrl(no){return WRAP+"?page=track"+(no?"&o="+encodeURIComponent(no):"")}
+function trackUrl(no){if(/\/app\/customer\.html$/.test(location.pathname))return location.href.replace(/customer\.html.*$/,"track.html")+(no?"?o="+encodeURIComponent(no):"");return WRAP+"?page=track"+(no?"&o="+encodeURIComponent(no):"")}
 $("trk").href=trackUrl("");
 // واتساب واصل: رقم ثابت في الكود (لا يُقبل من الرابط). يُضاف رقم آخر طلب محفوظ إن وُجد
 var WA_NUM="966570271017";
@@ -719,6 +719,8 @@ function feeUpd(){
       if(id!==FQ)return;
       if(r&&r.dlink&&$("dm").value!=="here"&&SHORTL.test($("dl").value.trim()))$("dl").value=r.dlink;
       if(!r||!r.ok||!r.active||r.needLoc){b.textContent=t("feeNeed");return}
+      /* 29-12-2026: لينك مكان برّه نطاق الخدمة: نقول للعميل على طول بدل ما يظهرله سعر */
+      var cm=/(-?\d{1,2}\.\d{2,}),\s*(-?\d{1,3}\.\d{2,})/.exec(String(r.dlink||link));if(cm&&farC([+cm[1],+cm[2]])){b.textContent=t("outA");return}
       b.textContent=t("feeLbl")+r.fee+t("feeCur")+(r.km>=0?t("feeKm")+r.km+(LANG==="en"?" km)":" كم)"):"")+(r.km<0?" — "+t("feeApprox"):"");
       /* عرض الويكند بسعر ثابت/أقصى: نوضّح السعر بعد الخصم */
       var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" SAR":" ← مع عرض الويكند: "+wc+" ريال";
