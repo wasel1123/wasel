@@ -3242,7 +3242,12 @@ function chips(){var have={};try{R.forEach(function(v){if(isFood(v[0]))catsOf(v[
     var i=mk("i");i.textContent=m[1];var s=mk("span");s.textContent=m[2].split(/ و| &/)[0];b.appendChild(i);b.appendChild(s);
     b.onclick=function(){food(function(){var cs=document.querySelectorAll("#cats button");for(var k=0;k<cs.length;k++)if(cs[k].textContent===lb){cs[k].click();break}
       try{document.getElementById("wzh").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}})};r.appendChild(b)})}
-function card1(v,g){var b=mk("button","whs");b.type="button";var im=mk("span","im"),u="";try{u=(window.SLOGO||{})[v]||""}catch(e){}
+/* 29-12-2026 (علي): المطعم اللي ملوش لوجو بيظهر بصورة أكلة حقيقية من المنيو بتاعه (المحلة) */
+var PH={"أفاتار سوشي بار":"be5d68d1340acdedf91e.jpg","البغل":"b2a534bedd3b6aa68ed0.jpg","بلبن":"33308e1928ed39e6dcc1.jpg","تاسترو":"0a32db8e2a38f972c6aa.jpg","حضرموت المحلة":"4ef788ee1638696d5278.jpg","حلواني الصعيدي":"c_sa_f1.jpg","حلواني نحلة":"c_nahla.jpg","طومه كشري":"c_toma_kosh.jpg","عز الشام":"44cdd2eecbe2b564ee2e.jpg","كاتشب":"c_kc_shish.jpg","كريب آند وافل":"c_cw_nash.jpg","كوك دور":"c_cd_crunchy.jpg","مطاعم عدس":"c_ads_k1.jpg","مطعم الكيرة":"1b4b2ded5310bbc171d7.jpg"};
+function dish(v){if(PH[v])return "https://wasel1123.github.io/wasel/mh/i/"+PH[v];
+  try{var r=typeof mLsGet==="function"?mLsGet(v):null;if(r&&r.sections)for(var i=0;i<r.sections.length;i++)for(var j=0;j<r.sections[i].items.length;j++){var x=r.sections[i].items[j].img;if(x&&/^(https:|data:image)/.test(x))return x}}catch(e){}return ""}
+function card1(v,g){var b=mk("button","whs");b.type="button";var im=mk("span","im"),u="";try{u=(window.SLOGO||{})[v]||dish(v)}catch(e){}
+  if(/^data:image/.test(u)){var p0=mk("img");p0.src=u;p0.alt="";im.appendChild(p0);u="x"}
   if(/^https:\/\//.test(u)){var p=mk("img");p.src=u;p.alt="";p.loading="lazy";p.onerror=function(){p.remove()};im.appendChild(p)}
   var h=0;for(var i=0;i<v.length;i++)h=(h*31+v.charCodeAt(i))%360;im.style.background="hsl("+h+",55%,92%)";if(!u)im.textContent=emo(v);
   var tx=mk("span","tx"),n=mk("b");n.textContent=nm(v);var s=mk("small"),e=mk("em");e.textContent="★ "+(+g[0]).toFixed(1);s.appendChild(e);
