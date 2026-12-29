@@ -537,7 +537,7 @@ body.haslb main{padding-bottom:70px}
 <label data-i="door"></label><button type="button" id="doorb" class="sec" style="margin-top:4px"></button><input id="doorf" type="file" accept="image/*" class="hide"><small id="doors"></small>
 <div id="feebox" class="feebox hide"></div>
 <label data-i="pay"></label><select id="pay"><option>كاش - CASH</option></select>
-<small data-i="cash" id="cashn"></small><small id="vfn" class="hide" style="display:block;font-weight:700;color:#b00000"></small>
+<small data-i="cash" id="cashn"></small><small id="vfn" class="hide vfn" style="font-weight:700;color:#b00000"></small><style>small.vfn{display:block}small.vfn.hide{display:none}</style>
 <label data-i="nt"></label><textarea id="nt" rows="2"></textarea>
 <label class="lr" style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px"><input type="checkbox" id="schc" style="width:20px;height:20px"><span id="scht0"></span></label>
 <div id="schb" class="hide" style="display:flex;gap:8px;margin-top:6px"><select id="schd" style="flex:1"></select><select id="scht" style="flex:1" dir="ltr"></select></div>
@@ -1780,19 +1780,15 @@ function pick(o,q){
     if(has()){pk.value=o.pick;done=true}}
   if(!done){for(var j=0;j<pk.options.length;j++)if(pk.options[j].value==="x"){pk.value="x";$("pko").value=o.store;break}}
   pk.dispatchEvent(new Event("change"));
-  var it=$("items"),tag=(o.kind==="new"?"🆕 ":ut("ofn"))+o.title;q=Math.max(1,Math.min(10,q||1));
-  var pre=[ut("ofq"),ut("ofs"),ut("ofd"),ut("ofp"),ut("ofe")],cur=it.value?it.value.split("\n"):[],at=cur.indexOf(tag);
-  if(at>=0){var en=at+1;while(en<cur.length&&pre.some(function(x){return cur[en].indexOf(x)===0}))en++;cur.splice(at,en-at)}
-  var ln=[tag];
-  if(q>1)ln.push(ut("ofq")+q);
-  if(o.store)ln.push(ut("ofs")+o.store);
-  var dt=String(o.details||"").replace(/\s*\n+\s*/g," ، ").trim();if(dt&&dt!==o.title)ln.push(ut("ofd")+dt);
-  if(o.price){var pt=String(o.price),pn=pt.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).match(/(\d+(?:\.\d+)?)\s*(?:ر\.?\s*س|جنيه|SAR)/i);
-    if(q>1&&pn){var tot=Math.round(parseFloat(pn[1])*q*100)/100;ln.push(ut("ofp")+pt+" × "+q+" = "+tot+" ج.م")}
-    else ln.push(ut("ofp")+pt)}
-  if(o.ends)ln.push(ut("ofe")+o.ends);
-  if(at>=0)Array.prototype.splice.apply(cur,[at,0].concat(ln));else cur=cur.concat(ln);
+  var it=$("items");q=Math.max(1,Math.min(10,q||1));
+  /* 29-12-2026 (علي): العرض بيتكتب سطر واحد بشكل المنيو «المحل: العدد × الصنف | الإجمالي» بدل ما كلام البوست يتنقل بالحرف */
+  var nm=String(o.title||"").replace(/^[^:：\n]{1,30}[:：]\s*/,"").replace(/\s*(?:بـ|ب)?\s*[\d٠-٩][\d٠-٩.,]*\s*(?:ر\.?\s*س|جنيه|جنيه|ج\.?\s*م|EGP|EGP)\.?(?:\s*بس)?/gi," ").replace(/\s+/g," ").trim()||String(o.title||"");
+  var pn=String(o.price||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/,/g,"").match(/\d+(?:\.\d+)?/);
+  var st=o.pick||o.store||"",ln=(st?st+": ":"")+q+" × "+nm+(pn?" | "+t("menuTot")+(Math.round(parseFloat(pn[0])*q*100)/100)+t("menuSar"):"");
+  var cur=(it.value?it.value.split("\n"):[]).filter(function(x){return x.trim()&&x.indexOf(" × "+nm)<0});
+  cur.push(ln);
   it.value=cur.join("\n");
+  try{it.dispatchEvent(new Event("input",{bubbles:true}))}catch(eI){}
   it.rows=Math.max(it.rows||3,Math.min(12,cur.length+1));
   /* 28-12-2026 (علي): بعد ما العرض يتحط، يروح لخطوة «طلبك إيه؟» على طول بدل ما يفضل في الخطوة الأولى */
   setTimeout(function(){try{var w1=$("wz1"),nx=document.querySelector('#wz1 .wzn [data-k="nx"]');if(w1&&nx&&!w1.classList.contains("hide"))nx.click()}catch(eN){}
@@ -3007,6 +3003,8 @@ fixSel();draw();tabs();
 .card.v2pick:not(.v2x):not(.v2show) #wz1 #pkBox .pkl[data-h]::before{content:attr(data-h);display:block;font-weight:800;font-size:14px;color:var(--br,#0e4f4c);margin:8px 4px 4px}
 #v2own{display:none;width:auto!important;margin:10px auto 0!important;padding:6px 4px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--br)!important;font-size:13.5px!important;font-weight:700;text-decoration:underline;cursor:pointer}
 .card.v2pick:not(.v2x):not(.v2show) #v2own{display:block}
+#v2all{display:none;width:100%!important;margin:10px 0 0!important;padding:12px!important;border-radius:14px!important;background:var(--br2,rgba(14,79,76,.1))!important;color:var(--br,#0e4f4c)!important;border:2px solid var(--br,#0e4f4c)!important;font-size:15px!important;font-weight:800;cursor:pointer}
+.card.v2pick:not(.v2x):not(.v2show) #v2all{display:block}
 </style>
 <script>
 (function(){
@@ -3028,8 +3026,15 @@ var ob=document.createElement("button");ob.type="button";ob.id="v2own";
 function obTx(){var o=pk.querySelector('option[value="x"]');ob.textContent="📍 "+(o?o.textContent:"")}
 ob.onclick=function(){var i=-1;for(var k=0;k<pk.options.length;k++)if(pk.options[k].value==="x")i=k;
   var r=i>=0?box.querySelector('.pkr[data-i="'+i+'"]'):null;if(r)r.click()};
+/* 29-12-2026 (علي): زرار «اعرض كل المطاعم» تحت أول 6 (العميل كان فاكر إن عندنا 6 مطاعم بس) */
+var ab=document.createElement("button");ab.type="button";ab.id="v2all";
+function abTx(){var n=0;for(var i=0;i<pk.options.length;i++)if(pk.options[i].value!=="x"&&pk.options[i].value!=="")n++;
+  var tl=w1.querySelector(".wtile.on"),fd=!tl||/🍔/.test(tl.textContent),en=typeof LANG!=="undefined"&&LANG==="en";
+  ab.textContent=en?("👇 See all "+(fd?"restaurants":"places")+" ("+n+")"):("👇 اعرض كل "+(fd?"المطاعم":"الأماكن")+" ("+n+")")}
+ab.onclick=function(){ASK=true;ui();try{box.classList.add("open")}catch(e){}};
+box.appendChild(ab);abTx();new MutationObserver(abTx).observe(pk,{childList:true});w1.addEventListener("click",function(){setTimeout(abTx,100)});
 box.appendChild(ob);obTx();new MutationObserver(obTx).observe(pk,{childList:true});
-var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){obTx();ui()},150)});
+var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(function(){obTx();abTx();ui()},150)});
 ui();
 })();
 </script>
