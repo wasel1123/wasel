@@ -610,7 +610,7 @@ trkBtn:["📍 تتبّع طلبي","📍 Track my order"],trkHint:["اللينك
 locNeed:["حدّد مكانك الأول (دوس زرار تحديد المكان) أو اختار «مكان تاني»","Detect your location first (tap the button) or choose \"Another location\""],
 locAcc:[" (المكان تقريبي، اكتب وصف علشان المندوب يوصل بسهولة)"," (approximate accuracy, add a description to help)"],
 dlh:["افتح خرايط جوجل، دوس على مكانك وبعدين «مشاركة» وانسخ اللينك.","Open Google Maps, tap your spot, then Share and copy the link."],dlp:["لينك خرايط جوجل","Google Maps link"],
-pay:["طريقة الدفع","Payment method"],cash:["💵 في فترة التجربة (30 يوم) الدفع كاش للمندوب وانت بتستلم (الفاتورة + التوصيل).","💵 During our 30-day trial, payment is cash to the courier on delivery only (invoice + delivery fee). Online payment is coming soon."],
+pay:["طريقة الدفع","Payment method"],cash:["💵 الدفع كاش للمندوب وانت بتستلم (الفاتورة + التوصيل).","💵 During our 30-day trial, payment is cash to the courier on delivery only (invoice + delivery fee). Online payment is coming soon."],
 catAll:["الكل","All"],
 nt:["ملاحظات للمندوب (اختياري)","Notes for the courier (optional)"],send:["إرسال الطلب","Send order"],
 other:["مش موجود في القايمة (اكتبه بإيدك)","Not listed (type it)"],sending:["بيتبعت...","Sending..."],
@@ -629,7 +629,7 @@ var N=[["حي الملك فهد","Al Malik Fahd"],["حي الملك خالد","A
 function $(i){return document.getElementById(i)}
 // رابط صفحة التتبّع داخل التطبيق المغلِّف (يبقى العميل داخل واصل ولا يخرج لصفحة جوجل الخام)
 var WRAP="https://script.google.com/macros/s/AKfycbw6vRRRa_9l9K1OvtWcfQXyXBtrCY5wGXSsuSgx0eiUku0smp-Q6TLedPxq1_9blW1T/exec";   // المحلة: لينك النشر
-function trackUrl(no){return WRAP+"?page=track"+(no?"&o="+encodeURIComponent(no):"")}
+function trackUrl(no){if(/\/app\/customer\.html$/.test(location.pathname))return location.href.replace(/customer\.html.*$/,"track.html")+(no?"?o="+encodeURIComponent(no):"");return WRAP+"?page=track"+(no?"&o="+encodeURIComponent(no):"")}
 $("trk").href=trackUrl("");
 // واتساب واصل: رقم ثابت في الكود (لا يُقبل من الرابط). يُضاف رقم آخر طلب محفوظ إن وُجد
 var WA_NUM="201033242971";
@@ -719,6 +719,8 @@ function feeUpd(){
       if(id!==FQ)return;
       if(r&&r.dlink&&$("dm").value!=="here"&&SHORTL.test($("dl").value.trim()))$("dl").value=r.dlink;
       if(!r||!r.ok||!r.active||r.needLoc){b.textContent=t("feeNeed");return}
+      /* 29-12-2026: لينك مكان برّه نطاق الخدمة: نقول للعميل على طول بدل ما يظهرله سعر */
+      var cm=/(-?\d{1,2}\.\d{2,}),\s*(-?\d{1,3}\.\d{2,})/.exec(String(r.dlink||link));if(cm&&farC([+cm[1],+cm[2]])){b.textContent=t("outA");return}
       b.textContent=t("feeLbl")+r.fee+t("feeCur")+(r.km>=0?t("feeKm")+r.km+(LANG==="en"?" km)":" كم)"):"")+(r.km<0?" — "+t("feeApprox"):"");
       /* عرض الويكند بسعر ثابت/أقصى: نوضّح السعر بعد الخصم */
       var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" EGP":" ← مع عرض الويكند: "+wc+" جنيه";
