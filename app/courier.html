@@ -697,7 +697,7 @@ function reportBox(c,o){
   c.appendChild(box)}
 function waitBox(c,o){
   var w=el("div","wait");w.setAttribute("data-at",String(o.atdestAt-SKEW));
-  w.appendChild(el("span",null,t("waitL")));w.appendChild(el("span","wtm","00:00"));
+  w.appendChild(el("span",null,t("waitL")+"\u00a0"));w.appendChild(el("span","wtm","00:00"));
   if(DONE[o.no]){w.appendChild(el("div","sub",t("noAnsOk")))}
   else{
     w.appendChild(el("div","sub whint",t("waitH")));
