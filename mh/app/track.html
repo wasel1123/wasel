@@ -955,7 +955,7 @@ F.onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f||!/^im
     try{google.script.run.withSuccessHandler(function(x){MSG="";if(x&&x.ok){P.st=x.st||"wait"}else MSG=g("bad");draw()}).withFailureHandler(function(){MSG=g("bad");draw()}).trackPrepayProof(cur.no,cur.p4,d)}catch(e){MSG=g("bad");draw()}};
   im.onerror=function(){URL.revokeObjectURL(u);MSG=g("bad");draw()};im.src=u};
 /* طلب مدفوع مقدّم: مفيش كارت «ادفع بالمحفظة» بعد الفاتورة (اتدفع خلاص) */
-var _r=window.render;if(typeof _r==="function")window.render=function(r){try{if(r&&P&&P.need&&PNO===r.no){r.wallet=null;r.walletPre=false}}catch(e){}var x=_r.apply(this,arguments);try{LR=r;draw();ask(false)}catch(e){}return x};
+var _r=window.render;if(typeof _r==="function")window.render=function(r){try{if(r&&P&&P.need&&PNO===r.no){r.wallet=null;r.walletPre=false;if((P.st==="pay"||P.st==="wait")&&r.status==="جديد")r.msg=LANG==="en"?"🔒 Waiting for prepayment":"🔒 طلبك مستني الدفع المقدّم"}}catch(e){}var x=_r.apply(this,arguments);try{LR=r;draw();ask(false)}catch(e){}return x};
 var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(draw,0)});
 })();
 </script>
