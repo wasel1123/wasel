@@ -876,6 +876,61 @@ var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",functio
 })();
 </script>
 <style>
+#ppbox{border:2px solid #0e4f4c;background:rgba(14,79,76,.07);text-align:center}#ppbox .pt{font-weight:800;font-size:17px}#ppbox .pa{font-size:26px;font-weight:800;margin:6px 0 0;color:var(--br)}
+#ppbox .gpm{background:var(--card);border:1.5px solid var(--ln);border-radius:14px;padding:10px 12px;margin:10px 0;text-align:start}#ppbox .gpn{font-size:13px;font-weight:800;color:var(--mu);margin-bottom:4px}
+#ppbox .gpr{display:flex;align-items:center;gap:8px}#ppbox .gpv{flex:1;min-width:0;font-size:19px;letter-spacing:.5px;text-align:left;font-variant-numeric:tabular-nums}#ppbox .gpc{width:auto;margin:0;padding:8px 14px;font-size:14px;flex:none}
+#ppbox .ps{margin-top:8px;font-weight:700}#ppbox .mu{font-size:13px;line-height:1.7}
+</style>
+<script>
+/* ===== 🔒 الدفع المقدّم (29-12-2026، علي): رقم في تبويب «دفع مقدّم» يحوّل حساب الطلب كله قبل ما الطلب يروح للمناديب (Orders.gs) ===== */
+(function(){
+var T={title:["🔒 طلبك مستني الدفع المقدّم","🔒 Your order is waiting for prepayment"],amt2:["(الأكل + التوصيل)","(food + delivery)"],to:["حوّل المبلغ ده على:","Transfer this amount to:"],
+ cp:["📋 نسخ","📋 Copy"],cpd:["✓ اتنسخ","✓ Copied"],up:["📸 ارفع صورة التحويل","📸 Upload transfer photo"],
+ note:["أول ما نتأكد إن الفلوس وصلت، طلبك يروح للمناديب على طول. لو ما حوّلتش خلال {m} دقيقة الطلب يتلغي لوحده.","Once we confirm the money arrived, your order goes to couriers. Unpaid orders are cancelled after {m} minutes."],
+ wait:["⏳ وصلتنا صورة التحويل، بنتأكد إن الفلوس وصلت وطلبك هيروح للمناديب على طول","⏳ Got your transfer photo, we're confirming it"],
+ ok:["✅ الدفع المقدّم اتأكد ({a}). لو الفاتورة طلعت مختلفة هنكلمك في الشات بالفرق.","✅ Prepayment confirmed ({a}). If the invoice differs, we'll message you in the chat."],
+ cancel:["❌ الطلب اتلغى عشان الدفع ما اتأكدش. لو حوّلت فعلًا كلّم خدمة العملاء.","❌ Order cancelled because payment wasn't confirmed. If you paid, contact support."],
+ nonum:["رقم التحويل هيظهر هنا، ولو مش ظاهر كلّم خدمة العملاء.","The transfer number will show here; if not, contact support."],
+ bad:["تعذّر رفع الصورة، جرّب تاني","Upload failed, try again"],send:["جاري الرفع…","Uploading…"]};
+function g(k){var e=false;try{e=LANG==="en"}catch(x){}return T[k][e?1:0]}
+var R=document.getElementById("r");if(!R)return;
+var B=document.createElement("div");B.className="card hide";B.id="ppbox";
+var anchor=document.getElementById("tsg")||R.querySelector(".hero");if(anchor)anchor.parentNode.insertBefore(B,anchor.nextSibling);else R.insertBefore(B,R.firstChild);
+var F=document.createElement("input");F.type="file";F.accept="image/*";F.className="hide";document.body.appendChild(F);
+var P=null,PNO="",LASTQ=0,BUSY=false,MSG="",LR=null;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function cur_(){return " ريال"}
+function draw(){B.textContent="";var r=LR;if(!P||!P.need||!r||r.status==="تم التسليم"){B.classList.add("hide");return}B.classList.remove("hide");
+  if(P.st==="cancel"){B.appendChild(el("div","ps",g("cancel")));return}
+  if(P.st==="ok"){B.appendChild(el("div","ps",g("ok").replace("{a}",P.amt+cur_())));return}
+  B.appendChild(el("div","pt",g("title")));B.appendChild(el("div","pa",P.amt+cur_()));B.appendChild(el("div","mu",g("amt2")));
+  if(P.st==="wait"){B.appendChild(el("div","ps",g("wait")));return}
+  if(P.num){B.appendChild(el("div","ps",g("to")));var k=el("div","gpm");k.appendChild(el("div","gpn",String(P.pay||"").replace(/^'/,"")));var row=el("div","gpr"),v=el("b","gpv",P.num);v.dir="ltr";row.appendChild(v);
+    var cb=el("button","gpc",g("cp"));cb.type="button";cb.onclick=function(){var ok=function(){cb.textContent=g("cpd");setTimeout(function(){cb.textContent=g("cp")},2000)};
+      try{navigator.clipboard.writeText(P.num).then(ok,fb)}catch(e){fb()}
+      function fb(){try{var ta=document.createElement("textarea");ta.value=P.num;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();ok()}catch(x){}}};
+    row.appendChild(cb);k.appendChild(row);B.appendChild(k)}else B.appendChild(el("div","mu",g("nonum")));
+  var b=el("button",null,g("up"));b.type="button";b.onclick=function(){F.click()};B.appendChild(b);
+  B.appendChild(el("div","mu",g("note").replace("{m}",P.mins||30)));
+  if(MSG)B.appendChild(el("div","mu",MSG))}
+function ask(force){if(BUSY||typeof cur==="undefined"||!cur||!cur.no)return;if(PNO!==cur.no){P=null;PNO=cur.no;force=true}
+  if(P&&!P.need)return;if(P&&(P.st==="ok"||P.st==="cancel")&&!force)return;
+  if(!force&&Date.now()-LASTQ<8000)return;LASTQ=Date.now();BUSY=true;
+  try{google.script.run.withSuccessHandler(function(x){BUSY=false;if(x&&x.ok){var was=P&&P.need;P=x;draw();if(x.need&&!was&&LR){try{window.render(LR)}catch(e){}}}}).withFailureHandler(function(){BUSY=false}).trackPrepay(cur.no,cur.p4)}catch(e){BUSY=false}}
+F.onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f||!/^image\//.test(f.type)||!P)return;
+  var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var d="";try{var sc=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+    var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",.7);if(d.length>650000)d=c.toDataURL("image/jpeg",.5)}catch(e){d=""}
+    URL.revokeObjectURL(u);if(!d||d.length>700000){MSG=g("bad");draw();return}
+    MSG=g("send");draw();
+    try{google.script.run.withSuccessHandler(function(x){MSG="";if(x&&x.ok){P.st=x.st||"wait"}else MSG=g("bad");draw()}).withFailureHandler(function(){MSG=g("bad");draw()}).trackPrepayProof(cur.no,cur.p4,d)}catch(e){MSG=g("bad");draw()}};
+  im.onerror=function(){URL.revokeObjectURL(u);MSG=g("bad");draw()};im.src=u};
+/* طلب مدفوع مقدّم: مفيش كارت «ادفع بالمحفظة» بعد الفاتورة (اتدفع خلاص) */
+var _r=window.render;if(typeof _r==="function")window.render=function(r){try{if(r&&P&&P.need&&PNO===r.no){r.wallet=null;r.walletPre=false}}catch(e){}var x=_r.apply(this,arguments);try{LR=r;draw();ask(false)}catch(e){}return x};
+var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(draw,0)});
+})();
+</script>
+<style>
 #xcht{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 #xcht button{width:auto;margin:0;padding:6px 12px;border-radius:99px;font-size:13px;background:var(--br2,rgba(14,79,76,.1));color:var(--br);border:0;font-weight:800}
 #xcht small{flex-basis:100%;color:var(--mu);font-size:11.5px}
