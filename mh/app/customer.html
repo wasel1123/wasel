@@ -3256,7 +3256,9 @@ function chips(){var have={};try{R.forEach(function(v){if(isFood(v[0]))catsOf(v[
     b.onclick=function(){food(function(){var cs=document.querySelectorAll("#cats button");for(var k=0;k<cs.length;k++)if(cs[k].textContent===lb){cs[k].click();break}
       try{document.getElementById("wzh").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}})};r.appendChild(b)})}
 /* 29-12-2026 (علي): المطعم اللي ملوش لوجو بيظهر بصورة أكلة حقيقية من المنيو بتاعه (المحلة) */
-var PH={"أفاتار سوشي بار":"be5d68d1340acdedf91e.jpg","البغل":"b2a534bedd3b6aa68ed0.jpg","بلبن":"33308e1928ed39e6dcc1.jpg","تاسترو":"0a32db8e2a38f972c6aa.jpg","حضرموت المحلة":"4ef788ee1638696d5278.jpg","حلواني الصعيدي":"c_sa_f1.jpg","حلواني نحلة":"c_nahla.jpg","طومه كشري":"c_toma_kosh.jpg","عز الشام":"44cdd2eecbe2b564ee2e.jpg","كاتشب":"c_kc_shish.jpg","كريب آند وافل":"c_cw_nash.jpg","كوك دور":"c_cd_crunchy.jpg","مطاعم عدس":"c_ads_k1.jpg","مطعم الكيرة":"1b4b2ded5310bbc171d7.jpg"};
+var PH={"أفاتار سوشي بار":"be5d68d1340acdedf91e.jpg","البغل":"b2a534bedd3b6aa68ed0.jpg","بلبن":"33308e1928ed39e6dcc1.jpg","تاسترو":"0a32db8e2a38f972c6aa.jpg","حضرموت المحلة":"4ef788ee1638696d5278.jpg","حلواني الصعيدي":"c_sa_f1.jpg","حلواني نحلة":"c_nahla.jpg","طومه كشري":"c_toma_kosh.jpg","عز الشام":"44cdd2eecbe2b564ee2e.jpg","كاتشب":"c_kc_shish.jpg","كريب آند وافل":"c_cw_nash.jpg","كوك دور":"c_cd_crunchy.jpg","مطاعم عدس":"c_ads_k1.jpg","مطعم الكيرة":"1b4b2ded5310bbc171d7.jpg","دي بوينت":"c_dp_card.jpg","قصر المشويات":"c_qm_card.jpg","عنب بيت الكباب":"c_enab_card.jpg"};
+/* الكارت بيفتح المنيو على طول، فبنعرض بس المطاعم اللي ليها منيو */
+function hasMenu(v){try{return typeof MR==="undefined"||!MR||!MR.length||MR.indexOf(v)>=0}catch(e){return true}}
 function dish(v){if(PH[v])return "https://wasel1123.github.io/wasel/mh/i/"+PH[v];
   try{var r=typeof mLsGet==="function"?mLsGet(v):null;if(r&&r.sections)for(var i=0;i<r.sections.length;i++)for(var j=0;j<r.sections[i].items.length;j++){var x=r.sections[i].items[j].img;if(x&&/^(https:|data:image)/.test(x))return x}}catch(e){}return ""}
 function card1(v,g){var b=mk("button","whs");b.type="button";var im=mk("span","im"),u="";try{u=(window.SLOGO||{})[v]||dish(v)}catch(e){}
@@ -3268,7 +3270,7 @@ function card1(v,g){var b=mk("button","whs");b.type="button";var im=mk("span","i
   b.onclick=function(){pickStore(v)};return b}
 function emo(v){try{var k=catsOf(v)[0];for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k)return CATS[i][1].split(" ")[0]}catch(e){}return "🍽"}
 function nm(v){try{for(var i=0;i<R.length;i++)if(R[i][0]===v)return en()?R[i][1]:R[i][0]}catch(e){}return v}
-function rated(){var A=[];try{R.forEach(function(v){var g=(typeof GRATE!=="undefined"&&GRATE[v[0]])||null;if(g&&+g[0]>0&&isFood(v[0]))A.push([v[0],g])})}catch(e){}
+function rated(){var A=[];try{R.forEach(function(v){var g=(typeof GRATE!=="undefined"&&GRATE[v[0]])||null;if(g&&+g[0]>0&&isFood(v[0])&&hasMenu(v[0]))A.push([v[0],g])})}catch(e){}
   if(A.length<3){bt.classList.add("hide");bp.classList.add("hide");return}
   var top=A.filter(function(a){return +a[1][1]>=20}).sort(function(a,b){return b[1][0]-a[1][0]||b[1][1]-a[1][1]}).slice(0,10);
   var pop=A.filter(function(a){return +a[1][0]>=4}).sort(function(a,b){return b[1][1]-a[1][1]}).slice(0,10);
