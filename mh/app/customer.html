@@ -3226,9 +3226,16 @@ document.body.appendChild(st);   /* في آخر الصفحة علشان يغلب
 /* أدوات: نفتح قسم المطاعم / نختار مكان */
 function tile(re){var ts=w1.querySelectorAll(".wtile");for(var i=0;i<ts.length;i++)if(re.test(ts[i].textContent))return ts[i];return null}
 function food(cb){var t=tile(/🍔/);if(!t)return;t.click();setTimeout(cb||function(){},260)}
+/* 29-12-2026 (علي): العميل اختار مطعم من الرئيسية؟ يروح على منيو المطعم على طول (من غير ما يشوف قايمة المطاعم والبحث تاني) */
 function pickStore(v){food(function(){var pk=document.getElementById("pk"),box=document.getElementById("pkBox");if(!pk||!box)return;
-  for(var i=0;i<pk.options.length;i++)if(pk.options[i].value===v){var r=box.querySelector('.pkr[data-i="'+i+'"]');if(r){r.click();return}}
-  try{var s=document.getElementById("pks");s.value=v;s.dispatchEvent(new Event("input"))}catch(e){}})}
+  try{var s=document.getElementById("pks");if(s&&s.value){s.value="";s.dispatchEvent(new Event("input"))}}catch(e){}
+  try{if(typeof CATF!=="undefined"&&CATF){var c0=document.querySelector("#cats button");if(c0)c0.click()}}catch(e){}   /* نشيل فلتر «نفسك في إيه؟» */
+  (function f(k){var r=null;for(var i=0;i<pk.options.length;i++)if(pk.options[i].value===v){r=box.querySelector('.pkr[data-i="'+i+'"]');break}
+    if(!r){if(k<25)setTimeout(function(){f(k+1)},150);return}
+    r.click();
+    (function m(j){var b=document.getElementById("menubtn"),w2=document.getElementById("wz2");
+      if(b&&!b.classList.contains("hide")&&b.offsetParent!==null&&w2&&!w2.classList.contains("hide")){b.click();return}
+      if(j<25)setTimeout(function(){m(j+1)},150)})(0)})(0)})}
 function search(){food(function(){var s=document.getElementById("pks");if(s){try{s.scrollIntoView({block:"center"})}catch(e){}s.focus()}})}
 /* 1) خانة البحث فوق */
 var sb=mk("button");sb.type="button";sb.id="whs";sb.onclick=search;
