@@ -393,7 +393,7 @@ function MiniMap(box){
     if(tm){tp.textContent=tm.tip;tp.style.left=tm.l+"px";tp.style.top=tm.t+"px";tp.style.display="block"}else tp.style.display="none"}
   function zoomAt(dz,px,py){
     box.classList.remove("anim");
-    var W=box.clientWidth||300,H=box.clientHeight||230,z2=Math.max(9,Math.min(19,z+dz));if(z2===z)return;
+    var W=box.clientWidth||300,H=box.clientHeight||230,z2=Math.max(6,Math.min(19,z+dz));if(z2===z)return;
     if(px==null){px=W/2;py=H/2}
     var lng=LN(X(c.ln,z)+(px-W/2),z),lat=LA(Y(c.la,z)+(py-H/2),z);
     c={la:Math.max(-80,Math.min(80,LA(Y(lat,z2)-(py-H/2),z2))),ln:LN(X(lng,z2)-(px-W/2),z2)};
@@ -457,16 +457,19 @@ function MiniMap(box){
   window.addEventListener("resize",draw);
 }
 var AM=null,PVL={};
+/* 31-12-2026 (علي): مندوب «متاح» بس مفتحش صفحته قدامه من 15 دقيقة = التطبيق مقفول (الموقع ممكن يفضل يتبعت من الخلفية) */
+function ghost(c){return !!(c&&c.online&&typeof c.seen==="number"&&(c.seen<0||c.seen>900))}
+function agoT(s){if(s<0)return "عمره ما فتح";if(s<3600)return Math.max(1,Math.round(s/60))+" دقيقة";if(s<86400)return Math.round(s/3600)+" ساعة";return Math.round(s/86400)+" يوم"}
 function fmtM(m){return m>=1000?(Math.round(m/100)/10)+" كم":m+" م"}
 function drawMap(){
-  var list=[],n=0;
+  var list=[],n=0,ng=0;
   B.couriers.forEach(function(c){
     if(!c.online||!c.loc)return;
-    var old=c.loc.age>180,pv=PVL[c.name];
+    var old=c.loc.age>180,gh=ghost(c),pv=PVL[c.name];
     if(pv&&dmeters(pv.la,pv.ln,c.loc.la,c.loc.ln)>15){pv.h=brg(pv.la,pv.ln,c.loc.la,c.loc.ln);pv.la=c.loc.la;pv.ln=c.loc.ln}else if(!pv)pv=PVL[c.name]={la:c.loc.la,ln:c.loc.ln,h:null};
-    var nd=carNode(old?"#9ca3af":c.busy?"#f59e0b":"#15803d",pv.h);
-    var tip=c.name+(c.busy?" · في طلب":" · متاح")+(old?" · موقعه قديم":" · منذ "+c.loc.age+" ث");
-    list.push({la:c.loc.la,ln:c.loc.ln,node:nd,center:true,cls:"car",key:"n:"+c.name,tip:tip});n++});
+    var nd=carNode(old||gh?"#9ca3af":c.busy?"#f59e0b":"#15803d",pv.h);
+    var tip=c.name+(gh?" · 😴 التطبيق مقفول من "+agoT(c.seen):c.busy?" · في طلب":" · متاح")+(old?" · موقعه قديم":" · منذ "+c.loc.age+" ث");
+    list.push({la:c.loc.la,ln:c.loc.ln,node:nd,center:true,cls:"car",key:"n:"+c.name,tip:tip,gh:gh});n++;if(gh)ng++});
   /* 📍 لكل طلب شغّال: دبوس أزرق «استلام» لحد ما المندوب يستلم، ودبوس أحمر «تسليم» عند العميل، وخط من المندوب للمكان اللي رايحله */
   var ns=0,nd2=0,lines=[],act=[],cmap={},busyOf={};
   B.couriers.forEach(function(c){if(c.online&&c.loc)cmap[c.name]=c.loc});
@@ -487,8 +490,8 @@ function drawMap(){
     if(!picked){if(cl&&o.pk)lines.push({a:cl,b:o.pk,col:"#1d4ed8",dim:off});if(o.pk&&o.ds)lines.push({a:o.pk,b:o.ds,col:"#6b7280",dash:1,dim:off})}
     else if(cl&&o.ds)lines.push({a:cl,b:o.ds,col:"#dc2626",dim:off})});
   /* لو مختار طلب: المناديب التانيين يبهتوا ومتتحسبش في التمركز */
-  list.forEach(function(m){if(m.cls!=="car")return;var nm=m.key.slice(2);m.dn=nm;m.cls+=" lb";if(MFOC&&!busyOf[nm]){m.cls+=" dim";m.nofit=true}});
-  $("mnote").textContent=(ns?"🔵 "+ns+" استلام · ":"")+(nd2?"🔴 "+nd2+" تسليم · ":"")+(n?n+" مندوب على الخريطة · السهم الأخضر متاح، البرتقالي في طلب، الرمادي موقعه قديم · اضغط رقم الطلب فوق الخريطة لعرضه وحده، و⛶ لملء الشاشة":"مفيش مواقع مناديب دلوقتي. الموقع بيظهر لما المندوب يفتح صفحته ويوافق يشارك موقعه.");
+  list.forEach(function(m){if(m.cls!=="car")return;var nm=m.key.slice(2);m.dn=nm+(m.gh?" 😴":"");m.cls+=" lb";if(MFOC&&!busyOf[nm]){m.cls+=" dim";m.nofit=true}});
+  $("mnote").textContent=(ns?"🔵 "+ns+" استلام · ":"")+(nd2?"🔴 "+nd2+" تسليم · ":"")+(n?n+" مندوب على الخريطة"+(ng?" (منهم "+ng+" 😴 التطبيق مقفول عندهم)":"")+" · السهم الأخضر متاح، البرتقالي في طلب، الرمادي موقعه قديم · اضغط رقم الطلب فوق الخريطة لعرضه وحده، و⛶ لملء الشاشة":"مفيش مواقع مناديب دلوقتي. الموقع بيظهر لما المندوب يفتح صفحته ويوافق يشارك موقعه.");
   if(!AM){AM=new MiniMap($("amap"));
     MCH=document.createElement("div");MCH.className="mch";$("amap").appendChild(MCH);
     var lg=document.createElement("div");lg.className="mlg";
@@ -514,7 +517,7 @@ function drawBoard(){
     {t:"استلم الطلب ← للعميل",f:function(o){return o.stage==="picked"||o.stage==="ontheway"}},
     {t:"وصل عند العميل",f:function(o){return o.stage==="atdest"}},
     {t:"آخر ما انتهى (90 د)",f:function(o){return o.st==="تم التسليم"||o.st==="ملغي"},e:1}];
-  var online=B.couriers.filter(function(c){return c.online}).length;
+  var online=B.couriers.filter(function(c){return c.online&&!ghost(c)}).length,ghosts=B.couriers.filter(ghost).length;
   var board=$("board");board.textContent="";
   cols.forEach(function(cd){
     var list=O.filter(cd.f);
@@ -544,12 +547,13 @@ function drawBoard(){
   var k=B.kpi,kb=$("kpi1");kb.textContent="";
   var active=O.filter(function(o){return o.st==="جديد"||o.st==="مقبول"||o.st==="في الطريق"}).length;
   var items=[["في الميدان دلوقتي",active,""],["مناديب فاضيين",online+" / "+B.couriers.length,""]];
+  if(ghosts)items.push(["😴 التطبيق مقفول",ghosts,"red"]);
   if(k)items=items.concat([["طلبات اليوم",k.created,""],["مُسلَّم",k.delivered,"green"],["ملغي",k.cancelled,k.cancelled?"red":""],["محصّل اليوم",money(k.collected)+" ج","" ],["أجور المناديب",money(k.wages)+" ج",""],["ربح التطبيق",money(k.plat)+" ج",""],["متوسط الزمن",k.avgMin?k.avgMin+" د":"—",""]]);
   items.forEach(function(x){var d=el("div","kpi");d.appendChild(el("b",x[2]==="red"?"bad":x[2]==="green"?"ok":null,String(x[1])));d.appendChild(el("span",null,x[0]));kb.appendChild(d)});
   /* مناديب */
   var cr=$("crs");cr.textContent="";
   if(!B.couriers.length)cr.appendChild(el("span","mu","لا مناديب"));
-  B.couriers.forEach(function(c){var d=el("div","cr");d.appendChild(el("span","dot "+(!c.online?"":c.busy?"bz":"on")));d.appendChild(el("span",null,c.name));d.appendChild(el("span","mu",!c.online?"غير متاح":c.busy?"في طلب ("+c.busy+")":"متاح"));cr.appendChild(d)});
+  B.couriers.forEach(function(c){var g=ghost(c),d=el("div","cr");d.appendChild(el("span","dot "+(!c.online||g?"":c.busy?"bz":"on")));d.appendChild(el("span",null,c.name));var s=el("span","mu",!c.online?"غير متاح":g?"😴 مقفول من "+agoT(c.seen):c.busy?"في طلب ("+c.busy+")":"متاح");if(g)s.style.color="#f87171";d.appendChild(s);cr.appendChild(d)});
   drawMap();
   var d=new Date(new Date(now).toLocaleString("en-US",{timeZone:"Africa/Cairo"}));$("upd").textContent="آخر تحديث "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+" · بيتحدّث لوحده كل 10 ثواني"}
 function card(o,now,alerts){
