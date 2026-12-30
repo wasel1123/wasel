@@ -645,12 +645,12 @@ wb:["👋 أهلًا بيك يا ","👋 Welcome, "],schC:["⏰ عايز الط�
 pko:["اكتب اسم المكان","Type the place name"],pkl:["📍 الصق موقع المحل أو مكان استلام الطلب","📍 Paste the store or pickup location link"],own2:["📍 مكان مش في القايمة؟ حدّده بنفسك","📍 Not in the list? Add it yourself"],or2:["",""],back2:["‹ رجوع للقايمة","‹ Back to the list"],
 pks:["🔍 دوّر على المطعم أو المحل…","🔍 Search for a restaurant or store…"],pkLg:["",""],
 pkNone:["مفيش نتيجة بالاسم ده. اختار «أخرى» من القائمة واكتب الاسم.","No match. Choose “Other” from the list and type the name."],
-loyPts:["⭐ نقطك: {p} من {n} — فاضلك {r} نقطة وتاخد توصيلة ببلاش","⭐ Your points: {p} of {n} — {r} more for free delivery"],
-loyFull:["🎁 نقطك تكفي لتوصيلة ببلاش!","🎁 You have enough points for free delivery!"],
-loyUse:["استخدم نقطي وخلّي التوصيل ببلاش في الطلب ده","Use my points for free delivery on this order"],
+loyPts:["⭐ نقطك {p} من {n} · فاضلك {r} نقطة وتاخد التوصيل بنص التمن","⭐ Your points: {p} of {n} · {r} more for half-price delivery"],
+loyFull:["🎁 معاك {n} نقطة","🎁 You have {n} points"],
+loyUse:["التوصيل بنص التمن في الطلب ده","Half-price delivery on this order"],
 loyDev:["للاستخدام: افتح من الجهاز اللي طلبت منه قبل كده.","To use: open from the device you ordered with before."],
 loyNote:["⭐ هتكسب نقطتين لما الطلب يتسلّم.","⭐ You will earn 2 points when it is delivered."],
-loyFree:["🎁 التوصيل ببلاش بنقطك — هتدفع للمندوب تمن الحاجة بس.","🎁 Free delivery with your points — pay the courier only for your items."],
+loyFree:["⭐ التوصيل بنص التمن بنقطك.","⭐ Half-price delivery with your points."],
 outA:["معلش، واصل شغالة في المحلة الكبرى بس دلوقتي 💚 وقريب إن شاء الله هنوصل لمنطقتك.","Sorry, Wasel is currently available in El-Mahalla only 💚 We will be in your area soon, God willing."],
 locNeed2:["حدّد مكانك (زرار «موقعي الحالي») أو الصق لينك من خرايط جوجل.","Please set your location on the map (My location button) or paste a Google Maps location link."],
 partner:["ليست كل المطاعم شريكة رسميًا لواصل.","Not every listed restaurant is an official Wasel partner."],
@@ -738,6 +738,8 @@ function catsUi(){
   mk("",t("catAll"));ks.forEach(function(c){mk(c[0],LANG==="en"?c[2]:c[1])})}
 /* 27-12-2026 (علي): «✍️ هكتب العنوان بالكلام» — لو العميل مش قادر يحدد مكانه، يكتب الشارع وأقرب علامة، والسعر تقريبي ويتأكد في الشات */
 var ADT=true;
+/* 30-12-2026 (علي): المحلة بس: نقاط الولاء تحت رقم الموبايل في خطوة «بياناتك وموقعك» (بدل ما هي جوه ☰)، وكل 20 نقطة = التوصيل بنص التمن */
+var LOYMV=true;
 /* 27-12-2026 (علي): المنيو من غير كلمة «تقريبي» ولا علامة ~، وملاحظة خضرا بتطمّن العميل */
 var NOAPX=true;
 function adtOn(){return ADT&&$("dm").value==="txt"}
@@ -790,6 +792,8 @@ function feeUpd(){
       if(r.sec>=0&&r.fee>0){wc=0.01;b.textContent+=LANG==="en"?" → your 2nd order: FREE delivery 🎉"+(r.sec>0?" (bill "+r.sec+" EGP or more)":""):" ← طلبك التاني: التوصيل ببلاش 🎉"+(r.sec>0?" (لو فاتورتك "+r.sec+" جنيه وفوق)":"")}
       /* ☕ عصرية واصل (27-12-2026): السعر بعد خصمها وقت الساعة */
       var as=OFFER&&OFFER.asr,nw=Date.now();if(as&&as.off>0&&nw>=as.s&&nw<as.e&&r.fee>0){var af=Math.max(0,r.fee-Math.min(r.fee,as.off));if(!(wc>0&&wc<=af))b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+af+" EGP":" ← ☕ مع عصرية واصل: "+af+" جنيه"}
+      /* 30-12-2026: نقاط الولاء (المحلة): التوصيل بنص التمن */
+      if(LOYMV&&r.fee>0&&$("loyc").checked&&!$("loyc").disabled)b.textContent+=LANG==="en"?" → with your points: "+(r.fee-Math.round(r.fee/2))+" EGP ⭐":" ← بنقاطك: "+(r.fee-Math.round(r.fee/2))+" جنيه ⭐";
     }).withFailureHandler(function(){if(id===FQ)b.textContent=t("feeApprox")})
     .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link,phone:$("phone").value})},500)}
 $("dm").onchange=function(){locUi();feeUpd()};
@@ -954,7 +958,7 @@ function loyUi(){
   var b=$("loy");if(!LOYI||!LOYI.ok||!LOYI.on){b.classList.add("hide");topUi();return}
   b.classList.remove("hide");
   var p=LOYI.pts,n=LOYI.need;
-  $("loyt").textContent=p>=n?t("loyFull"):t("loyPts").replace("{p}",p).replace("{n}",n).replace("{r}",n-p);
+  $("loyt").textContent=p>=n?t("loyFull").replace("{n}",n):t("loyPts").replace("{p}",p).replace("{n}",n).replace("{r}",n-p);
   $("loyb").style.width=Math.min(100,Math.round(p/n*100))+"%";
   $("loyr").classList.toggle("hide",p<n);
   $("loyc").disabled=!LOYI.can;if(!LOYI.can)$("loyc").checked=false;
@@ -966,6 +970,9 @@ function loyGet(){
   LOYP=ph;var id=++LOYQ;
   google.script.run.withSuccessHandler(function(r){if(id!==LOYQ)return;LOYI=r;loyUi()}).withFailureHandler(function(){}).loyaltyInfo({phone:ph,lk:LK})}
 $("phone").addEventListener("change",loyGet);$("phone").addEventListener("blur",loyGet);
+/* المحلة: صندوق النقاط بيتحط تحت بيانات العميل (الخطوات بتتنقل بعد التحميل، فبنحطه كل ما يتحدّث) */
+function loyPlace(){if(!LOYMV)return;try{var l=$("loy"),d=$("idbox");if(l&&d&&d.parentNode&&d.nextSibling!==l){d.parentNode.insertBefore(l,d.nextSibling);l.style.marginTop="12px"}}catch(e){}}
+if(LOYMV)try{var _lu0=loyUi;loyUi=function(){loyPlace();return _lu0.apply(this,arguments)};setTimeout(loyPlace,1500);$("loyc").addEventListener("change",function(){try{feeUpd()}catch(e){}})}catch(eM){}
 prefill();
 setTimeout(loyGet,900);
 autoLink();
