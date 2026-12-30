@@ -2079,7 +2079,8 @@ function dDraw(){var h=$("hdeal"),l=$("hdl");if(!h||!l)return;var A=dStrip();l.t
     c.appendChild(bd);c.onclick=function(){if(o.h)dHot(o);else dOne(o)};l.appendChild(c)})}
 /* «🔥 النهارده بس» في آخر يوم للكومبو، وقبلها «🔥 لحد الجمعة» */
 function dTag(){var c=window.OFFER&&OFFER.combo;if(!c||!c.e)return "";var en=LANG==="en",e=new Date(c.e-60000),now=new Date();
-  if(e.toDateString()===now.toDateString())return en?"🔥 Today only":"🔥 النهارده بس";
+  if(e.toDateString()===now.toDateString()){var x=new Date(c.e),h=x.getHours();if(h>0&&!(h===23&&x.getMinutes()>=59)){var h12=h%12||12;return en?"🔥 Until "+h12+(h<12?" am":" pm"):"🔥 لحد "+h12+(h<12?" الصبح":h<16?" الضهر":h<19?" العصر":" بالليل")}   /* 31-12-2026 (علي): الكومبو لحد 1 الضهر */
+    return en?"🔥 Today only":"🔥 النهارده بس"}
   return en?"🔥 Until "+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][e.getDay()]:"🔥 لحد "+["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][e.getDay()]}
 function dShow(){DT.classList.add("open");DT.setAttribute("aria-hidden","false");DT.scrollTop=0}
 function dAll(){DC.textContent="";var hd=el("div","dlh"),bk=el("button","uodback","›");bk.type="button";bk.onclick=dClose;hd.appendChild(bk);hd.appendChild(el("b",null,dx("h")));DC.appendChild(hd);
