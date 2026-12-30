@@ -738,6 +738,8 @@ function catsUi(){
   mk("",t("catAll"));ks.forEach(function(c){mk(c[0],LANG==="en"?c[2]:c[1])})}
 /* 27-12-2026 (علي): «✍️ هكتب العنوان بالكلام» — لو العميل مش قادر يحدد مكانه، يكتب الشارع وأقرب علامة، والسعر تقريبي ويتأكد في الشات */
 var ADT=false;   /* المحلة: true (MhlMap adt) */
+/* 30-12-2026 (علي): المحلة بس: نقاط الولاء تحت رقم الموبايل في خطوة «بياناتك وموقعك» (بدل ما هي جوه ☰)، وكل 20 نقطة = التوصيل بنص التمن */
+var LOYMV=false;   /* المحلة: true (MhlMap loymv) */
 /* 27-12-2026 (علي): المنيو من غير كلمة «تقريبي» ولا علامة ~، وملاحظة خضرا بتطمّن العميل */
 var NOAPX=false;   /* المحلة: true (MhlMap noapx) */
 function adtOn(){return ADT&&$("dm").value==="txt"}
@@ -790,6 +792,8 @@ function feeUpd(){
       if(r.sec>=0&&r.fee>0){wc=0.01;b.textContent+=LANG==="en"?" → your 2nd order: FREE delivery 🎉"+(r.sec>0?" (bill "+r.sec+" SAR or more)":""):" ← طلبك الثاني: التوصيل ببلاش 🎉"+(r.sec>0?" (لو فاتورتك "+r.sec+" ريال وفوق)":"")}
       /* ☕ عصرية واصل (27-12-2026): السعر بعد خصمها وقت الساعة */
       var as=OFFER&&OFFER.asr,nw=Date.now();if(as&&as.off>0&&nw>=as.s&&nw<as.e&&r.fee>0){var af=Math.max(0,r.fee-Math.min(r.fee,as.off));if(!(wc>0&&wc<=af))b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+af+" SAR":" ← ☕ مع عصرية واصل: "+af+" ريال"}
+      /* 30-12-2026: نقاط الولاء (المحلة): التوصيل بنص التمن */
+      if(LOYMV&&r.fee>0&&$("loyc").checked&&!$("loyc").disabled)b.textContent+=LANG==="en"?" → with your points: "+(r.fee-Math.round(r.fee/2))+" SAR ⭐":" ← بنقاطك: "+(r.fee-Math.round(r.fee/2))+" ريال ⭐";
     }).withFailureHandler(function(){if(id===FQ)b.textContent=t("feeApprox")})
     .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link,phone:$("phone").value})},500)}
 $("dm").onchange=function(){locUi();feeUpd()};
@@ -966,6 +970,9 @@ function loyGet(){
   LOYP=ph;var id=++LOYQ;
   google.script.run.withSuccessHandler(function(r){if(id!==LOYQ)return;LOYI=r;loyUi()}).withFailureHandler(function(){}).loyaltyInfo({phone:ph,lk:LK})}
 $("phone").addEventListener("change",loyGet);$("phone").addEventListener("blur",loyGet);
+/* المحلة: صندوق النقاط بيتحط تحت بيانات العميل (الخطوات بتتنقل بعد التحميل، فبنحطه كل ما يتحدّث) */
+function loyPlace(){if(!LOYMV)return;try{var l=$("loy"),d=$("idbox");if(l&&d&&d.parentNode&&d.nextSibling!==l){d.parentNode.insertBefore(l,d.nextSibling);l.style.marginTop="12px"}}catch(e){}}
+if(LOYMV)try{var _lu0=loyUi;loyUi=function(){loyPlace();return _lu0.apply(this,arguments)};setTimeout(loyPlace,1500);$("loyc").addEventListener("change",function(){try{feeUpd()}catch(e){}})}catch(eM){}
 prefill();
 setTimeout(loyGet,900);
 autoLink();
