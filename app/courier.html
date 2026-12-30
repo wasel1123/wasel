@@ -355,6 +355,7 @@ html.pk .mdh{background:#9d174d}
 <div id="app" class="hide"><div id="sndHint"></div><div id="msg"></div><div id="stat" class="card"></div>
 <div class="tools"><button id="onbtn" class="on"></button><button id="histbtn" class="sec" data-i="histB"></button><button id="walbtn" class="sec" data-i="walB"></button></div>
 <div id="offBar" class="hide" data-i="offBar"></div>
+<div id="locWarn" class="hide" style="margin:10px 0;padding:12px 14px;border-radius:14px;background:#fde8e8;border:2px solid #c8202f;color:#8f1520;font-weight:700;line-height:1.6"></div>
 <div id="duesBar" class="hide"></div>
 <div id="locBar" class="card hide"></div>
 <div id="walbox" class="card hide"></div>
@@ -982,7 +983,22 @@ function locSync(){
   var want=!!(CODE&&ONLINE&&locConsent()&&navigator.geolocation);
   if(want&&LW===null)locStart();else if(!want&&LW!==null)locStop(true);
   wakeSync();locUi()}
+/* 31-12-2026 (علي): تحذير للمندوب نفسه لو موقعه وقف يوصل للإدارة أكتر من دقيقتين (مع هزة مرة واحدة). الطلبات بتفضل توصله عادي */
+var LWV=0;
+var LWM=false;   /* المحلة: true (MhlMap locwarn) */
+function lwT(i){var m=LWM;return [m?"⚠️ إنت مش ظاهر على خريطة الإدارة":"⚠️ أنت ما تظهر على خريطة الإدارة",m?"موقعك واقف من %m دقيقة. شغّل الـ GPS وسيب الصفحة دي مفتوحة قدامك.":"موقعك متوقف من %m دقيقة. شغّل الـ GPS وخلّ الصفحة مفتوحة قدامك.",m?"⛔ موقعك مش بيوصل":"⛔ موقعك ما يوصل",m?"📍 ابعت موقعي دلوقتي":"📍 أرسل موقعي الحين"][i]}
+function locStale(){if(!CODE||!ONLINE||!locConsent()||!navigator.geolocation||LERR==="den")return 0;var ref=LOK||LST;if(!ref)return 0;var g=Date.now()-ref;return g>120000?g:0}
+function locWarnUi(){
+  var w=$("locWarn");if(!w)return;var g=locStale();
+  if(!g){w.className="hide";w.textContent="";LWV=0;return}
+  w.className="";w.textContent="";
+  w.appendChild(el("div",null,lwT(0)));
+  var s=el("div",null,lwT(1).replace("%m",Math.max(2,Math.round(g/60000))));s.style.fontWeight="400";w.appendChild(s);
+  var k=btn(lwT(3),"",function(){LSEND=0;locRetry();k.disabled=true;setTimeout(function(){k.disabled=false},8000)});k.style.marginTop="8px";k.style.background="#c8202f";w.appendChild(k);
+  if(!LWV){LWV=1;try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}}}
+setInterval(function(){try{locUi()}catch(e){}},15000);
 function locUi(){
+  try{locWarnUi()}catch(e){}
   var b=$("locBar");
   if(!CODE||!ONLINE){b.className="card hide";return}
   b.className="card";b.textContent="";
@@ -992,8 +1008,9 @@ function locUi(){
     b.appendChild(el("div","sub",t("locAsk")));
     if(LAST&&LAST.locReq)b.appendChild(el("div","err",t("locReqT")));
     b.appendChild(btn(t("locYes"),"",function(){locSet(true);locSync()}));return}
-  var st=LERR==="den"?t("locDen"):LERR==="bad"?t("locBad"):LOK?t("locOn")+t("locLast")+ft(LOK):t("locWait");
-  var d=el("div",LERR?"err":"ok",st);d.style.marginTop="6px";b.appendChild(d);
+  var stl=locStale();
+  var st=LERR==="den"?t("locDen"):stl&&LOK?lwT(2)+t("locLast")+ft(LOK):LERR==="bad"?t("locBad"):LOK?t("locOn")+t("locLast")+ft(LOK):t("locWait");
+  var d=el("div",(LERR||stl)?"err":"ok",st);d.style.marginTop="6px";b.appendChild(d);
   if(!LOK&&LST&&Date.now()-LST>15000){b.appendChild(el("div","sub",t("locSlow")));b.appendChild(btn(t("locRetry"),"sec",locRetry))}
   if(LAST&&LAST.mine&&LAST.mine.length)b.appendChild(el("div","sub",t("locKeep")));
   if(!(LAST&&LAST.locReq))b.appendChild(btn(t("locStop"),"sec",function(){locSet(false);locSync()}))}
