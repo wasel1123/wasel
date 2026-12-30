@@ -3315,13 +3315,14 @@ function build(c){
   var en=typeof LANG!=="undefined"&&LANG==="en",left=5,tm=0;
   var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
   var b=document.createElement("div");b.style.cssText="position:relative;width:100%;max-width:400px;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#0e4f4c";
-  var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label",en?"Close":"قفل");x.style.cssText="position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;padding:0!important;z-index:2";
-  var cd=document.createElement("div");cd.style.cssText="position:absolute;top:8px;right:8px;min-width:36px;height:36px;border-radius:18px;background:#f2b544;color:#062826;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;padding:0 8px;z-index:2";cd.textContent=left;
+  var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label",en?"Close":"قفل");x.style.cssText="width:34px;height:34px;min-height:0!important;margin:0!important;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;padding:0!important;box-shadow:none!important";
+  var cd=document.createElement("div");cd.style.cssText="min-width:34px;height:34px;border-radius:17px;background:#f2b544;color:#062826;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 8px";cd.textContent=left;
+  var tp=document.createElement("div");tp.style.cssText="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#062826";
   var im=document.createElement("img");im.src=c.img;im.alt=en?"Combo offer":"عرض الكومبو";im.style.cssText="display:block;width:100%;height:auto;cursor:pointer";
   function close(){clearInterval(tm);o.remove()}
   function go(){close();try{MTGT="items";mOpen(c.r)}catch(e){}}
   im.onclick=go;x.onclick=close;o.onclick=function(e){if(e.target===o)close()};
-  b.appendChild(x);b.appendChild(cd);b.appendChild(im);o.appendChild(b);document.body.appendChild(o);
+  tp.appendChild(cd);tp.appendChild(x);b.appendChild(tp);b.appendChild(im);o.appendChild(b);document.body.appendChild(o);
   tm=setInterval(function(){left--;if(left<=0)close();else cd.textContent=left},1000)}
 var t=setInterval(function(){n++;if(window.OFFER||n>40){clearInterval(t);if(window.OFFER)show()}},500);
 })();
