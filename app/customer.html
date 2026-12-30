@@ -970,9 +970,8 @@ function loyGet(){
   LOYP=ph;var id=++LOYQ;
   google.script.run.withSuccessHandler(function(r){if(id!==LOYQ)return;LOYI=r;loyUi()}).withFailureHandler(function(){}).loyaltyInfo({phone:ph,lk:LK})}
 $("phone").addEventListener("change",loyGet);$("phone").addEventListener("blur",loyGet);
-/* المحلة: صندوق النقاط بيتحط تحت بيانات العميل (الخطوات بتتنقل بعد التحميل، فبنحطه كل ما يتحدّث) */
-function loyPlace(){if(!LOYMV)return;try{var l=$("loy"),d=$("idbox");if(l&&d&&d.parentNode&&d.nextSibling!==l){d.parentNode.insertBefore(l,d.nextSibling);l.style.marginTop="12px"}}catch(e){}}
-if(LOYMV)try{var _lu0=loyUi;loyUi=function(){loyPlace();return _lu0.apply(this,arguments)};setTimeout(loyPlace,1500);$("loyc").addEventListener("change",function(){try{feeUpd()}catch(e){}})}catch(eM){}
+/* المحلة: النقاط فضلت جوه ☰ (علي: من غير زحمة)، ولما تكمل بتظهر ⭐ على ☰ */
+if(LOYMV)try{$("loyc").addEventListener("change",function(){try{feeUpd()}catch(e){}})}catch(eM){}
 prefill();
 setTimeout(loyGet,900);
 autoLink();
@@ -1740,6 +1739,8 @@ function labels(){
   D.querySelector('[data-c="wa"]').classList.toggle("hide",!$("wa").getAttribute("href"));
   var nw=newOf();$("cofn").textContent=ct("nw");$("cofn").classList.toggle("hide",!nw);
   $("cmdot").textContent=nw?"1":"";$("cmdot").classList.toggle("hide",!nw);
+  /* 30-12-2026 المحلة: نقاط الولاء كملت = ⭐ على ☰ */
+  try{if(LOYMV&&LOYI&&LOYI.on&&LOYI.pts>=LOYI.need){$("cmdot").textContent="⭐";$("cmdot").classList.remove("hide")}}catch(eL){}
   var w=vis("wb")?($("wbt").textContent||""):"";$("cnm").textContent=w||ct("hi");
   var t=null;try{t=JSON.parse(localStorage.getItem("wt")||"null")}catch(e){}
   var a=$("ctrk");
@@ -1759,7 +1760,7 @@ D.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){
   if(c==="gnd"){var gn=document.querySelector("header .gnd");if(gn)gn.click();setTimeout(labels,50);return}
   if(c==="lang"){$("lang").click();setTimeout(labels,80)}}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&isOpen())close()});
-["onew","obdg","wb","again"].forEach(function(id){var e=$(id);if(e)new MutationObserver(function(){labels()}).observe(e,{attributes:true,attributeFilter:["class"]})});
+["onew","obdg","wb","again","loyr"].forEach(function(id){var e=$(id);if(e)new MutationObserver(function(){labels()}).observe(e,{attributes:true,attributeFilter:["class"]})});
 setTimeout(labels,0);setTimeout(labels,1500);setTimeout(labels,4000);
 })();
 </script>
