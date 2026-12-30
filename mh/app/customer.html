@@ -793,6 +793,8 @@ function feeUpd(){
       /* ☕ عصرية واصل (27-12-2026): السعر بعد خصمها وقت الساعة */
       var as=OFFER&&OFFER.asr,nw=Date.now();if(as&&as.off>0&&nw>=as.s&&nw<as.e&&r.fee>0){var af=Math.max(0,r.fee-Math.min(r.fee,as.off));if(!(wc>0&&wc<=af))b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+af+" EGP":" ← ☕ مع عصرية واصل: "+af+" جنيه"}
       /* 30-12-2026: نقاط الولاء (المحلة): التوصيل بنص التمن */
+      /* 🍳 30-12-2026: عرض كومبو مطعم: لو الكومبو في الطلب، التوصيل بسعر العرض */
+      var cbo=OFFER&&OFFER.combo;if(cbo&&nw>=cbo.s&&nw<cbo.e&&r.fee>cbo.v&&String($("items").value).indexOf(cbo.n)>=0&&String(pickName()).indexOf(cbo.r)>=0&&!(wc>0&&wc<=cbo.v))b.textContent+=LANG==="en"?" → with the combo offer: "+cbo.v+" EGP 🍳":" ← مع عرض الكومبو: "+cbo.v+" جنيه 🍳";
       if(LOYMV&&r.fee>0&&$("loyc").checked&&!$("loyc").disabled)b.textContent+=LANG==="en"?" → with your points: "+(r.fee-Math.round(r.fee/2))+" EGP ⭐":" ← بنقاطك: "+(r.fee-Math.round(r.fee/2))+" جنيه ⭐";
     }).withFailureHandler(function(){if(id===FQ)b.textContent=t("feeApprox")})
     .quoteFee({pickup:pickName(),pickupLink:$("pkl").value,hood:"",dlink:link,phone:$("phone").value})},500)}
@@ -2056,27 +2058,34 @@ var DX={t:["🔥 بوكسات وعروض المطاعم","🔥 Restaurant boxes 
 function dx(k){return DX[k][LANG==="en"?1:0]}
 function dKey(o){return o.r+"|"+o.s+"|"+o.b}
 function dPr(o){return o.p+t("menuSar")}
-function dReady(){return DL.filter(function(o){return o.i||DIM[dKey(o)]}).map(function(o){return {store:o.r,pick:o.pick,title:o.n,price:dPr(o),img:o.i||DIM[dKey(o)]}})}
+function dReady(){return DL.filter(function(o){return o.i||DIM[dKey(o)]}).map(function(o){return {store:o.r,pick:o.pick,title:o.h?o.b:o.n,price:dPr(o),img:o.i||DIM[dKey(o)],h:o.h}})}
+/* 🍳 30-12-2026: الكومبو (h) أول حاجة في الشريط، والدوسة عليه بتفتح منيو المطعم علشان العميل يختار */
+function dHot(o){try{MTGT="items";mOpen(o.store)}catch(e){pick(o,1)}}
 function homeDeals(A){DL=Array.isArray(A)?A:[];var q=++DQ,need={};dDraw();
   DL.forEach(function(o){if(!o.i&&!DIM[dKey(o)])need[o.r]=1});
   Object.keys(need).forEach(function(r){try{google.script.run.withSuccessHandler(function(m){if(!m||!m.ok)return;
     (m.sections||[]).forEach(function(s){(s.items||[]).forEach(function(it){if(it.img&&it.img.charAt(0)!=="@")DIM[r+"|"+s.sec+"|"+it.n]=it.img})});if(q===DQ)dDraw()}).withFailureHandler(function(){}).getMenu(r)}catch(e){}})}
 /* كل يوم المطاعم بتتبدل، ومن كل مطعم عرض واحد في الشريط */
 function dDay(){return Math.floor((Date.now()+2*3600*1000)/864e5)}
-function dStrip(){var by={},ks=[],d=dDay();dReady().forEach(function(o){if(!by[o.store]){by[o.store]=[];ks.push(o.store)}by[o.store].push(o)});ks.sort();
-  var k=ks.length?d%ks.length:0;return ks.slice(k).concat(ks.slice(0,k)).map(function(s){return by[s][d%by[s].length]})}
+function dStrip(){var by={},ks=[],d=dDay(),hot=[],hs={};dReady().forEach(function(o){if(o.h){hot.push(o);hs[o.store]=1;return}if(!by[o.store]){by[o.store]=[];ks.push(o.store)}by[o.store].push(o)});ks.sort();
+  ks=ks.filter(function(s){return !hs[s]});var k=ks.length?d%ks.length:0;return hot.concat(ks.slice(k).concat(ks.slice(0,k)).map(function(s){return by[s][d%by[s].length]}))}
 function dDraw(){var h=$("hdeal"),l=$("hdl");if(!h||!l)return;var A=dStrip();l.textContent="";h.classList.toggle("hide",!A.length);if(!A.length)return;
   $("hdt").textContent=dx("t");var al=$("hda");al.textContent=dx("all");al.onclick=dAll;
   A.slice(0,12).forEach(function(o){var c=el("div","hnc"),im=el("div","hni");im.appendChild(img(o.img));c.appendChild(im);
     var bd=el("div","hnb"),nm=el("div","hnn");nm.appendChild(el("span",null,o.store));bd.appendChild(nm);bd.appendChild(el("div","hnx",o.title));
     var pp=el("div","hnp");pp.appendChild(el("b",null,o.price));bd.appendChild(pp);
-    var go=el("button","hngo",dx("o"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};bd.appendChild(go);
-    c.appendChild(bd);c.onclick=function(){dOne(o)};l.appendChild(c)})}
+    if(o.h){var tg=dTag();if(tg){var tb=el("div","hnx",tg);tb.style.cssText="color:#c8202f;font-weight:800";bd.insertBefore(tb,pp)}}
+    var go=el("button","hngo",dx("o"));go.type="button";go.onclick=function(ev){ev.stopPropagation();if(o.h)dHot(o);else pick(o,1)};bd.appendChild(go);
+    c.appendChild(bd);c.onclick=function(){if(o.h)dHot(o);else dOne(o)};l.appendChild(c)})}
+/* «🔥 النهارده بس» في آخر يوم للكومبو، وقبلها «🔥 لحد الجمعة» */
+function dTag(){var c=window.OFFER&&OFFER.combo;if(!c||!c.e)return "";var en=LANG==="en",e=new Date(c.e-60000),now=new Date();
+  if(e.toDateString()===now.toDateString())return en?"🔥 Today only":"🔥 النهارده بس";
+  return en?"🔥 Until "+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][e.getDay()]:"🔥 لحد "+["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][e.getDay()]}
 function dShow(){DT.classList.add("open");DT.setAttribute("aria-hidden","false");DT.scrollTop=0}
 function dAll(){DC.textContent="";var hd=el("div","dlh"),bk=el("button","uodback","›");bk.type="button";bk.onclick=dClose;hd.appendChild(bk);hd.appendChild(el("b",null,dx("h")));DC.appendChild(hd);
   var l=el("div","dll");dReady().forEach(function(o){var r=el("div","dlr"),im=el("div","im"),tx=el("div","tx");im.appendChild(img(o.img));r.appendChild(im);
     tx.appendChild(el("small",null,o.store));tx.appendChild(el("div","ti",o.title));tx.appendChild(el("div","pr",o.price));r.appendChild(tx);
-    var go=el("button","hngo",dx("o"));go.type="button";go.onclick=function(ev){ev.stopPropagation();pick(o,1)};r.appendChild(go);r.onclick=function(){dOne(o,1)};l.appendChild(r)});
+    var go=el("button","hngo",dx("o"));go.type="button";go.onclick=function(ev){ev.stopPropagation();if(o.h){dClose();dHot(o)}else pick(o,1)};r.appendChild(go);r.onclick=function(){if(o.h){dClose();dHot(o)}else dOne(o,1)};l.appendChild(r)});
   DC.appendChild(l);dShow()}
 function dOne(o,back){DC.textContent="";var top=el("div","uodimg");top.appendChild(img(o.img));var bk=el("button","uodback","›");bk.type="button";bk.onclick=back?dAll:dClose;top.appendChild(bk);DC.appendChild(top);
   var b=el("div","uodbody");b.appendChild(el("div","uodk",o.store));b.appendChild(el("div","uodti",o.title));
@@ -3270,7 +3279,7 @@ ui();
 (function(){var FOP=true;
 if(!FOP)return;
 var IMG="https://wasel1123.github.io/wasel/mh/i/c_ad_first2.jpg",PLAY="https://play.google.com/store/apps/details?id=com.wasel1123.app",n=0;
-function seen(){try{return !!(localStorage.getItem("wfop1")||localStorage.getItem("wp"))}catch(e){return true}}
+function seen(){try{return !!(window.WCPOP||localStorage.getItem("wfop1")||localStorage.getItem("wp"))}catch(e){return true}}   /* WCPOP: إعلان الكومبو ظاهر النهارده، فده يستنى */
 function show(){
   var w=window.OFFER&&OFFER.wk;if(!w||w.soon||w.k!=="التاني علينا")return;
   var pre=new Image();pre.onload=function(){if(!seen())build()};pre.src=IMG}   /* الصورة لازم تحمّل الأول */
@@ -3291,6 +3300,30 @@ function build(){
   c.appendChild(x);c.appendChild(im);c.appendChild(bx);o.appendChild(c);document.body.appendChild(o)}
 if(seen())return;
 var t=setInterval(function(){n++;if(window.OFFER||n>40){clearInterval(t);if(window.OFFER&&!seen())show()}},500);
+})();
+</script>
+<script>
+/* 🍳 30-12-2026 (علي): إعلان كومبو المطعم في وش العميل: صورة مجمعة 5 ثواني وتختفي (أو ✕)، مرة واحدة في النهارده، والدوسة بتفتح منيو المطعم.
+   بيظهر بس وقت صف «كومبو» في «عروض الويكند» وليه صورة (المحلة بس، المحلة الكبرى مفيهاش صفوف) */
+(function(){var n=0;
+function key(){var d=new Date();return "wcmb_"+d.getFullYear()+"_"+(d.getMonth()+1)+"_"+d.getDate()}
+function seen(){try{return !!localStorage.getItem(key())}catch(e){return true}}
+function cur(){var c=window.OFFER&&OFFER.combo,now=Date.now();return c&&c.img&&now>=c.s&&now<c.e?c:null}
+function show(){var c=cur();if(!c||seen())return;window.WCPOP=1;var pre=new Image();pre.onload=function(){if(!seen())build(c)};pre.onerror=function(){window.WCPOP=0};pre.src=c.img}
+function build(c){
+  try{localStorage.setItem(key(),"1")}catch(e){}
+  var en=typeof LANG!=="undefined"&&LANG==="en",left=5,tm=0;
+  var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
+  var b=document.createElement("div");b.style.cssText="position:relative;width:100%;max-width:400px;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#0e4f4c";
+  var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label",en?"Close":"قفل");x.style.cssText="position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;padding:0!important;z-index:2";
+  var cd=document.createElement("div");cd.style.cssText="position:absolute;top:8px;right:8px;min-width:36px;height:36px;border-radius:18px;background:#f2b544;color:#062826;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;padding:0 8px;z-index:2";cd.textContent=left;
+  var im=document.createElement("img");im.src=c.img;im.alt=en?"Combo offer":"عرض الكومبو";im.style.cssText="display:block;width:100%;height:auto;cursor:pointer";
+  function close(){clearInterval(tm);o.remove()}
+  function go(){close();try{MTGT="items";mOpen(c.r)}catch(e){}}
+  im.onclick=go;x.onclick=close;o.onclick=function(e){if(e.target===o)close()};
+  b.appendChild(x);b.appendChild(cd);b.appendChild(im);o.appendChild(b);document.body.appendChild(o);
+  tm=setInterval(function(){left--;if(left<=0)close();else cd.textContent=left},1000)}
+var t=setInterval(function(){n++;if(window.OFFER||n>40){clearInterval(t);if(window.OFFER)show()}},500);
 })();
 </script>
 <style>
