@@ -760,9 +760,12 @@ function locUi(){var h=$("dm").value==="here",tx=adtOn();
 function locate(cb){
   var l=$("lst");l.className="mu";l.textContent=t("locing");
   if(!navigator.geolocation){COORD=null;l.className="mu bad";l.textContent=t("locFail");cb&&cb(false);return}
-  navigator.geolocation.getCurrentPosition(function(p){
+  /* 31-12-2026 (علي): لو العميل قفل رسالة «تسمح بالموقع؟» من غير ما يختار، الموبايل مبيردش خالص. بعد 20 ثانية بنعتبرها فشلت (والزرار ميفضلش مقفول) */
+  var fin=false,wd=setTimeout(function(){if(fin)return;fin=true;bad()},20000);
+  function bad(){COORD=null;l.className="mu bad";l.textContent=t("locFail");if(ADT&&!cb)adtFail();cb&&cb(false)}
+  navigator.geolocation.getCurrentPosition(function(p){if(fin)return;fin=true;clearTimeout(wd);
     COORD=p.coords.latitude.toFixed(6)+","+p.coords.longitude.toFixed(6);LOCACC=p.coords.accuracy||0;locUi();feeUpd();if(farC([p.coords.latitude,p.coords.longitude])){l.className="mu bad";l.textContent=t("outA")}cb&&cb(true)},
-  function(){COORD=null;l.className="mu bad";l.textContent=t("locFail");if(ADT&&!cb)adtFail();cb&&cb(false)},
+  function(){if(fin)return;fin=true;clearTimeout(wd);bad()},
   {enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 var FQ=0,FT=0;
 function pickName(){var v=$("pk").value;return v==="x"?$("pko").value:v}
@@ -773,7 +776,12 @@ var SHORTL=/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\//i;   // 
 function feeUpd(){
   var b=$("feebox");if(!OFFER||!OFFER.pricing){b.classList.add("hide");return}
   b.classList.remove("hide");clearTimeout(FT);
-  if(adtOn()){++FQ;var fb1=OFFER.fbFee;b.textContent=LANG==="en"?"💵 Delivery fee"+(fb1?": "+fb1+" SAR (first 3 km)":""):"💵 سعر التوصيل"+(fb1?": "+fb1+" ريال (لأول 3 كم)":"");if(fb1&&OFFER.wk&&!OFFER.wk.soon)b.textContent=LANG==="en"?"💵 Delivery fee: "+fb1+" SAR":"💵 سعر التوصيل: "+fb1+" ريال";return}
+  if(adtOn()){++FQ;var fb1=OFFER.fbFee;b.textContent=LANG==="en"?"💵 Delivery fee"+(fb1?": "+fb1+" SAR (first 3 km)":""):"💵 سعر التوصيل"+(fb1?": "+fb1+" ريال (لأول 3 كم)":"");if(fb1&&OFFER.wk&&!OFFER.wk.soon)b.textContent=LANG==="en"?"💵 Delivery fee: "+fb1+" SAR":"💵 سعر التوصيل: "+fb1+" ريال";
+    /* 31-12-2026 (علي): العنوان بالكلام كمان بيبيّن الكومبو وعصرية واصل (السيرفر بيحسبهم صح) */
+    var nw1=Date.now(),cb1=OFFER.combo,as1=OFFER.asr;
+    if(fb1&&cb1&&nw1>=cb1.s&&nw1<cb1.e&&fb1>cb1.v&&String($("items").value).indexOf(cb1.n)>=0&&String(pickName()).indexOf(cb1.r)>=0)b.textContent+=LANG==="en"?" → with the combo offer: "+cb1.v+" SAR 🍳":" ← مع عرض الكومبو: "+cb1.v+" ريال 🍳";
+    else if(fb1&&as1&&as1.off>0&&nw1>=as1.s&&nw1<as1.e)b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+Math.max(0,fb1-as1.off)+" SAR":" ← ☕ مع عصرية واصل: "+Math.max(0,fb1-as1.off)+" ريال";
+    return}
   var link=feeCoord();
   if(!link){b.textContent=t("feeNeed");return}
   b.textContent=t("feeWait");var id=++FQ;
@@ -801,6 +809,10 @@ function feeUpd(){
 $("dm").onchange=function(){locUi();feeUpd()};
 ["pk","pko","pkl","hood","dl","phone"].forEach(function(i){$(i).addEventListener("change",feeUpd)});
 $("loc").onclick=function(){locate()};
+/* 31-12-2026 (علي): أول ما العميل يوصل خطوة «بياناتك وموقعك»، موقعه بيتحدد لوحده (زي ما مكتوب «يُحدَّد تلقائيًا»)، مرة واحدة بس */
+(function(){var w=$("wz3"),tried=false;if(!w||!window.MutationObserver)return;
+  function chk(){if(tried||w.classList.contains("hide")||$("dm").value!=="here"||COORD)return;tried=true;setTimeout(function(){if(!COORD&&$("dm").value==="here")locate()},400)}
+  try{new MutationObserver(chk).observe(w,{attributes:true,attributeFilter:["class"]})}catch(e){}})();
 function showOffer(){
   try{homeWk()}catch(eW){}
   try{if(window.asrUi)asrUi()}catch(eA){}
@@ -979,7 +991,7 @@ setTimeout(loyGet,900);
 autoLink();
 $("go").onclick=function(){
   if($("dm").value==="here"&&!COORD){
-    $("go").disabled=true;
+    $("go").disabled=true;try{$("msg").style.color="";$("msg").textContent=t("locing")}catch(eL){}
     locate(function(ok){$("go").disabled=false;
       if(ok)$("go").onclick();
       else if(ADT){adtFail();$("msg").style.color="#dc2626";$("msg").textContent=LANG==="en"?"Type your address in words, then send again":"اكتب عنوانك بالكلام فوق، وبعدين ابعت الطلب تاني"}
@@ -3074,7 +3086,10 @@ function beacon(st,info){var body=JSON.stringify({fn:"visitHit",args:[dev,st,inf
 function gone(){var it=document.getElementById("items"),iv=it?String(it.value||"").trim():"";
   if(done||lp||!(iv||shown("wz3")))return;if(at&&Date.now()-at<20000)return;
   var g=function(i){var e=document.getElementById(i);return e?String(e.value||""):""},pk=g("pk");lp=true;
-  beacon("left",{s:pk==="x"?g("pko").slice(0,60):pk,st:shown("wz3")?4:3,it:iv.slice(0,80),er:last,a:/WaselApp/i.test(navigator.userAgent)})}
+  var fb=document.getElementById("feebox"),lc=false;try{lc=g("dm")==="here"?!!(typeof COORD!=="undefined"&&COORD):g("dm")==="txt"?g("adtx").trim().length>=6:!!coordOf(g("dl"))}catch(e){}
+  /* 31-12-2026 (علي): وكمان كان شايف إيه في خطوة «بياناتك وموقعك»: طريقة الموقع، اتحدد ولا لأ، السعر، كتب اسمه/رقمه ولا لأ */
+  beacon("left",{s:pk==="x"?g("pko").slice(0,60):pk,st:shown("wz3")?4:3,it:iv.slice(0,80),er:last,a:/WaselApp/i.test(navigator.userAgent),
+    d:g("dm"),lc:lc,f:fb&&!fb.classList.contains("hide")?String(fb.textContent||"").slice(0,110):"",nm:!!g("name").trim(),ph:g("phone").replace(/\D/g,"").length>=8})}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")gone();else if(lp){lp=false;beacon("back")}});
 window.addEventListener("pagehide",gone);
 })();
