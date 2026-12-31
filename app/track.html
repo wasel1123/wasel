@@ -1112,4 +1112,34 @@ var _r=window.render;if(typeof _r==="function")window.render=function(r){var x=_
   try{var c=String((r&&r.code)||"");if(r&&r.no&&!done()&&!/delivered|cancel/.test(c)&&r.status!=="تم التسليم"&&!/ملغ/.test(String(r.status||"")))setTimeout(function(){box(r.no)},4000)}catch(e){}return x};
 })();
 </script>
+<style>
+.wapc{background:linear-gradient(135deg,#0e4f4c,#14706b);color:#fff;border-radius:16px;padding:14px;margin:12px 0;position:relative;text-align:right}
+.wapc b{display:block;font-size:16px;margin:0 0 4px 30px}
+.wapc small{display:block;font-size:13px;line-height:1.6;opacity:.95;margin-bottom:10px}
+.wapc a{display:block;text-align:center;background:#f2b544;color:#1b1200!important;font-weight:800;border-radius:12px;padding:11px;text-decoration:none;font-size:15px}
+.wapc .qx{position:absolute;top:8px;left:8px;width:30px!important;height:30px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.15)!important;color:#fff!important;font-size:15px!important;box-shadow:none!important}
+</style>
+<script>
+/* 31-12-2026 (علي): كارت «📲 نزّل تطبيق واصل» في صفحة متابعة الطلب. المحلة بس، أندرويد بس، مش جوه التطبيق.
+   بيفضل ظاهر لحد ما العميل يقفله أو يدوس تحميل، وبعدها مايظهرش تاني */
+(function(){var WAPC=false;   /* المحلة: true (MhlMap wapc) */
+if(!WAPC)return;
+var PLAY="https://play.google.com/store/apps/details?id=com.wasel1123.app&referrer=utm_source%3Dtrack";
+function ok(){try{if(window.WaselApp||/WaselApp/i.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent))return false;return !localStorage.getItem("wapc")}catch(e){return false}}
+function mark(){try{localStorage.setItem("wapc","1")}catch(e){}}
+function card(){
+  if(!ok()||document.getElementById("wapc"))return;
+  var hero=document.querySelector("#r .hero");if(!hero||!hero.parentNode)return;
+  var d=document.createElement("div");d.id="wapc";d.className="wapc";
+  var x=document.createElement("button");x.type="button";x.className="qx";x.textContent="✕";x.setAttribute("aria-label","قفل");x.onclick=function(){mark();d.remove()};
+  var b=document.createElement("b");b.textContent="📲 نزّل تطبيق واصل";
+  var s=document.createElement("small");s.textContent="تابع طلبك أسهل، وتوصلك عروض المحلة أول بأول 🔔";
+  var a=document.createElement("a");a.href=PLAY;a.target="_blank";a.rel="noopener";a.textContent="حمّله من Google Play";a.onclick=function(){mark();setTimeout(function(){d.remove()},500)};
+  d.appendChild(x);d.appendChild(b);d.appendChild(s);d.appendChild(a);
+  var q=document.getElementById("hsq"),ref=q||hero;ref.parentNode.insertBefore(d,ref.nextSibling);
+}
+var _r=window.render;if(typeof _r==="function")window.render=function(r){var y=_r.apply(this,arguments);
+  try{if(r&&r.no&&ok())setTimeout(card,4500)}catch(e){}return y};
+})();
+</script>
 </body></html>
