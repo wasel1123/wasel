@@ -3284,7 +3284,7 @@ ui();
 if(!FOP)return;
 var IMG="https://wasel1123.github.io/wasel/mh/i/c_ad_first2.jpg",PLAY="https://play.google.com/store/apps/details?id=com.wasel1123.app",n=0,KEY="wfop1",ALT="الطلب الأول عليك، والتاني علينا";
 /* 31-12-2026 (علي): بعد ما «التاني علينا» يخلص، نفس الإعلان بيظهر بصورة «عصرية واصل» (مفتاح تاني، مرة واحدة) */
-function seen(){try{return !!(window.WCPOP||localStorage.getItem(KEY)||localStorage.getItem("wp"))}catch(e){return true}}   /* WCPOP: إعلان الكومبو ظاهر النهارده، فده يستنى */
+function seen(){try{return !!(window.WCPOP||window.WWLC||localStorage.getItem(KEY)||localStorage.getItem("wp"))}catch(e){return true}}   /* WCPOP: إعلان الكومبو ظاهر النهارده، فده يستنى */
 function show(){
   var w=window.OFFER&&OFFER.wk,a=window.OFFER&&OFFER.asr;
   if(!(w&&!w.soon&&w.k==="التاني علينا")){if(!(a&&a.off>0&&Date.now()<a.e))return;
@@ -3314,7 +3314,7 @@ var t=setInterval(function(){n++;if(window.OFFER||n>40){clearInterval(t);if(wind
    بيظهر بس وقت صف «كومبو» في «عروض الويكند» وليه صورة (المحلة بس، عنيزة مفيهاش صفوف) */
 (function(){var n=0;
 function key(){var d=new Date();return "wcmb_"+d.getFullYear()+"_"+(d.getMonth()+1)+"_"+d.getDate()}
-function seen(){try{return !!localStorage.getItem(key())}catch(e){return true}}
+function seen(){try{return !!(window.WWLC||localStorage.getItem(key()))}catch(e){return true}}   /* WWLC: شاشة «أهلًا بيك» مفتوحة (المحلة) */
 function cur(){var c=window.OFFER&&OFFER.combo,now=Date.now();return c&&c.img&&now>=c.s&&now<c.e?c:null}
 function show(){var c=cur();if(!c||seen())return;window.WCPOP=1;var pre=new Image();pre.onload=function(){if(!seen())build(c)};pre.onerror=function(){window.WCPOP=0};pre.src=c.img}
 function build(c){
@@ -3501,6 +3501,109 @@ var pk=document.getElementById("pk"),tm=0;function later(){clearTimeout(tm);tm=s
 if(pk)try{new MutationObserver(later).observe(pk,{childList:true})}catch(e){}
 [1500,4000,9000].forEach(function(d){setTimeout(texts,d)});
 var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",function(){setTimeout(texts,200)});
+})();
+</script>
+<style>
+#wlc{position:fixed;inset:0;z-index:9000;background:#f6f8f7;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#wlc .wh{background:#0e4f4c;color:#fff;padding:22px 18px 18px;text-align:right}
+#wlc .wh b{display:block;font-size:22px;font-weight:800}#wlc .wh small{display:block;font-size:14px;opacity:.9;margin-top:4px}
+#wlc .wc{background:#fff;margin:14px;border-radius:16px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+#wlc .wl{display:block;font-weight:800;color:#0e4f4c;font-size:14px;margin:12px 0 6px}#wlc .wl:first-child{margin-top:0}
+#wlc input,#wlc textarea{width:100%;box-sizing:border-box;border:1px solid #cfdcd9;border-radius:12px;padding:12px;font-size:16px;background:#fff;color:#142;font-family:inherit}
+#wlc .wn{font-size:12.5px;color:#667;margin-top:6px}
+#wlc .wloc{display:flex;gap:8px;flex-wrap:wrap}
+#wlc .wloc button{flex:1;min-width:130px;margin:0!important;border-radius:12px!important;padding:12px 8px!important;font-weight:800!important;font-size:14.5px!important;border:2px solid #0e4f4c!important;background:#fff!important;color:#0e4f4c!important;box-shadow:none!important}
+#wlc .wloc button.on{background:#0e4f4c!important;color:#fff!important}
+#wlc .wst{font-size:13.5px;margin-top:8px;font-weight:700}#wlc .wst.ok{color:#0e7a4f}#wlc .wst.bad{color:#c0392b}
+#wlc .wgo{display:block;width:calc(100% - 28px);margin:4px 14px 8px!important;background:#0e4f4c!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:15px!important;font-size:17px!important;font-weight:800!important}
+#wlc .werr{color:#c0392b;font-weight:700;font-size:14px;text-align:center;margin:0 14px 8px;min-height:18px}
+#wlc .wof{background:linear-gradient(135deg,#0e4f4c,#14706b);color:#fff;border-radius:14px;margin:14px 14px 0;padding:12px 14px;font-weight:800;font-size:14.5px}
+#wlc .wof small{display:block;font-weight:600;opacity:.9;font-size:12.5px;margin-top:2px}
+#wlc .wft{text-align:center;color:#667;font-size:12.5px;padding:0 16px 24px}
+#wfee{background:#fff6dd;border:2px solid #f2b544;border-radius:14px;padding:11px 12px;margin:0 0 12px;font-weight:800;color:#1b1200;font-size:15px;line-height:1.6;text-align:center}
+</style>
+<script>
+/* 31-12-2026 (علي): المحلة بس: ترتيب الطلب الجديد.
+   1) أول فتحة: «أهلًا بيك في واصل» الاسم + الرقم + الموقع (بيتحفظوا على الموبايل، المرة الجاية مش بتظهر)
+   2) الرئيسية زي ما هي (العروض والمطاعم)
+   3) أول ما يختار المطعم: رسوم التوصيل لعنده فوق، والمنيو بيفتح لوحده لو المطعم ليه منيو
+   4) آخر خطوة: الاسم والرقم مستخبيين (متحفظين) والموقع متحدد، يراجع ويبعت */
+(function(){var WLC=false;   /* المحلة: true (MhlMap wlc) */
+if(!WLC)return;
+function $q(i){return document.getElementById(i)}
+function dg(s){return String(s||"").replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)}).replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)}).replace(/\D/g,"")}
+function saved(){try{var p=JSON.parse(localStorage.getItem("wp")||"null");return !!(p&&p.name&&dg(p.phone).length>=10)}catch(e){return false}}
+function wget(){try{return JSON.parse(localStorage.getItem("wwlc")||"null")||{}}catch(e){return {}}}
+function wsave(o){try{localStorage.setItem("wwlc",JSON.stringify(o))}catch(e){}}
+/* العنوان بالكلام المتحفظ: بيرجع لوحده في كل زيارة */
+function restore(){var w=wget();
+  if(w.dm==="txt"&&w.a&&$q("dm")&&$q("adtx")){$q("dm").value="txt";if(!$q("adtx").value)$q("adtx").value=w.a;try{locUi();feeUpd()}catch(e){}}
+  else if($q("dm")&&$q("dm").value==="here"&&!window.COORD&&navigator.permissions&&navigator.permissions.query){
+    try{navigator.permissions.query({name:"geolocation"}).then(function(r){if(r&&r.state==="granted"&&!COORD)locate(function(){})}).catch(function(){})}catch(e){}}}
+/* ===== 1) شاشة «أهلًا بيك في واصل» ===== */
+function build(){
+  window.WWLC=1;
+  var o=document.createElement("div");o.id="wlc";o.setAttribute("role","dialog");
+  var h=document.createElement("div");h.className="wh";h.innerHTML="<b>أهلًا بيك في واصل 👋</b><small>اكتب بياناتك وحدد مكانك مرة واحدة، وبعدها اطلب من أي مطعم في المحلة</small>";o.appendChild(h);
+  var as=window.OFFER&&OFFER.asr;if(as&&as.off>0&&Date.now()<as.e){var f=document.createElement("div");f.className="wof";f.innerHTML="☕ عصرية واصل النهارده<small>التوصيل بـ 15 جنيه من 4 لـ 5 العصر</small>";o.appendChild(f)}
+  var c=document.createElement("div");c.className="wc";
+  c.innerHTML='<label class="wl" for="wlcn">👤 اسمك</label><input id="wlcn" maxlength="40" autocomplete="name" placeholder="اكتب اسمك">'+
+   '<label class="wl" for="wlcp">📞 رقم موبايلك</label><input id="wlcp" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right">'+
+   '<div class="wn">🔒 رقمك مش بيظهر للمندوب ولا لأي حد</div>'+
+   '<label class="wl">📍 موقعك</label><div class="wloc"><button type="button" id="wlch">📍 حدّد موقعي</button><button type="button" id="wlct">✍️ هكتب العنوان بالكلام</button></div>'+
+   '<textarea id="wlca" rows="3" maxlength="200" class="hide" style="margin-top:8px" placeholder="مثال: اسم الشارع، عمارة 5 الدور التالت، جنب الصيدلية"></textarea>'+
+   '<div id="wlcs" class="wst"></div>';
+  o.appendChild(c);
+  var er=document.createElement("div");er.className="werr";er.id="wlce";o.appendChild(er);
+  var g=document.createElement("button");g.type="button";g.className="wgo";g.textContent="يلا نطلب ←";o.appendChild(g);
+  var ft=document.createElement("div");ft.className="wft";ft.textContent="بياناتك بتتحفظ على موبايلك، المرة الجاية مش هتكتبها تاني";o.appendChild(ft);
+  document.body.appendChild(o);try{document.body.style.overflow="hidden"}catch(e){}
+  var mode="",bh=$q("wlch"),bt=$q("wlct"),ta=$q("wlca"),st=$q("wlcs");
+  function stx(t,k){st.textContent=t;st.className="wst"+(k?" "+k:"")}
+  function pick(m){mode=m;bh.classList.toggle("on",m==="here");bt.classList.toggle("on",m==="txt");ta.classList.toggle("hide",m!=="txt");er.textContent="";
+    if(m==="txt"){stx("");try{ta.focus()}catch(e){}}}
+  bh.onclick=function(){pick("here");$q("dm").value="here";try{locUi()}catch(e){}stx("📍 بنحدد مكانك…");bh.disabled=true;
+    locate(function(ok){bh.disabled=false;
+      if(ok&&COORD){var far=false;try{far=farC(COORD.split(",").map(Number))}catch(e){}
+        if(far)stx("📍 مكانك برا نطاق الخدمة (واصل شغالة جوه المحلة الكبرى بس)","bad");else stx("✓ تم تحديد موقعك","ok")}
+      else{stx("مقدرناش نحدد مكانك. اكتب عنوانك بالكلام 👇","bad");pick("txt")}})};
+  bt.onclick=function(){pick("txt")};
+  g.onclick=function(){
+    var nm=String($q("wlcn").value||"").trim().replace(/\s+/g," "),ph=dg($q("wlcp").value);
+    if(ph.length===12&&ph.indexOf("20")===0)ph="0"+ph.slice(2);
+    if(nm.length<2){er.textContent="اكتب اسمك";$q("wlcn").focus();return}
+    if(!/^01[0125]\d{8}$/.test(ph)){er.textContent="اكتب رقم موبايلك صح (11 رقم بيبدأ بـ 01)";$q("wlcp").focus();return}
+    if(mode==="here"&&!COORD){er.textContent=bh.disabled?"استنى ثانية، بنحدد مكانك…":"دوس «حدّد موقعي» تاني، أو اكتب عنوانك بالكلام";return}
+    if(mode==="txt"&&String(ta.value||"").trim().length<8){er.textContent="اكتب عنوانك بالتفصيل (الشارع وأقرب علامة)";ta.focus();return}
+    if(!mode){er.textContent="حدّد موقعك أو اكتب عنوانك بالكلام";return}
+    $q("name").value=nm;$q("phone").value=ph;
+    try{var p=JSON.parse(localStorage.getItem("wp")||"null")||{};p.name=nm;p.phone=ph;localStorage.setItem("wp",JSON.stringify(p))}catch(e){}
+    if(mode==="txt"){$q("dm").value="txt";$q("adtx").value=String(ta.value).trim();wsave({dm:"txt",a:String(ta.value).trim()})}else{$q("dm").value="here";wsave({dm:"here"})}
+    try{locUi();idUi();feeUpd()}catch(e){}
+    try{$q("phone").dispatchEvent(new Event("change"))}catch(e){}
+    try{document.body.style.overflow=""}catch(e){}o.remove();window.WWLC=0;try{window.scrollTo(0,0)}catch(e){}};
+}
+/* ===== 3) رسوم التوصيل فوق في خطوة «طلبك إيه؟» + المنيو بيفتح لوحده ===== */
+var LASTM="";
+function feeMirror(){var w2=$q("wz2"),fb=$q("feebox");if(!w2||!fb)return;
+  var m=$q("wfee");if(!m){m=document.createElement("div");m.id="wfee";var mb=$q("menubtn");w2.insertBefore(m,w2.firstChild)}
+  var tx=String(fb.textContent||"").trim();
+  if(!tx||fb.classList.contains("hide")){m.classList.add("hide");return}
+  m.classList.remove("hide");m.textContent="🛵 "+tx.replace(/^💵\s*/,"").replace(/^سعر التوصيل/,"التوصيل لعندك").replace(/^التوصيل حسب المسافة/,"التوصيل لعندك")}
+function tick(){
+  var w2=$q("wz2");if(!w2||w2.classList.contains("hide")||w2.offsetParent===null)return;
+  feeMirror();
+  var mb=$q("menubtn"),pk=String((window.pickName&&pickName())||"");
+  if(mb&&!mb.classList.contains("hide")&&mb.offsetParent!==null&&pk&&LASTM!==pk&&!String($q("items").value||"").trim()&&!document.querySelector(".mdlg,#mdlg,#mov:not(.hide)")){LASTM=pk;try{mb.click()}catch(e){}}
+}
+function start(){
+  restore();
+  if(!saved())build();
+  var fb=$q("feebox");if(fb)try{new MutationObserver(feeMirror).observe(fb,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]})}catch(e){}
+  setInterval(tick,600);
+}
+if(!saved())window.WWLC=1;   /* الإعلانات اللي بتطلع لوحدها بتستنى لحد ما الشاشة تتقفل */
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
 </script>
 </body></html>
