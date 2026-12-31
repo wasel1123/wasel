@@ -810,9 +810,10 @@ $("dm").onchange=function(){locUi();feeUpd()};
 ["pk","pko","pkl","hood","dl","phone"].forEach(function(i){$(i).addEventListener("change",feeUpd)});
 $("loc").onclick=function(){locate()};
 /* 31-12-2026 (علي): أول ما العميل يوصل خطوة «بياناتك وموقعك»، موقعه بيتحدد لوحده (زي ما مكتوب «يُحدَّد تلقائيًا»)، مرة واحدة بس */
-(function(){var w=$("wz3"),tried=false;if(!w||!window.MutationObserver)return;
-  function chk(){if(tried||w.classList.contains("hide")||$("dm").value!=="here"||COORD)return;tried=true;setTimeout(function(){if(!COORD&&$("dm").value==="here")locate()},400)}
-  try{new MutationObserver(chk).observe(w,{attributes:true,attributeFilter:["class"]})}catch(e){}})();
+(function(){var tried=false,iv=setInterval(function(){var w=document.getElementById("wz3");
+  if(tried){clearInterval(iv);return}
+  if(!w||w.classList.contains("hide")||w.offsetParent===null||$("dm").value!=="here"||COORD)return;
+  tried=true;clearInterval(iv);setTimeout(function(){if(!COORD&&$("dm").value==="here")locate()},400)},700)})();   /* الخطوات بتتبني بعدين، فبنشيّك كل شوية */
 function showOffer(){
   try{homeWk()}catch(eW){}
   try{if(window.asrUi)asrUi()}catch(eA){}
