@@ -3506,7 +3506,9 @@ var lb=document.getElementById("lang");if(lb)lb.addEventListener("click",functio
 <style>
 #wlc{position:fixed;inset:0;z-index:9000;background:#f6f8f7;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #wlc .wh{background:#0e4f4c;color:#fff;padding:22px 18px 18px;text-align:right}
-#wlc .wh b{display:block;font-size:22px;font-weight:800}#wlc .wh small{display:block;font-size:14px;opacity:.9;margin-top:4px}
+#wlc .wh b{display:block;font-size:22px;font-weight:800;color:#fff!important}#wlc .wh small{display:block;font-size:14px;margin-top:6px;color:#e6f2f0!important;line-height:1.6}
+#wlc .wlg{display:flex;align-items:center;gap:10px;margin-bottom:12px}#wlc .wlg img{width:44px;height:44px;border-radius:12px;background:#fff}#wlc .wlg span{font-weight:800;letter-spacing:2px;font-size:13px;color:#f2b544}
+#wfee2{background:#fff6dd;border:2px solid #f2b544;border-radius:12px;padding:8px 10px;margin:6px 0 4px;font-weight:800;color:#1b1200;font-size:14.5px;text-align:center}
 #wlc .wc{background:#fff;margin:14px;border-radius:16px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
 #wlc .wl{display:block;font-weight:800;color:#0e4f4c;font-size:14px;margin:12px 0 6px}#wlc .wl:first-child{margin-top:0}
 #wlc input,#wlc textarea{width:100%;box-sizing:border-box;border:1px solid #cfdcd9;border-radius:12px;padding:12px;font-size:16px;background:#fff;color:#142;font-family:inherit}
@@ -3544,7 +3546,8 @@ function restore(){var w=wget();
 function build(){
   window.WWLC=1;
   var o=document.createElement("div");o.id="wlc";o.setAttribute("role","dialog");
-  var h=document.createElement("div");h.className="wh";h.innerHTML="<b>أهلًا بيك في واصل 👋</b><small>اكتب بياناتك وحدد مكانك مرة واحدة، وبعدها اطلب من أي مطعم في المحلة</small>";o.appendChild(h);
+  var h=document.createElement("div");h.className="wh";h.innerHTML="<div class='wlg'></div><b>أهلًا بيك في واصل 👋</b><small>اكتب بياناتك وحدد مكانك مرة واحدة، وبعدها اطلب من أي مطعم في المحلة</small>";o.appendChild(h);
+  try{var lg=document.querySelector("header .brand svg");if(lg){var cl=lg.cloneNode(true);cl.setAttribute("width","44");cl.setAttribute("height","44");cl.style.cssText="width:44px;height:44px;flex:none";var bx=h.querySelector(".wlg");bx.appendChild(cl);var sp=document.createElement("span");sp.textContent="WASEL";bx.appendChild(sp)}}catch(e){}
   var as=window.OFFER&&OFFER.asr;if(as&&as.off>0&&Date.now()<as.e){var f=document.createElement("div");f.className="wof";f.innerHTML="☕ عصرية واصل النهارده<small>التوصيل بـ 15 جنيه من 4 لـ 5 العصر</small>";o.appendChild(f)}
   var c=document.createElement("div");c.className="wc";
   c.innerHTML='<label class="wl" for="wlcn">👤 اسمك</label><input id="wlcn" maxlength="40" autocomplete="name" placeholder="اكتب اسمك">'+
@@ -3589,7 +3592,11 @@ function feeMirror(){var w2=$q("wz2"),fb=$q("feebox");if(!w2||!fb)return;
   var m=$q("wfee");if(!m){m=document.createElement("div");m.id="wfee";var mb=$q("menubtn");w2.insertBefore(m,w2.firstChild)}
   var tx=String(fb.textContent||"").trim();
   if(!tx||fb.classList.contains("hide")){m.classList.add("hide");return}
-  m.classList.remove("hide");m.textContent="🛵 "+tx.replace(/^💵\s*/,"").replace(/^سعر التوصيل/,"التوصيل لعندك").replace(/^التوصيل حسب المسافة/,"التوصيل لعندك")}
+  m.classList.remove("hide");m.textContent="🛵 "+tx.replace(/^💵\s*/,"").replace(/^سعر التوصيل/,"التوصيل لعندك").replace(/^التوصيل حسب المسافة/,"التوصيل لعندك");
+  /* نفس السعر جوه المنيو (لما المنيو بتاع نفس المطعم يكون مفتوح) */
+  var ms=document.querySelector("#msheet .mw .mh"),pk=String((window.pickName&&pickName())||"");
+  if(ms&&pk&&String(ms.textContent).indexOf(pk)>=0){var m2=document.getElementById("wfee2");if(!m2||m2.previousElementSibling!==ms){if(m2)m2.remove();m2=document.createElement("div");m2.id="wfee2";ms.parentNode.insertBefore(m2,ms.nextSibling)}m2.textContent=m.textContent}
+  else{var o2=document.getElementById("wfee2");if(o2)o2.remove()}}
 function tick(){
   var w2=$q("wz2");if(!w2||w2.classList.contains("hide")||w2.offsetParent===null)return;
   feeMirror();
