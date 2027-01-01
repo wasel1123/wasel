@@ -3658,9 +3658,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    لو عرض «أول 3 توصيلات علينا» شغال للعميل ده: بيشوط مربع 1 و2، ولما ييجي 3 يقف جنبه ويعمل لايك. غير كده بيسلّم بس ===== */
 #wmas{position:relative;flex:none;width:132px;height:96px;margin:-8px 6px -14px 0;align-self:flex-end;pointer-events:none}
 #wmas svg.m{position:absolute;right:0;bottom:2px;width:50px;height:86px;overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
-#wmas .wb{position:absolute;left:0;bottom:6px;width:46px;height:46px;opacity:0}#wmas .wb img{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 0 #083230)}
+#wmas .wb{position:absolute;left:0;bottom:4px;width:58px;height:58px;opacity:0}#wmas .wb img{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 0 #083230)}
 #wmas .wb{overflow:hidden}#wmas .wb .wi{display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 50%;flex:none;width:max-content}#wmas .wb .wn{display:block;font-style:normal;font-size:17px;line-height:17px;font-weight:900}#wmas .wb .wt{display:block;font-style:normal;font-size:8.5px;line-height:9px;font-weight:900;margin-top:2px;text-align:center;white-space:nowrap}
-#wmas .wb.g{width:52px;height:52px}#wmas .wb.g .wn{font-size:22px;line-height:22px}#wmas .wb.g .wt{font-size:9.5px;line-height:10px}
+#wmas .wb.g{width:64px;height:64px}#wmas .wb.g .wn{font-size:22px;line-height:22px}#wmas .wb.g .wt{font-size:9.5px;line-height:10px}
 #wmasb{position:absolute;top:-4px;right:44px;background:#fff;color:#0e4f4c;font-weight:900;font-size:12.5px;padding:5px 10px;border-radius:14px 14px 4px 14px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.18);opacity:0;transform:scale(.6);transform-origin:right bottom;transition:opacity .2s,transform .2s;z-index:3}
 #wmasb.on{opacity:1;transform:scale(1)}
 html.pk #wmasb,html.pk #wmas .wb{color:#be185d}
@@ -3712,14 +3712,14 @@ html.pk #wmasb,html.pk #wmas .wb{color:#be185d}
     /* المربع صورة مرسومة (SVG) عشان حجم خط الموبايل ميبوظهوش */
     function boxImg(n,big,e){var F="font-family='Tahoma,Arial,sans-serif' font-weight='900' fill='#0e4f4c' text-anchor='middle'";
       var sv="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='"+(big?5:4)+"' y='"+(big?5:4)+"' width='"+(big?90:92)+"' height='"+(big?90:92)+"' rx='20' fill='#fff' stroke='#083230' stroke-width='"+(big?9:7)+"'/>"+
-        "<text x='50' y='47' font-size='42' "+F+">"+n+"</text><text x='50' y='65' font-size='"+(e?13:15)+"' "+F+">"+(e?"free":"توصيل")+"</text><text x='50' y='81' font-size='"+(e?13:15)+"' "+F+">"+(e?"delivery":"مجاني")+"</text></svg>";
+        "<text x='50' y='54' font-size='54' "+F+">"+n+"</text><text x='50' y='84' font-size='"+(e?20:24)+"' "+F+">"+(e?"FREE":"مجاني")+"</text></svg>";
       return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv)}
     function fit(b){try{var w=b.querySelector(".wi");w.style.transform="";var a=b.querySelector(".wn").getBoundingClientRect(),c=b.querySelector(".wt").getBoundingClientRect(),h=c.bottom-a.top,ww=Math.max(a.width,c.width);if(!(h>0))return;var k=Math.min(1,(b.clientHeight-6)/h,(b.clientWidth-6)/ww);if(k<1)w.style.transform="scale("+k.toFixed(3)+")"}catch(e){}}
     function setArm(el,x,a,k){el.setAttribute("transform","translate("+x+" 150) rotate("+(-a)+")");k=k||(Math.abs(a)>60?"o":"c");
       el.querySelector(".go").style.display=k==="o"?"":"none";el.querySelector(".gc").style.display=k==="c"?"":"none";el.querySelector(".gt").style.display=k==="t"?"":"none"}
     function say(t){if(t===last)return;last=t;if(t){bub.textContent=t;bub.className="on"}else bub.className=""}
     function cl(x){return Math.max(0,Math.min(1,x))}function eo(x){x=cl(x);return 1-Math.pow(1-x,3)}function lr(a,b,k){return a+(b-a)*cl(k)}
-    var STOP=24,K=[{n:0,i:300,kick:1300},{n:1,i:2400,kick:3400},{n:2,i:4500,stay:5500}];
+    var STOP=14,K=[{n:0,i:300,kick:1300},{n:1,i:2400,kick:3400},{n:2,i:4500,stay:5500}];
     function frame(T){var cyc=Math.floor(T/10000),ms=T%10000;
       if(ms<60||mode===0){mode=ffOn()?2:1}            /* كل دورة بيقرر: شوطة ولا سلام */
       labels();
