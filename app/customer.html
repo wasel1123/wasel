@@ -3067,7 +3067,9 @@ function tx(k){try{return typeof t==="function"?String(t(k)):""}catch(e){return 
 function ctx(k,m){var g=function(i){var e=document.getElementById(i);return e?String(e.value||""):""};var pk=g("pk");
   var c=null;try{c=(g("dm")==="here"&&typeof COORD!=="undefined"&&COORD)?coordOf(String(COORD)):coordOf(g("dl"))}catch(e){}
   var km=0;try{if(c&&typeof SVC_C!=="undefined"){var r=Math.PI/180,a=Math.sin((c[0]-SVC_C[0])*r/2),b=Math.sin((c[1]-SVC_C[1])*r/2);km=Math.round(12742*Math.asin(Math.sqrt(a*a+Math.cos(c[0]*r)*Math.cos(SVC_C[0]*r)*b*b))*10)/10}}catch(e){}
-  return {k:k,m:String(m||"").slice(0,200),d:g("dm"),s:pk==="x"?g("pko").slice(0,60):pk,g:!!c,km:km,a:/WaselApp/i.test(navigator.userAgent)}}
+  /* 1-1-2027 (علي): الاسم والرقم لو كتبهم، عشان لو ما قدرش يطلب الإدارة تكلمه (بيتحفظوا في الشيت بس) */
+  return {k:k,m:String(m||"").slice(0,200),d:g("dm"),s:pk==="x"?g("pko").slice(0,60):pk,g:!!c,km:km,a:/WaselApp/i.test(navigator.userAgent),
+    nv:g("name").trim().slice(0,40),pv:g("phone").replace(/\D/g,"").slice(0,15)}}
 function err(k,m){if(!m||m===last)return;last=m;try{localStorage.setItem("werr",String(Date.now()))}catch(e){}
   try{google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).visitHit(dev,"err",ctx(k,m))}catch(e){}}
 function fix(){var w=0;try{w=+localStorage.getItem("werr")||0;localStorage.removeItem("werr")}catch(e){}
@@ -3092,8 +3094,10 @@ function gone(){var it=document.getElementById("items"),iv=it?String(it.value||"
   var g=function(i){var e=document.getElementById(i);return e?String(e.value||""):""},pk=g("pk");lp=true;
   var fb=document.getElementById("feebox"),lc=false;try{lc=g("dm")==="here"?!!(typeof COORD!=="undefined"&&COORD):g("dm")==="txt"?g("adtx").trim().length>=6:!!coordOf(g("dl"))}catch(e){}
   /* 31-12-2026 (علي): وكمان كان شايف إيه في خطوة «بياناتك وموقعك»: طريقة الموقع، اتحدد ولا لأ، السعر، كتب اسمه/رقمه ولا لأ */
+  var cx={};try{cx=ctx("left","")}catch(e){}
   beacon("left",{s:pk==="x"?g("pko").slice(0,60):pk,st:shown("wz3")?4:3,it:iv.slice(0,80),er:last,a:/WaselApp/i.test(navigator.userAgent),
-    d:g("dm"),lc:lc,f:fb&&!fb.classList.contains("hide")?String(fb.textContent||"").slice(0,110):"",nm:!!g("name").trim(),ph:g("phone").replace(/\D/g,"").length>=8})}
+    d:g("dm"),lc:lc,f:fb&&!fb.classList.contains("hide")?String(fb.textContent||"").slice(0,110):"",nm:!!g("name").trim(),ph:g("phone").replace(/\D/g,"").length>=8,
+    nv:cx.nv||"",pv:cx.pv||"",km:cx.km||0})}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")gone();else if(lp){lp=false;beacon("back")}});
 window.addEventListener("pagehide",gone);
 })();
