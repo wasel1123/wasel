@@ -3652,4 +3652,83 @@ if(!saved())window.WWLC=1;   /* الإعلانات اللي بتطلع لوحد�
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
 </script>
-</body></html>
+
+<style>
+/* ===== تميمة واصل (علي 1-1-2027): مجسم «شنطة واصل» في الشريط اللي فوق، بيتحرك طول الوقت.
+   لو عرض «أول 3 توصيلات علينا» شغال للعميل ده: بيشوط مربع 1 و2، ولما ييجي 3 يقف جنبه ويعمل لايك. غير كده بيسلّم بس ===== */
+#wmas{position:relative;flex:none;width:132px;height:96px;margin:-8px 6px -14px 0;align-self:flex-end;pointer-events:none}
+#wmas svg.m{position:absolute;right:0;bottom:2px;width:50px;height:86px;overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+#wmas .wb{position:absolute;left:0;bottom:6px;width:46px;height:46px;border-radius:10px;background:#fff;border:2.5px solid #083230;color:#0e4f4c;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 0 #083230;opacity:0}
+#wmas .wb b{font-size:17px;font-weight:900}#wmas .wb span{font-size:8.5px;font-weight:900;margin-top:1px;text-align:center;line-height:1.05}
+#wmas .wb.g{width:52px;height:52px;border-width:3.5px}#wmas .wb.g b{font-size:22px}#wmas .wb.g span{font-size:9.5px}
+#wmasb{position:absolute;top:-4px;right:44px;background:#fff;color:#0e4f4c;font-weight:900;font-size:12.5px;padding:5px 10px;border-radius:14px 14px 4px 14px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.18);opacity:0;transform:scale(.6);transform-origin:right bottom;transition:opacity .2s,transform .2s;z-index:3}
+#wmasb.on{opacity:1;transform:scale(1)}
+html.pk #wmasb,html.pk #wmas .wb{color:#be185d}
+</style>
+<script>
+(function(){
+  var G="#0e4f4c",GD="#083230";
+  function glove(kind){var s='<g transform="translate(0 112) scale(1.35)">';
+    if(kind==="t"){[[-14,40],[-5,42],[5,42],[14,40]].forEach(function(p){s+='<ellipse cx="'+(p[0]*0.9)+'" cy="'+p[1]+'" rx="8" ry="10" fill="#fff" stroke="'+G+'" stroke-width="5"/>'});
+      s+='<ellipse cx="0" cy="26" rx="25" ry="21" fill="#fff" stroke="'+G+'" stroke-width="5"/><ellipse cx="28.2" cy="36.2" rx="9" ry="19" transform="rotate(-70 28.2 36.2)" fill="#fff" stroke="'+G+'" stroke-width="5"/>'}
+    else{var f=kind==="o"?[[-17,50,-10],[-6,56,-3],[6,56,3],[17,50,10]]:[[-14,44,-6],[-5,48,-2],[5,48,2],[14,44,6]];
+      f.forEach(function(p){s+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="8.5" ry="17" transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')" fill="#fff" stroke="'+G+'" stroke-width="5"/>'});
+      s+='<ellipse cx="-27" cy="24" rx="8.5" ry="16" transform="rotate(50 -27 24)" fill="#fff" stroke="'+G+'" stroke-width="5"/><ellipse cx="0" cy="28" rx="25" ry="23" fill="#fff" stroke="'+G+'" stroke-width="5"/>'}
+    s+='<rect x="-23" y="-10" width="46" height="20" rx="9" fill="#fff" stroke="'+G+'" stroke-width="5"/><path d="M-10 -5 v10 M0 -5 v10 M10 -5 v10" stroke="'+G+'" stroke-width="3" stroke-linecap="round"/>';
+    return s+'</g>'}
+  function arm(id,x){return '<g id="'+id+'" transform="translate('+x+' 150)"><line x1="0" y1="0" x2="0" y2="112" stroke="'+G+'" stroke-width="38" stroke-linecap="round"/><g class="go">'+glove("o")+'</g><g class="gc">'+glove("c")+'</g><g class="gt">'+glove("t")+'</g></g>'}
+  function leg(id,x){return '<g id="'+id+'" transform="translate('+x+' 292)"><line x1="0" y1="0" x2="0" y2="128" stroke="'+G+'" stroke-width="40" stroke-linecap="round"/><g transform="translate(-6 138) scale(-1.2 1.2)"><path d="M-46 8 Q-48 -22 -16 -24 L6 -24 Q18 -10 36 -6 Q56 -2 56 10 L56 14 L-46 14 Z" fill="#fff" stroke="'+GD+'" stroke-width="6" stroke-linejoin="round"/><rect x="-50" y="12" width="110" height="14" rx="7" fill="#fff" stroke="'+GD+'" stroke-width="6"/><path d="M-6 -18 l10 8 M4 -20 l10 8" stroke="'+GD+'" stroke-width="4" stroke-linecap="round"/></g></g>'}
+  function build(){
+    var h=document.querySelector("header"),br=h&&h.querySelector(".brand");if(!br||document.getElementById("wmas"))return false;
+    var w=document.createElement("div");w.id="wmas";w.setAttribute("aria-hidden","true");
+    w.innerHTML='<div class="wb" id="wb1"><b>1</b><span></span></div><div class="wb" id="wb2"><b>2</b><span></span></div><div class="wb g" id="wb3"><b>3</b><span></span></div>'+
+      '<svg class="m" viewBox="-20 -40 340 560"><g id="wmB">'+leg("wmLL",108)+leg("wmLR",192)+
+      '<rect x="26" y="66" width="248" height="240" rx="46" fill="'+G+'" stroke="'+GD+'" stroke-width="8"/><rect x="26" y="66" width="248" height="66" rx="40" fill="'+GD+'"/>'+
+      '<g id="wmE"><ellipse cx="114" cy="68" rx="30" ry="36" fill="#fff" stroke="'+GD+'" stroke-width="7"/><ellipse cx="186" cy="68" rx="30" ry="36" fill="#fff" stroke="'+GD+'" stroke-width="7"/><g id="wmP"><circle cx="120" cy="76" r="12" fill="'+GD+'"/><circle cx="192" cy="76" r="12" fill="'+GD+'"/><circle cx="124" cy="71" r="4" fill="#fff"/><circle cx="196" cy="71" r="4" fill="#fff"/></g></g>'+
+      '<path d="M76 160 L106 270 L134 270 L150 238 L166 270 L194 270 L224 160 L194 160 L180 228 L164 196 L136 196 L120 228 L106 160 Z" fill="#fff"/><path d="M150 132 a22 22 0 0 1 22 22 c0 18 -22 40 -22 40 s-22 -22 -22 -40 a22 22 0 0 1 22 -22z" fill="#f2b544"/><circle cx="150" cy="154" r="8" fill="#fff"/>'+
+      arm("wmAL",34)+arm("wmAR",266)+'</g></svg><div id="wmasb"></div>';
+    br.parentNode.insertBefore(w,br.nextSibling);return true}
+  function go(){
+    if(!build())return;
+    var $=function(i){return document.getElementById(i)},B=$("wmB"),AL=$("wmAL"),AR=$("wmAR"),LL=$("wmLL"),P=$("wmP"),E=$("wmE"),bub=$("wmasb"),BX=[$("wb1"),$("wb2"),$("wb3")],last="",mode=0,lang="";
+    var rm=false;try{rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+    function en(){return document.documentElement.lang==="en"}
+    function ffOn(){try{return !!(window.OFFER&&OFFER.ff&&window.ffNew&&ffNew()&&(+OFFER.ffn||1)>=3)}catch(e){return false}}
+    function labels(){var l=en()?"en":"ar";if(l===lang)return;lang=l;BX.forEach(function(b){b.querySelector("span").innerHTML=l==="en"?"free<br>delivery":"توصيل<br>مجاني"})}
+    function setArm(el,x,a,k){el.setAttribute("transform","translate("+x+" 150) rotate("+(-a)+")");k=k||(Math.abs(a)>60?"o":"c");
+      el.querySelector(".go").style.display=k==="o"?"":"none";el.querySelector(".gc").style.display=k==="c"?"":"none";el.querySelector(".gt").style.display=k==="t"?"":"none"}
+    function say(t){if(t===last)return;last=t;if(t){bub.textContent=t;bub.className="on"}else bub.className=""}
+    function cl(x){return Math.max(0,Math.min(1,x))}function eo(x){x=cl(x);return 1-Math.pow(1-x,3)}function lr(a,b,k){return a+(b-a)*cl(k)}
+    var STOP=44,K=[{n:0,i:300,kick:1300},{n:1,i:2400,kick:3400},{n:2,i:4500,stay:5500}];
+    function frame(T){var cyc=Math.floor(T/10000),ms=T%10000;
+      if(ms<60||mode===0){mode=ffOn()?2:1}            /* كل دورة بيقرر: شوطة ولا سلام */
+      labels();
+      var hop=-Math.abs(Math.sin(ms/260))*5,rot=Math.sin(ms/520)*3,aL=-28+Math.sin(ms/260)*8,aR=28-Math.sin(ms/260)*8,kL=0,msg="",gk=null;
+      if(mode===2){
+        K.forEach(function(k){var el=BX[k.n],x=-50,y=0,r=0,op=1;
+          if(ms<k.i)op=0;
+          else if(ms<k.i+900){var a0=eo((ms-k.i)/900);x=lr(-50,STOP,a0);r=lr(-360,0,a0)}
+          else if(k.kick){
+            if(ms<k.kick+120)x=STOP;else{var q=(ms-k.kick-120)/650;x=STOP-180*eo(q);y=-70*Math.sin(Math.PI*cl(q))-10*q;r=-540*cl(q);op=1-cl((q-.7)/.3)}
+            if(ms>=k.kick-250&&ms<k.kick+450){kL=ms<k.kick?-25*eo((ms-(k.kick-250))/250):75*Math.sin(Math.PI*cl((ms-k.kick)/450));aL=-60;aR=60;rot=ms<k.kick?-4:8}
+            if(ms>=k.kick&&ms<k.kick+900)msg=k.n===0?(en()?"Not enough!":"مش كفاية!"):(en()?"Nope!":"ولا دي!")
+          }else{x=STOP;if(ms>9300)op=1-cl((ms-9300)/500)}
+          el.style.opacity=op;el.style.transform="translate("+x+"px,"+y+"px) rotate("+r+"deg)"});
+        if(ms>5500){var u=ms-5500;aR=lr(28,110,eo(u/400));gk="t";aL=-20;if(u<600)hop=-Math.abs(Math.sin(u/190))*14;rot=Math.sin(u/300)*2;msg=en()?"Delivery's on us 👍":"التوصيل علينا 👍"}
+      }else{
+        BX.forEach(function(el){el.style.opacity=0});
+        if(ms>700&&ms<2900){aR=150+Math.sin((ms-700)/130)*24;msg=en()?"Welcome 👋":"أهلًا وسهلًا 👋"}
+        else if(ms>5600&&ms<7900){var k2=(ms-5600)/2300;hop=-Math.abs(Math.sin(k2*Math.PI*2))*20;aL=-165;aR=165}
+      }
+      setArm(AL,34,aL);setArm(AR,266,aR,gk);
+      LL.setAttribute("transform","translate(108 292) rotate("+kL+")");
+      P.setAttribute("transform","translate("+(mode===2?-9:Math.sin(ms/900)*8)+" 0)");
+      E.setAttribute("transform",(ms%4700)>4550?"translate(0 68) scale(1 .15) translate(0 -68)":"");
+      B.setAttribute("transform","translate(0 "+hop+") rotate("+rot+" 150 420)");say(msg)}
+    if(rm){frame(1500);return}
+    var t0=null,lt=0;
+    function loop(ts){if(t0===null)t0=ts;if(!document.hidden&&ts-lt>33){lt=ts;frame(ts-t0)}requestAnimationFrame(loop)}
+    requestAnimationFrame(loop)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script></body></html>
