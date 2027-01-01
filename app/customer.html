@@ -779,7 +779,8 @@ function feeUpd(){
   if(adtOn()){++FQ;var fb1=OFFER.fbFee;b.textContent=LANG==="en"?"💵 Delivery fee"+(fb1?": "+fb1+" SAR (first 3 km)":""):"💵 سعر التوصيل"+(fb1?": "+fb1+" ريال (لأول 3 كم)":"");if(fb1&&OFFER.wk&&!OFFER.wk.soon)b.textContent=LANG==="en"?"💵 Delivery fee: "+fb1+" SAR":"💵 سعر التوصيل: "+fb1+" ريال";
     /* 31-12-2026 (علي): العنوان بالكلام كمان بيبيّن الكومبو وعصرية واصل (السيرفر بيحسبهم صح) */
     var nw1=Date.now(),cb1=OFFER.combo,as1=OFFER.asr;
-    if(fb1&&cb1&&nw1>=cb1.s&&nw1<cb1.e&&fb1>cb1.v&&String($("items").value).indexOf(cb1.n)>=0&&String(pickName()).indexOf(cb1.r)>=0)b.textContent+=LANG==="en"?" → with the combo offer: "+cb1.v+" SAR 🍳":" ← مع عرض الكومبو: "+cb1.v+" ريال 🍳";
+    if(fb1&&OFFER.ff&&window.ffNew&&ffNew())b.textContent+=LANG==="en"?" → your first delivery is FREE 🎁":" ← أول توصيل ليك ببلاش 🎁";   /* 🎁 1-1-2027 */
+    else if(fb1&&cb1&&nw1>=cb1.s&&nw1<cb1.e&&fb1>cb1.v&&String($("items").value).indexOf(cb1.n)>=0&&String(pickName()).indexOf(cb1.r)>=0)b.textContent+=LANG==="en"?" → with the combo offer: "+cb1.v+" SAR 🍳":" ← مع عرض الكومبو: "+cb1.v+" ريال 🍳";
     else if(fb1&&as1&&as1.off>0&&nw1>=as1.s&&nw1<as1.e)b.textContent+=LANG==="en"?" → ☕ Wasel afternoon: "+Math.max(0,fb1-as1.off)+" SAR":" ← ☕ مع عصرية واصل: "+Math.max(0,fb1-as1.off)+" ريال";
     return}
   var link=feeCoord();
@@ -796,6 +797,7 @@ function feeUpd(){
       /* عرض الويكند بسعر ثابت/أقصى: نوضّح السعر بعد الخصم */
       var wc=OFFER&&OFFER.wk&&!OFFER.wk.soon?OFFER.wk.cap:0;if(wc>0&&r.fee>wc)b.textContent+=LANG==="en"?" → with the weekend offer: "+wc+" SAR":" ← مع عرض الويكند: "+wc+" ريال";
       /* 28-12-2026: أول طلب للعميل */
+      if(r.ff&&r.fee>0){wc=0.01;b.textContent+=LANG==="en"?" → your first delivery is FREE 🎁":" ← أول توصيل ليك ببلاش 🎁"}   /* 🎁 1-1-2027 */
       if(r.first>0&&!(wc>0&&wc<=r.first)){wc=r.first;b.textContent+=LANG==="en"?" → your first order: "+r.first+" SAR 🎉":" ← طلبك الأول: "+r.first+" ريال 🎉"}
       if(r.sec>=0&&r.fee>0){wc=0.01;b.textContent+=LANG==="en"?" → your 2nd order: FREE delivery 🎉"+(r.sec>0?" (bill "+r.sec+" SAR or more)":""):" ← طلبك الثاني: التوصيل ببلاش 🎉"+(r.sec>0?" (لو فاتورتك "+r.sec+" ريال وفوق)":"")}
       /* ☕ عصرية واصل (27-12-2026): السعر بعد خصمها وقت الساعة */
@@ -816,6 +818,7 @@ $("loc").onclick=function(){locate()};
   tried=true;clearInterval(iv);setTimeout(function(){if(!COORD&&$("dm").value==="here")locate()},400)},700)})();   /* الخطوات بتتبني بعدين، فبنشيّك كل شوية */
 function showOffer(){
   try{homeWk()}catch(eW){}
+  try{if(window.ffUi)ffUi()}catch(eF){}
   try{if(window.asrUi)asrUi()}catch(eA){}
   var b=$("offer");
   /* عرض الويكند (من تبويب «عروض الويكند»): بيظهر لوحده وقت العرض، وقبله بيوم إعلان «قريب» (06-12-2026) */
@@ -3376,6 +3379,26 @@ try{var g0=document.getElementById("go"),cd=g0&&g0.closest(".card"),hs=document.
   var hk=document.getElementById("hwk");if(hk&&hk.parentNode===cd.parentNode)cd.parentNode.insertBefore(hk,cd)}}catch(eM){}
 var h=document.getElementById("hasr");if(h){h.onclick=function(){var c=document.querySelector("main .card");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})};h.onkeydown=function(e){if(e.key==="Enter")h.onclick()}}
 try{if(window.OFFER)draw()}catch(e){}
+})();
+</script>
+<style>
+.ffb{background:linear-gradient(135deg,#be185d,#9d174d);color:#fff;border-radius:16px;padding:13px 14px;margin:10px 0;font-weight:800;font-size:17px;text-align:center;box-shadow:0 4px 12px rgba(190,24,93,.25)}
+#wlc .ffb{margin:12px 16px 0;font-size:16px}
+</style>
+<script>
+/* 🎁 1-1-2027 (علي): أول توصيل للعميل ببلاش — بيشتغل بصف «أول طلب» قيمته 0 في تبويب «عروض الويكند» (السيرفر بيحسبه مرة واحدة لكل رقم).
+   الشريط بيظهر بس للعميل اللي معندوش طلب قبل كده على الموبايل ده */
+(function(){
+window.ffNew=function(){try{return !localStorage.getItem("wt")}catch(e){return true}};
+function mk(){var d=document.createElement("div");d.className="ffb";d.textContent="🎁 أول توصيل ليك ببلاش";return d}
+function ui(){var on=!!(window.OFFER&&OFFER.ff&&ffNew()&&(typeof LANG==="undefined"||LANG!=="en"));
+  var h=document.getElementById("hff"),a=document.getElementById("hasr");
+  if(on&&!h&&a&&a.parentNode){h=mk();h.id="hff";a.parentNode.insertBefore(h,a)}
+  if(h)h.classList.toggle("hide",!on);
+  var w=document.getElementById("wlc");
+  if(w&&on&&!document.getElementById("wff")){var x=mk();x.id="wff";var wh=w.querySelector(".wh");if(wh&&wh.nextSibling)w.insertBefore(x,wh.nextSibling);else w.appendChild(x)}}
+window.ffUi=ui;
+var n=0,iv=setInterval(function(){try{ui()}catch(e){}if(++n>20)clearInterval(iv)},1500);
 })();
 </script>
 <script>
