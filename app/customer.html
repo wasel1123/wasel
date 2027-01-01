@@ -3664,6 +3664,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #wmasb{position:absolute;top:-4px;right:44px;background:#fff;color:#0e4f4c;font-weight:900;font-size:12.5px;padding:5px 10px;border-radius:14px 14px 4px 14px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.18);opacity:0;transform:scale(.6);transform-origin:right bottom;transition:opacity .2s,transform .2s;z-index:3}
 #wmasb.on{opacity:1;transform:scale(1)}
 html.pk #wmasb,html.pk #wmas .wb{color:#be185d}
+/* نافذة «أول 3 طلبات توصيلهم علينا»: بتظهر كل مرة العميل يفتح، طول ما العرض شغال له ولسه مكملش العدد */
+#wpop{position:fixed;inset:0;z-index:99990;background:rgba(8,50,48,.55);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .25s}
+#wpop.on{opacity:1}
+#wpop .pp{width:100%;max-width:340px;background:#fff;border-radius:26px;padding:18px 18px 20px;text-align:center;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.3);transform:scale(.75);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#wpop.on .pp{transform:scale(1)}
+#wpop .x{position:absolute;top:12px;left:14px;width:32px;height:32px;border-radius:50%;background:#eef4f3;color:#0e4f4c;font-weight:900;border:0;font-size:16px;cursor:pointer}
+#wpop .sm{font-size:13px;font-weight:800;color:#0e4f4c;opacity:.75}
+#wpop .stg{position:relative;height:240px;margin:6px auto 4px;max-width:300px}
+#wpop .stg svg{position:absolute;right:22px;bottom:0;width:130px;height:224px;overflow:visible}
+#wpop .bx{position:absolute;left:4px;bottom:8px;width:112px;height:112px;border-radius:22px;background:#0e4f4c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 #083230}
+#wpop .bx b{font-size:58px;line-height:1;font-weight:900}#wpop .bx span{font-size:15px;font-weight:900;margin-top:4px}
+#wpop h2{font-size:25px;color:#0e4f4c;font-weight:900;line-height:1.3;margin:0}
+#wpop p{font-size:14.5px;color:#4d6462;margin:6px 0 14px;font-weight:700}
+#wpop .go{display:block;width:100%;background:#0e4f4c;color:#fff;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
 </style>
 <script>
 (function(){
@@ -3729,6 +3743,36 @@ html.pk #wmasb,html.pk #wmas .wb{color:#be185d}
     var t0=null,lt=0;
     function loop(ts){if(t0===null)t0=ts;if(!document.hidden&&ts-lt>33){lt=ts;frame(ts-t0)}requestAnimationFrame(loop)}
     requestAnimationFrame(loop)}
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+  /* ===== نافذة أول ما يفتح ===== */
+  function popup(){
+    var tries=0,iv=setInterval(function(){tries++;
+      var ok=false,N=0;try{N=+OFFER.ffn||1;ok=!!(window.OFFER&&OFFER.ff&&window.ffNew&&ffNew())}catch(e){}
+      if(!ok){if(tries>40)clearInterval(iv);return}
+      clearInterval(iv);
+      try{if(sessionStorage.getItem("wpop1"))return;sessionStorage.setItem("wpop1","1")}catch(e){}
+      var en=document.documentElement.lang==="en";
+      var h2=en?(N>1?"Your first "+N+" deliveries<br>are on us":"Your first delivery<br>is on us"):(N>1?"أول "+N+" طلبات<br>توصيلهم علينا":"أول طلب<br>توصيله علينا");
+      var d=document.createElement("div");d.id="wpop";
+      d.innerHTML='<div class="pp"><button class="x" type="button" aria-label="close">✕</button><div class="sm">'+(en?"A gift from Wasel 🎁":"هدية من واصل 🎁")+'</div>'+
+        '<div class="stg"><div class="bx"><b>'+N+'</b><span>'+(en?"free delivery":"توصيل مجاني")+'</span></div>'+
+        '<svg viewBox="-20 -40 340 560"><g class="pB">'+leg("wpLL",108)+leg("wpLR",192)+
+        '<rect x="26" y="66" width="248" height="240" rx="46" fill="'+G+'" stroke="'+GD+'" stroke-width="8"/><rect x="26" y="66" width="248" height="66" rx="40" fill="'+GD+'"/>'+
+        '<g class="pE"><ellipse cx="114" cy="68" rx="30" ry="36" fill="#fff" stroke="'+GD+'" stroke-width="7"/><ellipse cx="186" cy="68" rx="30" ry="36" fill="#fff" stroke="'+GD+'" stroke-width="7"/><g transform="translate(-9 0)"><circle cx="120" cy="76" r="12" fill="'+GD+'"/><circle cx="192" cy="76" r="12" fill="'+GD+'"/><circle cx="124" cy="71" r="4" fill="#fff"/><circle cx="196" cy="71" r="4" fill="#fff"/></g></g>'+
+        '<path d="M76 160 L106 270 L134 270 L150 238 L166 270 L194 270 L224 160 L194 160 L180 228 L164 196 L136 196 L120 228 L106 160 Z" fill="#fff"/><path d="M150 132 a22 22 0 0 1 22 22 c0 18 -22 40 -22 40 s-22 -22 -22 -40 a22 22 0 0 1 22 -22z" fill="#f2b544"/><circle cx="150" cy="154" r="8" fill="#fff"/>'+
+        arm("wpAL",34)+arm("wpAR",266)+'</g></svg></div>'+
+        '<h2>'+h2+'</h2><p>'+(en?"You only pay for the food, delivery is on us":"انت بتدفع تمن الأكل بس، والتوصيل علينا")+'</p><button class="go" type="button">'+(en?"Let's order →":"يلا نطلب ←")+'</button></div>';
+      document.body.appendChild(d);
+      var q=function(c){return d.querySelector(c)},pB=q(".pB"),pE=q(".pE"),aL=d.querySelector("#wpAL"),aR=d.querySelector("#wpAR"),t0=null,alive=true;
+      function sa(el,x,a,k){el.setAttribute("transform","translate("+x+" 150) rotate("+(-a)+")");["go","gc","gt"].forEach(function(c){el.querySelector("."+c).style.display=(c==="g"+k)?"":"none"})}
+      function f(ts){if(!alive)return;if(t0===null)t0=ts;var ms=(ts-t0)%4000;
+        var hop=ms<700?-Math.abs(Math.sin(ms/220))*22:-Math.abs(Math.sin(ms/300))*3;
+        sa(aL,34,-62,"o");sa(aR,266,110+(ms<700?Math.sin(ms/110)*10:0),"t");
+        pE.setAttribute("transform",(ms>3300&&ms<3450)?"translate(0 68) scale(1 .15) translate(0 -68)":"");
+        pB.setAttribute("transform","translate(0 "+hop+") rotate("+(Math.sin(ms/400)*2)+" 150 420)");requestAnimationFrame(f)}
+      requestAnimationFrame(f);setTimeout(function(){d.className="on"},30);
+      function close(){alive=false;d.className="";setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},260)}
+      q(".x").onclick=close;q(".go").onclick=close;d.addEventListener("click",function(e){if(e.target===d)close()});
+    },500)}
+  try{popup()}catch(e){}  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();
 </script></body></html>
