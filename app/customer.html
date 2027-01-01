@@ -3398,10 +3398,13 @@ try{if(window.OFFER)draw()}catch(e){}
 /* 🎁 1-1-2027 (علي): أول توصيل للعميل ببلاش — بيشتغل بصف «أول طلب» قيمته 0 في تبويب «عروض الويكند» (السيرفر بيحسبه مرة واحدة لكل رقم).
    الشريط بيظهر بس للعميل اللي معندوش طلب قبل كده على الموبايل ده */
 (function(){
-window.ffNew=function(){try{return !localStorage.getItem("wt")}catch(e){return true}};
+/* 1-1-2027: العرض بقى لأول N طلبات (OFFER.ffn): الشريط بيظهر لحد ما العميل يعمل N طلبات من الموبايل ده */
+function ffN(){var n=window.OFFER&&Number(OFFER.ffn);return n>0?n:1}
+window.ffNew=function(){try{var h=typeof hGet==="function"?hGet().length:(localStorage.getItem("wt")?1:0);return h<ffN()}catch(e){return true}};
+function ffTx(){var n=ffN();return n>1?"أول "+n+" طلبات توصيلهم علينا":"رسوم التوصيل علينا المرة دي"}
 /* شكل تذكرة خضرا: لوجو واصل + «هدية من واصل / رسوم التوصيل علينا المرة دي» (علي اختار نموذج 4) */
 function mk(){var d=document.createElement("div");d.className="ffb";
-  d.innerHTML='<div class="fl"><div class="fg"></div></div><div class="fr"><small>هدية من واصل</small><b>رسوم التوصيل علينا المرة دي</b></div>';
+  d.innerHTML='<div class="fl"><div class="fg"></div></div><div class="fr"><small>هدية من واصل</small><b></b></div>';d.querySelector(".fr b").textContent=ffTx();
   try{var lg=document.querySelector("header .brand svg");if(lg){var cl=lg.cloneNode(true);cl.removeAttribute("width");cl.removeAttribute("height");cl.style.cssText="";d.querySelector(".fg").appendChild(cl)}}catch(e){}
   return d}
 function ui(){var on=!!(window.OFFER&&OFFER.ff&&ffNew()&&(typeof LANG==="undefined"||LANG!=="en"));
