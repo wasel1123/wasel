@@ -1045,7 +1045,10 @@ var TX={
  pin:["كود التسليم","Delivery code"],
  cash:[MHL?"💵 جهّز ":"💵 جهّز ","💵 Have "],cash2:[MHL?" كاش":" كاش"," in cash"],
  ok:[MHL?"✅ تمام، أنا نازل":"✅ تمام، أنا نازل","✅ OK, I'm coming"],
- tap:[MHL?"لو مش سامع الرنة دوس أي مكان في الشاشة":"لو ما تسمع الرنة اضغط أي مكان في الشاشة","Tap anywhere if you don't hear the ring"]
+ tap:[MHL?"لو مش سامع الرنة دوس أي مكان في الشاشة":"لو ما تسمع الرنة اضغط أي مكان في الشاشة","Tap anywhere if you don't hear the ring"],
+ call:["📞 اتصل بالمندوب","📞 Call the courier"],
+ callW:[MHL?"📞 لو محتاج تكلم المندوب، زرار الاتصال يفتح بعد ":"📞 إذا تحتاج تكلم المندوب، زر الاتصال يفتح بعد ","📞 If you need the courier, the call button opens in "],
+ man:[MHL?"لو الاتصال ما فتحش، اطلب الرقم ده:":"إذا ما فتح الاتصال، اطلب هالرقم:","If the call didn't open, dial:"]
 };
 function T(k){return TX[k][typeof LANG!=="undefined"&&LANG==="en"?1:0]}
 var css=document.createElement("style");css.textContent=
@@ -1071,6 +1074,19 @@ function burst(){try{unlock();if(AC){var t=AC.currentTime+0.03;for(var i=0;i<3;i
 function startRing(){if(LOOP)return;STOPAT=Date.now()+5*60000;burst();LOOP=setInterval(function(){if(Date.now()>STOPAT){stopRing();return}burst()},1800)}
 function stopRing(){if(LOOP){clearInterval(LOOP);LOOP=null}try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
 kb.onclick=function(){unlock();burst()};
+/* 📞 2-1-2027 (علي): الاتصال عند الباب بس، بعد 3 دقايق من وصول المندوب. الرقم بيجي من السيرفر وقت الضغط بس */
+var cb=document.createElement("div");cb.id="arrCall";cb.className="hide";cb.style.cssText="background:#ecfdf5;border:2px solid #15803d;border-radius:16px;padding:12px;margin:10px 0;font-weight:700;color:#14532d;line-height:1.7";
+var cw=document.createElement("div"),cbt=document.createElement("button"),cm=document.createElement("div");cbt.type="button";cbt.style.cssText="width:100%;padding:13px;background:#15803d;color:#fff;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:800";cm.className="hide";cm.style.marginTop="6px";
+cb.appendChild(cw);cb.appendChild(cbt);cb.appendChild(cm);
+try{keep.parentNode.insertBefore(cb,keep.nextSibling)}catch(e){}
+var CALLAT=0;
+function callUi(){var r=LAST;if(!r||r.code!=="atdest"||!(ST.callIn>=0)){cb.classList.add("hide");return}cb.classList.remove("hide");cbt.textContent=T("call");
+ var left=Math.ceil((CALLAT-Date.now())/1000);if(left>0){cbt.style.display="none";cw.style.display="";cw.textContent=T("callW")+Math.floor(left/60)+":"+("0"+left%60).slice(-2)}else{cbt.style.display="";cw.style.display="none"}}
+setInterval(function(){if(!cb.classList.contains("hide"))callUi()},1000);
+cbt.onclick=function(){if(!cur||cbt.disabled)return;cbt.disabled=true;
+ google.script.run.withSuccessHandler(function(r){cbt.disabled=false;if(r&&r.ok&&r.tel){try{window.location.href="tel:"+r.tel}catch(e){}
+   setTimeout(function(){if(!document.hidden){cm.textContent=T("man")+" ";var b=document.createElement("b");b.dir="ltr";b.textContent=r.tel;cm.appendChild(b);cm.classList.remove("hide")}},1500)}
+  else{if(r&&r.wait>0){CALLAT=Date.now()+r.wait*1000;callUi()}if(r&&r.msg)alert(r.msg)}}).withFailureHandler(function(){cbt.disabled=false}).trackCallCourier(cur.no,cur.p4)};
 /* حالة الرنة من السيرفر */
 var ST={ring:0,ack:0},ASKED=0,BUSY=false;
 function akKey(){return "warr_"+(cur?cur.no:"")}
@@ -1088,10 +1104,10 @@ ov.querySelector("button").onclick=function(){if(ST.ring)mark(ST.ring);else{ACKP
 function apply(){var r=LAST;if(!r||r.code!=="atdest"){hideOv();return}
  var ring=ST.ring||1;if(ring>seen())showOv();else hideOv()}
 function poll(force){if(!cur||BUSY)return;if(!force&&Date.now()-ASKED<5000)return;ASKED=Date.now();BUSY=true;
- google.script.run.withSuccessHandler(function(s){BUSY=false;if(s&&s.ok){ST=s;if(s.ring&&(ACKP||(s.ack&&s.ack>=s.ring))){ACKP=false;mark(s.ring)}if(!s.atdest)hideOv();else apply()}}).withFailureHandler(function(){BUSY=false}).trackRingState(cur.no,cur.p4)}
+ google.script.run.withSuccessHandler(function(s){BUSY=false;if(s&&s.ok){ST=s;if(s.callIn>=0)CALLAT=Date.now()+s.callIn*1000;try{callUi()}catch(eC){}if(s.ring&&(ACKP||(s.ack&&s.ack>=s.ring))){ACKP=false;mark(s.ring)}if(!s.atdest)hideOv();else apply()}}).withFailureHandler(function(){BUSY=false}).trackRingState(cur.no,cur.p4)}
 var _rd=window.render;if(typeof _rd==="function")window.render=render=function(r){var x=_rd.apply(this,arguments);
  try{var c=r&&r.code,pre=["accepted","arrived","invoiced","picked","ontheway"].indexOf(c)>=0;kt.textContent=T("keep");kb.textContent=T("test");keep.classList.toggle("hide",!pre);
-  if(c==="atdest"){if(!ov.classList.contains("on")&&!ST.ring&&!seen())showOv();poll()}else hideOv()}catch(e){}
+  if(c==="atdest"){if(!ov.classList.contains("on")&&!ST.ring&&!seen())showOv();poll()}else{hideOv();cb.classList.add("hide")}}catch(e){}
  return x};
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&LAST&&LAST.code==="atdest")poll(true)});
 })();
