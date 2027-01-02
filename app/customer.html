@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded",function(){var h=document.querySele
 <style>
 :root{--bg:#f3f6f6;--card:#fff;--tx:#12211f;--mu:#4f6260;--br:#0e4f4c;--br2:#e1eeec;--ln:#dde5e3}
 html.dk{--bg:#0d1413;--card:#16201f;--tx:#e8f0ee;--mu:#9bb0ab;--br:#5cc8bb;--br2:#1f3331;--ln:#273533}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.6}
+*{box-sizing:border-box}html{overflow-x:hidden}body{overflow-x:clip;margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.6}
 header{background:#0e4f4c;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:12px}.brand svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
 .brand b{display:block;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:.5px}.brand span{display:block;font-size:12px;letter-spacing:5px;color:#a9d3cf;direction:ltr}.brand small{display:block;color:#a9d3cf;font-size:13px;margin-top:2px}
@@ -2652,10 +2652,10 @@ function prep(){try{var v=$z("pk").value;if(!v||v==="x")return 12;var c=(typeof 
   if(/برجر|شاورما|سندوي|سريعة|فطور/.test(c))return 10;
   return 12}catch(e){return 12}}
 var LOAD="ok";
-function etaAdd(){window.WETA_ADD=(prep()-10)+(LOAD==="busy"?10:LOAD==="none"?15:0);try{window.waselEtaUi&&window.waselEtaUi()}catch(e){}}
+function etaAdd(){window.WETA_ADD=(prep()-10);try{window.waselEtaUi&&window.waselEtaUi()}catch(e){}}
 /* لافتة الضغط: فوق الخطوات، بتظهر بس لو فيه ضغط */
 var B=mk("div","hide");B.id="xload";var h=$z("wzh");if(h)h.parentNode.insertBefore(B,h.nextSibling);
-function bUi(){B.classList.toggle("hide",LOAD==="ok");if(LOAD!=="ok")B.textContent=z(LOAD)}
+function bUi(){B.classList.add("hide")}   // 1-1-2027 علي: متظهرش للعميل إن الطلب هيتأخر، الطلب يكمل عادي
 function load(){try{google.script.run.withSuccessHandler(function(r){if(r&&r.ok){LOAD=r.level||"ok";bUi();etaAdd()}}).withFailureHandler(function(){}).courierLoad()}catch(e){}}
 load();setInterval(function(){if(!document.hidden)load()},120000);
 var pk=$z("pk");if(pk)pk.addEventListener("change",etaAdd);etaAdd();
@@ -3490,7 +3490,7 @@ function chips(){var have={};try{R.forEach(function(v){if(isFood(v[0]))catsOf(v[
     b.onclick=function(){food(function(){var cs=document.querySelectorAll("#cats button");for(var k=0;k<cs.length;k++)if(cs[k].textContent===lb){cs[k].click();break}
       try{document.getElementById("wzh").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}})};r.appendChild(b)})}
 /* 29-12-2026 (علي): المطعم اللي ملوش لوجو بيظهر بصورة أكلة حقيقية من المنيو بتاعه (المحلة) */
-var PH={"أفاتار سوشي بار":"be5d68d1340acdedf91e.jpg","البغل":"b2a534bedd3b6aa68ed0.jpg","بلبن":"33308e1928ed39e6dcc1.jpg","تاسترو":"0a32db8e2a38f972c6aa.jpg","حضرموت المحلة":"4ef788ee1638696d5278.jpg","حلواني الصعيدي":"c_sa_f1.jpg","حلواني نحلة":"c_nahla.jpg","طومه كشري":"c_toma_kosh.jpg","عز الشام":"44cdd2eecbe2b564ee2e.jpg","كاتشب":"c_kc_shish.jpg","كريب آند وافل":"c_cw_nash.jpg","كوك دور":"c_cd_crunchy.jpg","مطاعم عدس":"c_ads_k1.jpg","مطعم الكيرة":"1b4b2ded5310bbc171d7.jpg","دي بوينت":"c_dp_card.jpg","قصر المشويات":"c_qm_card.jpg","عنب بيت الكباب":"c_enab_card.jpg","الحبايب":"c_hbb_card.jpg"};
+var PH={"أفاتار سوشي بار":"be5d68d1340acdedf91e.jpg","البغل":"b2a534bedd3b6aa68ed0.jpg","بلبن":"33308e1928ed39e6dcc1.jpg","تاسترو":"0a32db8e2a38f972c6aa.jpg","حضرموت المحلة":"4ef788ee1638696d5278.jpg","حلواني الصعيدي":"c_sa_f1.jpg","حلواني نحلة":"c_nahla.jpg","تومه كشري":"c_toma_kosh.jpg","عز الشام":"44cdd2eecbe2b564ee2e.jpg","كاتشب":"c_kc_shish.jpg","كريب آند وافل":"c_cw_nash.jpg","كوك دور":"c_cd_crunchy.jpg","مطاعم عدس":"c_ads_k1.jpg","مطعم الكيرة":"1b4b2ded5310bbc171d7.jpg","دي بوينت":"c_dp_card.jpg","قصر المشويات":"c_qm_card.jpg","عنب بيت الكباب":"c_enab_card.jpg","الحبايب":"c_hbb_card.jpg"};
 /* الكارت بيفتح المنيو على طول، فبنعرض بس المطاعم اللي ليها منيو */
 function hasMenu(v){try{return typeof MR==="undefined"||!MR||!MR.length||MR.indexOf(v)>=0}catch(e){return true}}
 function dish(v){if(PH[v])return "https://wasel1123.github.io/wasel/mh/i/"+PH[v];
