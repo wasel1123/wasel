@@ -452,7 +452,7 @@ chatN:["المحادثات متسجلة والإدارة بتراجعها. مت�
 noMsg:["مفيش رسايل لسه","No messages yet"],chatPh:["اكتب رسالة...","Type a message..."],chatSend:["إرسال","Send"],
 q1:["وصلت","I have arrived"],q2:["أنا عند الباب","I am at the door"],q3:["ملقيتكش، حدّد مكانك بالظبط","I can't find you, please give your exact location"],
 q4:["أنا نازلك دلوقتي","I am coming out now"],q5:["استناني دقيقة","Please wait a minute"],q6:["المكان مظبوط على الخريطة","The map location is correct"],
-navP:["📍 روح على ","📍 Go to "],navD:["📍 روح للعميل","📍 Go to the customer"],newOrd:["🔔 فيه طلب جديد!","🔔 New order available!"],newOrds:["🔔 فيه طلبات جديدة: ","🔔 New orders available: "],sndHint:["🔕 دوس هنا علشان تشغّل صوت التنبيه","🔕 Tap here to enable the alert sound"],
+navP:["📍 روح على ","📍 Go to "],navD:["📍 توجّه للعميل","📍 Go to the customer"],newOrd:["🔔 فيه طلب جديد!","🔔 New order available!"],newOrds:["🔔 فيه طلبات جديدة: ","🔔 New orders available: "],sndHint:["🔕 دوس هنا علشان تشغّل صوت التنبيه","🔕 Tap here to enable the alert sound"],
 noMine:["مفيش طلبات معاك دلوقتي","You have no orders now"],noAvail:["مفيش طلبات متاحة دلوقتي","No orders available now"],
 photoOk:["✓ الصورة اتصورت","✓ Photo captured"],retake:["صوّر تاني","Retake"],prep:["بنجهز الصورة...","Preparing photo..."],photoBad:["الصورة مقريتش، صوّرها تاني","Could not read the photo, retake it"],
 doing:["جارٍ التنفيذ...","Working..."],fixing:["📍 بنحدد مكانك بالظبط...","📍 Getting your exact location..."],done:["تم","Done"],noExec:["تعذر التنفيذ","Could not complete"],noExec2:["محصلش، جرّب تاني","Could not complete, try again"],
@@ -1880,8 +1880,61 @@ var TX={
  ack:[MHL?"✅ العميل شاف التنبيه وهو نازل":"✅ العميل شاف التنبيه وهو نازل","✅ The customer saw it and is coming down"],
  again:[MHL?"🔔 رنّ على العميل تاني":"🔔 رنّ على العميل مرة ثانية","🔔 Ring the customer again"],
  sent:[MHL?"🔔 رنّينا على العميل تاني":"🔔 رنّينا على العميل مرة ثانية","🔔 Rang the customer again"],
- hint:[MHL?"تقدر ترن تاني كل 30 ثانية. ولو ما ردّش، كلّمه من الشات.":"تقدر ترن مرة ثانية كل 30 ثانية. ولو ما رد، كلّمه من المحادثة.","You can ring again every 30 seconds. If no answer, message them in chat."]
+ hint:[MHL?"تقدر ترن تاني كل 30 ثانية. ولو ما ردّش، كلّمه من الشات.":"تقدر ترن مرة ثانية كل 30 ثانية. ولو ما رد، كلّمه من المحادثة.","You can ring again every 30 seconds. If no answer, message them in chat."],
+ call:["📞 اتصل بالعميل","📞 Call the customer"],
+ callW:[MHL?"📞 زرار الاتصال يفتح بعد ":"📞 زر الاتصال يفتح بعد ","📞 Call button opens in "],
+ callH:[MHL?"الاتصال آخر حل: بيفتح لو العميل ما ردّش 3 دقايق.":"الاتصال آخر حل: يفتح إذا العميل ما رد 3 دقايق.","Calling is the last resort: it opens if the customer doesn't answer for 3 minutes."],
+ man:[MHL?"لو الاتصال ما فتحش، اطلب الرقم ده:":"إذا ما فتح الاتصال، اطلب هالرقم:","If the call didn't open, dial:"]
 };
+/* 📞 2-1-2027 (علي): الاتصال عند الباب بس، بعد 3 دقايق من غير رد. الرقم بيجي من السيرفر وقت الضغط بس */
+function callBtn(box,o){var at=parseInt(String(o.atdestAt-SKEW),10)||Date.now(),man=el("div","sub");man.style.cssText="display:none;font-weight:800;margin-top:6px";
+ var b=btn(T("call"),"",function(x){if(x.disabled)return;x.disabled=true;
+  google.script.run.withSuccessHandler(function(r){x.disabled=false;if(r&&r.ok&&r.tel){try{window.location.href="tel:"+r.tel}catch(e){}
+    setTimeout(function(){if(!document.hidden){man.textContent=T("man")+" ";var bb=el("b",null,r.tel);bb.dir="ltr";man.appendChild(bb);man.style.display="block"}},1500)}
+   else setMsg(tm(r&&r.msg)||t("noExec"),1)}).withFailureHandler(function(){x.disabled=false;setMsg(t("noExec2"),1)}).courierCallCust(CODE,o.no)});
+ b.style.cssText="margin-top:8px;background:#15803d";var w=el("div","sub");w.style.fontWeight="800";box.appendChild(b);box.appendChild(w);box.appendChild(man);box.appendChild(el("div","sub",T("callH")));
+ function tk(){if(!document.body.contains(b)){clearInterval(iv);return}var s=ARS[o.no]||{},a=s.ack?s.ack-SKEW:0,open=Math.max(at,a)+180000,left=Math.ceil((open-Date.now())/1000);
+  if(left>0){b.style.display="none";w.style.display="block";w.textContent=T("callW")+Math.floor(left/60)+":"+("0"+left%60).slice(-2)}else{b.style.display="";w.style.display="none"}}
+ var iv=setInterval(tk,1000);tk()}
+/* 🛰 2-1-2027 (علي): خريطة بصور البيوت في كارت الطلب بعد الاستلام، ودبوس على مكان العميل بالظبط عشان المندوب ما يتوهش */
+TX.sat=["🛰 صور البيوت","🛰 Satellite"];TX.str=["🗺 شوارع","🗺 Streets"];TX.back=["🎯 رجّعني للعميل","🎯 Back to customer"];
+TX.pinH=[MHL?"📍 الدبوس البينك = مكان العميل بالظبط · النقطة الزرقا = انت":"📍 الدبوس الوردي = مكان العميل بالضبط · النقطة الزرقاء = أنت","📍 Pink pin = customer · Blue dot = you"];
+(function(){var s=document.createElement("style");s.textContent=".dmap{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid #0e4f4c}.dmm{height:300px}"+
+ ".dmtg{position:absolute;top:8px;right:8px;z-index:500;display:flex;background:#fff;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25);overflow:hidden}.dmtg span{padding:6px 11px;font-size:12.5px;font-weight:800;color:#0e4f4c;cursor:pointer}.dmtg span.on{background:#0e4f4c;color:#fff}"+
+ ".dmct{position:absolute;bottom:8px;right:8px;z-index:500;background:#fff;color:#0e4f4c;font-weight:800;font-size:12.5px;padding:6px 11px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}"+
+ ".dmds{position:absolute;bottom:8px;left:8px;z-index:500;background:#be185d;color:#fff;font-weight:900;font-size:13px;padding:6px 11px;border-radius:99px}"+
+ ".dmme{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.3)}.dmlb{background:#be185d;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.3)}"+
+ ".dmnt{margin-top:6px;font-size:13px;font-weight:700;color:#4d6462;background:#fdf2f8;border-radius:12px;padding:8px 10px}";document.head.appendChild(s)})();
+var MPS={},MEP=null,WID=null;
+function destLL(s){var m=/[?&@\/](?:q=|query=|ll=|destination=)?(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/.exec(String(s||""));return m?[parseFloat(m[1]),parseFloat(m[2])]:null}
+function lload(cb){if(window.L&&window.L.map)return cb();if(!document.querySelector('link[href*="leaflet.css"]')){var l=document.createElement("link");l.rel="stylesheet";l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(l)}
+ var s=document.createElement("script");s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";s.onload=function(){cb()};document.head.appendChild(s)}
+function dM(a,b){var R=6371000,r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.sqrt(x*x+y*y)*R}
+function fD(m){return m<1000?(Math.round(m/50)*50)+(LANG==="en"?" m":" متر"):(Math.round(m/100)/10)+(LANG==="en"?" km":" كم")}
+function meUpd(){if(!MEP||!window.L)return;for(var k in MPS){var x=MPS[k];if(!x.map)continue;
+ if(!x.me)x.me=L.marker(MEP,{icon:L.divIcon({html:'<div class="dmme"></div>',className:"",iconSize:[18,18],iconAnchor:[9,9]})}).addTo(x.map);else x.me.setLatLng(MEP);
+ x.ds.textContent="📏 "+fD(dM(MEP,x.ll));x.ds.style.display=""}}
+function meWatch(){if(WID!==null||!navigator.geolocation)return;try{WID=navigator.geolocation.watchPosition(function(p){MEP=[p.coords.latitude,p.coords.longitude];meUpd()},function(){},{enableHighAccuracy:true,maximumAge:10000,timeout:30000})}catch(e){}}
+function mapBox(c,o){var g=o.stage;if(!(g==="picked"||g==="ontheway"||g==="atdest"))return;var ll=destLL(o.dest);if(!ll)return;
+ var x=MPS[o.no];
+ if(!x||x.ll[0]!==ll[0]||x.ll[1]!==ll[1]){
+  var wrap=el("div"),w=el("div","dmap"),m=el("div","dmm"),tg=el("div","dmtg"),s1=el("span","on",T("sat")),s2=el("span",null,T("str")),ct=el("div","dmct",T("back")),ds=el("div","dmds");ds.style.display="none";
+  tg.appendChild(s1);tg.appendChild(s2);w.appendChild(m);w.appendChild(tg);w.appendChild(ct);w.appendChild(ds);wrap.appendChild(w);wrap.appendChild(el("div","dmnt",T("pinH")));
+  x=MPS[o.no]={el:wrap,ll:ll,ds:ds};
+  lload(function(){try{var mp=L.map(m,{zoomControl:true,attributionControl:true}).setView(ll,18);
+   var E="https://server.arcgisonline.com/ArcGIS/rest/services/";
+   var sat=L.layerGroup([L.tileLayer(E+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:20,maxNativeZoom:19,attribution:"Esri"}),L.tileLayer(E+"Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxZoom:20,maxNativeZoom:19})]).addTo(mp);
+   var str=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+   var pin='<svg width="34" height="46" viewBox="0 0 34 46"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="#be185d" stroke="#fff" stroke-width="3"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>';
+   L.marker(ll,{icon:L.divIcon({html:pin,className:"",iconSize:[34,46],iconAnchor:[17,45]})}).addTo(mp);
+   L.marker(ll,{icon:L.divIcon({html:'<div class="dmlb">'+(LANG==="en"?"🏠 Customer":"🏠 العميل")+'</div>',className:"",iconSize:[80,20],iconAnchor:[40,70]}),interactive:false}).addTo(mp);
+   s1.onclick=function(){if(mp.hasLayer(str))mp.removeLayer(str);if(!mp.hasLayer(sat))sat.addTo(mp);s1.className="on";s2.className=""};
+   s2.onclick=function(){if(mp.hasLayer(sat))mp.removeLayer(sat);if(!mp.hasLayer(str))str.addTo(mp);s2.className="on";s1.className=""};
+   ct.onclick=function(){mp.setView(ll,18)};
+   x.map=mp;meWatch();meUpd();setTimeout(function(){mp.invalidateSize()},150)}catch(e){}})}
+ var nv=c.querySelector("a.nav");if(nv&&nv.parentNode===c)c.insertBefore(x.el,nv.nextSibling);else c.appendChild(x.el);
+ if(x.map)setTimeout(function(){try{x.map.invalidateSize()}catch(e){}},60)}
+var _cd=window.card;if(typeof _cd==="function")window.card=card=function(o,mine){var c=_cd.apply(this,arguments);try{if(mine&&c)mapBox(c,o)}catch(e){}return c};
 function T(k){return TX[k][LANG==="en"?1:0]}
 var ARS={},BUSYR=false,ASK=0;
 function paint(box){var no=box.getAttribute("data-no"),s=ARS[no]||{},st=box.querySelector(".arst");
@@ -1894,6 +1947,7 @@ if(typeof _wb==="function")window.waitBox=waitBox=function(c,o){_wb(c,o);
    google.script.run.withSuccessHandler(function(r){BUSYR=false;x.disabled=false;if(r&&r.ok){ARS[o.no]={ring:r.ring,ack:0};paint(box);setMsg(T("sent"))}else setMsg(tm(r&&r.msg)||t("noExec"),1)})
     .withFailureHandler(function(){BUSYR=false;x.disabled=false;setMsg(t("noExec2"),1)}).courierRingAgain(CODE,o.no)});
   b.style.marginTop="8px";box.appendChild(b);box.appendChild(el("div","sub",T("hint")));
+  try{if(!DONE[o.no])callBtn(box,o)}catch(eC){}
   paint(box);c.appendChild(box);setTimeout(poll,300)}catch(e){}};
 function poll(){if(!CODE||document.hidden||Date.now()-ASK<6000)return;var bs=document.querySelectorAll(".arrbx");if(!bs.length)return;
  var nos=[];for(var i=0;i<bs.length;i++)nos.push(bs[i].getAttribute("data-no"));ASK=Date.now();
